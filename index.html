@@ -121,7 +121,8 @@ textarea{width:100%;min-height:140px;border:3px solid var(--line);border-radius:
 .win{font-family:"Black Han Sans";color:var(--ok)}
 .hints{display:grid;grid-template-columns:130px minmax(0,1fr);gap:6px 10px;align-items:center;margin-top:8px}
 .hints .nm{font-weight:700;text-align:right}
-.hints input{min-height:40px;padding:4px 10px;font-size:15px}
+.hints input,.hints textarea{min-height:40px;padding:4px 10px;font-size:15px;font-family:inherit;line-height:1.45}
+.hints textarea{min-height:76px;resize:vertical}
 @media(max-width:640px){.hints{grid-template-columns:minmax(0,1fr)}.hints .nm{text-align:left}}
 </style>
 </head>
@@ -280,7 +281,7 @@ textarea{width:100%;min-height:140px;border:3px solid var(--line);border-radius:
 
     <div class="card" style="margin-bottom:14px">
       <h3 style="font-size:24px">② 장소 10곳의 힌트</h3>
-      <p class="mut" style="margin:4px 0 0;font-size:15px">학생마다 10곳을 도는 순서가 달라요. 처음에 첫 장소 힌트를 받고, 그 장소에서 문제를 맞히면 다음 장소 힌트가 나와요. 힌트에 맞는 장소가 아니면 문제가 열리지 않아요. 장소 이름은 지도에 보이니, 힌트에는 <b>이름 대신 설명</b>을 쓰는 게 좋아요.</p>
+      <p class="mut" style="margin:4px 0 0;font-size:15px">장소마다 힌트를 <b>한 줄에 하나씩</b> 여러 개 쓰면, 판마다 학생마다 그중 하나가 랜덤으로 나와요. 학생마다 10곳을 도는 순서도 달라요. 처음에 첫 장소 힌트를 받고, 그 장소에서 문제를 맞히면 다음 장소 힌트가 나와요. 힌트에 맞는 장소가 아니면 문제가 열리지 않아요. 장소 이름은 지도에 보이니, 힌트에는 <b>이름 대신 설명</b>을 쓰는 게 좋아요.</p>
       <div class="hints" id="mHints"></div>
       <div class="row" style="margin-top:10px"><button id="mHintReset" class="sm">힌트를 기본으로 되돌리기</button></div>
     </div>
@@ -288,9 +289,9 @@ textarea{width:100%;min-height:140px;border:3px solid var(--line);border-radius:
     <div class="card" style="margin-bottom:14px">
       <h3 style="font-size:24px">③ 미로 속 최종 보물</h3>
       <p class="mut" style="margin:4px 0 8px;font-size:15px">10곳을 모두 풀면 포털이 열리고 아래 보물 힌트가 나와요. 미로에는 <b id="mRoomInfo"></b>의 방 4곳에 상자가 있고, 가짜 상자를 열면 미로 처음 자리로 돌아가요. 진짜 보물을 먼저 연 순서대로 등수가 매겨져요.</p>
-      <div class="row"><label class="lbl" for="mRoom">진짜 보물이 있는 방</label><select id="mRoom"></select></div>
-      <label class="lbl" for="mFinal" style="display:block;margin-top:10px">보물 힌트</label>
-      <textarea id="mFinal" style="min-height:60px;font-family:inherit;font-size:16px"></textarea>
+      <div class="row"><label class="lbl" for="mRoomMode">진짜 보물이 있는 방</label><select id="mRoomMode"><option value="random">판마다 랜덤</option><option value="fixed">항상 같은 방</option></select><select id="mRoom" class="hide"></select></div>
+      <p class="mut" style="margin:6px 0 4px;font-size:15px">방마다 보물 힌트를 써 두면, 그 판의 진짜 방 힌트가 학생에게 나가요. 이번 판의 진짜 방은 시작할 때 아래 미로 그림에 ⭐로 보여요.</p>
+      <div class="hints" id="mFinals"></div>
     </div>
 
     <h3 style="font-size:24px;margin:4px 0 10px">④ 문제 <span class="mut" style="font-size:16px;font-family:inherit">— 학생마다 이 중에서 10문제를 섞어 장소마다 하나씩 내요 (최대 40개). 틀리면 3초 뒤 다시 도전</span></h3>
@@ -355,18 +356,18 @@ function helpers(W){ return { fill:(a,b,c,d,v)=>fillG(W.g,a,b,c,d,v), bld:(k,x,y
 const MAPS = {
   /* ---- 사회: 조선 궁궐과 마을 ---- */
   /* ---- 사회 1단원: 선사~고려 역사 마을 ---- */
-  history:{ name:'🏺 선사~고려 역사 마을 (사회 1단원)', rooms:{n:'고구려',e:'백제',s:'신라',w:'가야'},
+  history:{ name:'🏺 선사~고려 역사 마을 (사회 1단원)', rooms:{n:'고구려',e:'백제',s:'신라',w:'가야'}, fh:{"n": "보물은 광개토 대왕과 장수왕 때 전성기를 맞은 나라의 방에 있어요.", "e": "보물은 4세기 근초고왕 때 전성기를 맞은 나라의 방에 있어요.", "s": "보물은 6세기 진흥왕 때 전성기를 맞고 삼국을 통일한 나라의 방에 있어요.", "w": "보물은 금관가야를 비롯한 여러 나라가 연맹을 이룬 나라의 방에 있어요."},
     stations:[
-      {k:'h_cave',   l:'구석기 동굴', i:'🪨',x:4, y:7,  h:'뗀석기를 들고 사냥과 채집을 하며 옮겨 다니던 사람들이 머물던 동굴로 가세요.'},
-      {k:'h_umjip',  l:'신석기 움집', i:'🏕️',x:11,y:9,  h:'간석기와 빗살무늬 토기를 쓰며 강가에 땅을 파고 지은 집으로 가세요.'},
-      {k:'h_dolmen', l:'고인돌',     i:'🗿',x:19,y:6,  h:'청동기 시대 지배자의 힘을 보여 주는, 큰 돌로 만든 무덤으로 가세요.'},
-      {k:'h_gojoseon',l:'고조선 비석',i:'📜',x:18,y:12, h:'우리 역사 최초의 나라가 사회 질서를 지키려고 만든 여덟 가지 법이 새겨진 비석으로 가세요.'},
-      {k:'h_tomb',   l:'고구려 고분',i:'🎨',x:31,y:6,  h:'무덤 벽과 천장에 사람들의 생활 모습을 그려 넣은 삼국 시대 무덤으로 가세요.'},
-      {k:'h_gaya',   l:'가야 대장간',i:'⚒️',x:41,y:6,  h:'질 좋은 철로 덩이쇠와 갑옷을 만들던, 여러 작은 나라가 연맹을 이룬 나라의 대장간으로 가세요.'},
-      {k:'h_bulguk', l:'불국사 석탑',i:'🛕',x:37,y:12, h:'삼국을 통일한 나라에서 불교문화가 꽃피며 세운 절과 탑으로 가세요.'},
-      {k:'h_balhae', l:'발해 성',    i:'🏰',x:45,y:13, h:'대조영이 고구려를 이어 세운 나라의 성으로 가세요.'},
-      {k:'h_byeokran',l:'벽란도',    i:'⛵',x:10,y:28, h:'예성강 입구에서 송과 아라비아 상인까지 드나들던 고려의 국제 무역항으로 가세요.'},
-      {k:'h_tripitaka',l:'장경판전', i:'📚',x:15,y:25, h:'몽골의 침입을 부처의 힘으로 물리치려 새긴 팔만 장이 넘는 나무판을 보관하는 곳으로 가세요.'}],
+      {k:'h_cave',   l:'구석기 동굴', i:'🪨',x:4, y:7,  h:["뗀석기를 들고 사냥과 채집을 하며 옮겨 다니던 사람들이 머물던 동굴로 가세요.", "주먹도끼로 사냥하던 구석기 사람들이 머물던 동굴로 가세요.", "먹을거리를 찾아 옮겨 다니던 사람들이 잠시 머물던 동굴로 가세요."]},
+      {k:'h_umjip',  l:'신석기 움집', i:'🏕️',x:11,y:9,  h:["간석기와 빗살무늬 토기를 쓰며 강가에 땅을 파고 지은 집으로 가세요.", "농사를 짓기 시작하며 한곳에 머물러 살게 된 사람들의 집으로 가세요.", "땅을 파고 기둥을 세워 지붕을 덮은 신석기 시대의 집으로 가세요."]},
+      {k:'h_dolmen', l:'고인돌',     i:'🗿',x:19,y:6,  h:["청동기 시대 지배자의 힘을 보여 주는, 큰 돌로 만든 무덤으로 가세요.", "커다란 덮개돌을 받침돌 위에 올린 청동기 시대 무덤으로 가세요.", "많은 사람을 동원할 수 있었던 힘센 지배자가 만든 돌무덤으로 가세요."]},
+      {k:'h_gojoseon',l:'고조선 비석',i:'📜',x:18,y:12, h:["우리 역사 최초의 나라가 사회 질서를 지키려고 만든 여덟 가지 법이 새겨진 비석으로 가세요.", "단군왕검이 세운 나라의 법이 새겨진 비석으로 가세요.", "오늘날 세 개의 조항만 전해지는, 우리 역사 최초의 나라의 법 비석으로 가세요."]},
+      {k:'h_tomb',   l:'고구려 고분',i:'🎨',x:31,y:6,  h:["무덤 벽과 천장에 사람들의 생활 모습을 그려 넣은 삼국 시대 무덤으로 가세요.", "사냥하고 춤추는 모습이 벽화로 남은 고구려의 무덤으로 가세요.", "흙을 둥글게 쌓아 올린 무덤 속에 그림이 그려진 곳으로 가세요."]},
+      {k:'h_gaya',   l:'가야 대장간',i:'⚒️',x:41,y:6,  h:["질 좋은 철로 덩이쇠와 갑옷을 만들던, 여러 작은 나라가 연맹을 이룬 나라의 대장간으로 가세요.", "철이 많이 나서 덩이쇠를 화폐처럼 쓰던 나라의 대장간으로 가세요.", "금관가야를 중심으로 모인 나라의 쇠 다루는 곳으로 가세요."]},
+      {k:'h_bulguk', l:'불국사 석탑',i:'🛕',x:37,y:12, h:["삼국을 통일한 나라에서 불교문화가 꽃피며 세운 절과 탑으로 가세요.", "석가탑과 다보탑이 있는 통일 신라의 절로 가세요.", "불교를 믿는 마음으로 정성껏 쌓은 돌탑이 있는 절로 가세요."]},
+      {k:'h_balhae', l:'발해 성',    i:'🏰',x:45,y:13, h:["대조영이 고구려를 이어 세운 나라의 성으로 가세요.", "고구려를 이어받아 바다 동쪽의 번성한 나라로 불린 나라의 성으로 가세요.", "고구려 사람들과 말갈 사람들이 함께 세운 나라의 성으로 가세요."]},
+      {k:'h_byeokran',l:'벽란도',    i:'⛵',x:10,y:28, h:["예성강 입구에서 송과 아라비아 상인까지 드나들던 고려의 국제 무역항으로 가세요.", "아라비아 상인이 드나들며 고려가 코리아로 알려지게 된 항구로 가세요.", "송나라 상인들이 비단과 책을 싣고 오던 고려의 항구로 가세요."]},
+      {k:'h_tripitaka',l:'장경판전', i:'📚',x:15,y:25, h:["몽골의 침입을 부처의 힘으로 물리치려 새긴 팔만 장이 넘는 나무판을 보관하는 곳으로 가세요.", "팔만대장경을 보관하는, 바람이 잘 통하게 지은 건물로 가세요.", "부처의 힘으로 나라를 지키려고 새긴 목판을 보관하는 곳으로 가세요."]}],
     build(W){ const {fill,bld,deco,sign}=helpers(W);
       fill(1,17,MW-2,18,PA); fill(24,2,26,MH-2,PA);
       fill(2,8,22,8,PA); fill(28,9,47,9,PA); fill(11,19,11,27,PA); fill(28,24,47,24,PA);
@@ -389,18 +390,18 @@ const MAPS = {
     } },
 
   /* ---- 사회 2단원 뒤: 조선 후기·개항 거리 ---- */
-  late:{ name:'🏮 조선 후기·개항 거리 (사회 2단원)', rooms:{n:'판소리',e:'탈놀이',s:'풍속화',w:'한글 소설'},
+  late:{ name:'🏮 조선 후기·개항 거리 (사회 2단원)', rooms:{n:'판소리',e:'탈놀이',s:'풍속화',w:'한글 소설'}, fh:{"n": "보물은 소리꾼이 북장단에 맞춰 이야기를 노래로 들려주는 문화의 방에 있어요.", "e": "보물은 탈을 쓰고 춤추며 양반을 풍자하던 놀이의 방에 있어요.", "s": "보물은 김홍도와 신윤복이 백성의 생활 모습을 그린 그림의 방에 있어요.", "w": "보물은 「홍길동전」, 「춘향전」처럼 한글로 쓴 이야기책의 방에 있어요."},
     stations:[
-      {k:'l_paddy',  l:'모내기 논',   i:'🌾',x:9, y:9,  h:'모를 따로 길러 논에 옮겨 심어 곡식을 더 많이 거두게 된 농사터로 가세요.'},
-      {k:'l_silhak', l:'실학 서재',   i:'📖',x:16,y:7,  h:'백성의 생활을 돕고 현실 문제를 해결할 방법을 연구하던 학자의 서재로 가세요.'},
-      {k:'l_market', l:'장시',       i:'🪙',x:33,y:7,  h:'상평통보를 주고받으며 물건을 사고팔던 정기 시장으로 가세요.'},
-      {k:'l_pansori',l:'판소리 마당', i:'🥁',x:31,y:12, h:'소리꾼이 북장단에 맞추어 긴 이야기를 노래로 들려주던 마당으로 가세요.'},
-      {k:'l_mask',   l:'탈놀이 마당', i:'🎭',x:40,y:12, h:'탈을 쓰고 양반을 풍자하며 춤추던 서민들의 놀이 마당으로 가세요.'},
-      {k:'l_ganghwa',l:'강화도 나루', i:'⚓',x:10,y:28, h:'일본과 조약을 맺어 나라의 문을 처음 연 섬의 나루로 가세요.'},
-      {k:'l_ujeong', l:'우정총국',   i:'📮',x:15,y:25, h:'김옥균 등 개화 세력이 정변을 일으킨, 우편 업무를 보던 관청으로 가세요.'},
-      {k:'l_dongnip',l:'독립문',     i:'🚪',x:31,y:24, h:'독립 협회가 자주독립의 뜻을 담아 세운 돌문으로 가세요.'},
-      {k:'l_hwangu', l:'환구단',     i:'👑',x:39,y:24, h:'고종이 황제로 즉위하고 나라 이름을 대한 제국으로 바꾼 곳으로 가세요.'},
-      {k:'l_tram',   l:'전차 정류장', i:'🚋',x:43,y:28, h:'전기의 힘으로 레일 위를 달리던 근대 교통수단을 타는 곳으로 가세요.'}],
+      {k:'l_paddy',  l:'모내기 논',   i:'🌾',x:9, y:9,  h:["모를 따로 길러 논에 옮겨 심어 곡식을 더 많이 거두게 된 농사터로 가세요.", "조선 후기에 널리 퍼진 모내기법으로 벼를 심은 논으로 가세요.", "모판에서 기른 어린 벼를 옮겨 심어 일손을 줄인 논으로 가세요."]},
+      {k:'l_silhak', l:'실학 서재',   i:'📖',x:16,y:7,  h:["백성의 생활을 돕고 현실 문제를 해결할 방법을 연구하던 학자의 서재로 가세요.", "박지원, 이익 같은 학자가 백성을 위한 학문을 연구하던 곳으로 가세요.", "실제 생활에 쓸모 있는 학문을 공부하던 서재로 가세요."]},
+      {k:'l_market', l:'장시',       i:'🪙',x:33,y:7,  h:["상평통보를 주고받으며 물건을 사고팔던 정기 시장으로 가세요.", "정해진 날마다 열리며 상업의 중심지가 된 시장으로 가세요.", "엽전을 내고 물건을 사던, 정해진 날에 열리는 시장으로 가세요."]},
+      {k:'l_pansori',l:'판소리 마당', i:'🥁',x:31,y:12, h:["소리꾼이 북장단에 맞추어 긴 이야기를 노래로 들려주던 마당으로 가세요.", "소리꾼 한 명과 북 치는 고수 한 명이 이야기를 노래로 들려주던 곳으로 가세요.", "고수가 \"얼씨구!\" 하고 추임새를 넣던 마당으로 가세요."]},
+      {k:'l_mask',   l:'탈놀이 마당', i:'🎭',x:40,y:12, h:["탈을 쓰고 양반을 풍자하며 춤추던 서민들의 놀이 마당으로 가세요.", "탈을 쓴 광대들이 춤추며 양반의 잘못을 꼬집던 마당으로 가세요.", "서민들이 탈을 쓰고 춤과 이야기로 놀던 곳으로 가세요."]},
+      {k:'l_ganghwa',l:'강화도 나루', i:'⚓',x:10,y:28, h:["일본과 조약을 맺어 나라의 문을 처음 연 섬의 나루로 가세요.", "1876년 일본과 조약을 맺고 개항하게 된 섬의 나루로 가세요.", "한강 하구에 있는, 우리나라가 처음 문을 연 조약이 맺어진 섬의 나루로 가세요."]},
+      {k:'l_ujeong', l:'우정총국',   i:'📮',x:15,y:25, h:["김옥균 등 개화 세력이 정변을 일으킨, 우편 업무를 보던 관청으로 가세요.", "우리나라 최초의 근대 우편 업무를 맡은 관청으로 가세요.", "갑신정변이 시작된, 편지를 주고받는 일을 맡은 곳으로 가세요."]},
+      {k:'l_dongnip',l:'독립문',     i:'🚪',x:31,y:24, h:["독립 협회가 자주독립의 뜻을 담아 세운 돌문으로 가세요.", "독립 협회가 영은문을 헐고 그 자리 가까이에 세운 문으로 가세요.", "프랑스의 개선문을 본떠 만든 돌문으로 가세요."]},
+      {k:'l_hwangu', l:'환구단',     i:'👑',x:39,y:24, h:["고종이 황제로 즉위하고 나라 이름을 대한 제국으로 바꾼 곳으로 가세요.", "황제가 하늘에 제사를 지내던, 대한 제국 선포의 장소로 가세요.", "조선이 황제의 나라가 되었음을 알린 제단으로 가세요."]},
+      {k:'l_tram',   l:'전차 정류장', i:'🚋',x:43,y:28, h:["전기의 힘으로 레일 위를 달리던 근대 교통수단을 타는 곳으로 가세요.", "서울 거리를 달리던 전차를 타는 곳으로 가세요.", "전기로 움직이는 근대 교통수단이 서는 곳으로 가세요."]}],
     build(W){ const {fill,bld,deco,sign}=helpers(W);
       fill(1,17,MW-2,18,PA); fill(24,2,26,MH-2,PA);
       fill(2,13,22,13,PA); fill(28,9,47,9,PA); fill(12,20,12,30,PA); fill(28,26,47,26,PA);
@@ -422,18 +423,18 @@ const MAPS = {
     } },
 
   /* ---- 사회 3단원: 독립운동과 광복 거리 ---- */
-  modern:{ name:'🕊️ 독립운동·광복 거리 (사회 3단원)', rooms:{n:'1919년',e:'1945년',s:'1948년',w:'1950년'},
+  modern:{ name:'🕊️ 독립운동·광복 거리 (사회 3단원)', rooms:{n:'1919년',e:'1945년',s:'1948년',w:'1950년'}, fh:{"n": "비밀 편지는 3·1 운동이 일어나고 임시 정부가 세워진 해의 방에 있어요.", "e": "비밀 편지는 우리나라가 일제로부터 광복을 맞이한 해의 방에 있어요.", "s": "비밀 편지는 대한민국 정부가 수립된 해의 방에 있어요.", "w": "비밀 편지는 6·25 전쟁이 일어난 해의 방에 있어요."},
     stations:[
-      {k:'r_uibyeong',l:'의병 진지',     i:'⛺',x:6, y:7,  h:'일제의 침략에 맞서 전국 곳곳에서 일어난 백성들의 군대가 머물던 곳으로 가세요.'},
-      {k:'r_harbin',  l:'하얼빈역',      i:'🚉',x:16,y:7,  h:'안중근이 침략의 우두머리 이토 히로부미를 처단한 기차역으로 가세요.'},
-      {k:'r_tapgol',  l:'탑골 공원',     i:'📢',x:31,y:8,  h:'1919년 독립 선언서를 읽고 대한 독립 만세를 외치며 만세 운동이 시작된 공원으로 가세요.'},
-      {k:'r_govt',    l:'임시 정부 청사',i:'🏛️',x:41,y:7,  h:'3·1 운동 뒤 중국 상하이에 세워 독립운동을 이끈 정부의 건물로 가세요.'},
-      {k:'r_cheongsan',l:'청산리',       i:'⛰️',x:44,y:13, h:'김좌진이 이끈 독립군이 일본군을 크게 물리친 숲과 골짜기로 가세요.'},
-      {k:'r_hangeul', l:'조선어 학회',   i:'📕',x:5, y:25, h:'우리말 큰사전을 펴내려고 힘쓰며 우리말과 글을 지킨 단체의 건물로 가세요.'},
-      {k:'r_liberty', l:'광복 광장',     i:'🎉',x:16,y:24, h:'1945년 8월 15일, 사람들이 태극기를 흔들며 기뻐한 광장으로 가세요.'},
-      {k:'r_vote',    l:'투표소',       i:'🗳️',x:31,y:25, h:'1948년 우리나라 최초의 민주 선거인 총선거가 열린 곳으로 가세요.'},
-      {k:'r_incheon', l:'인천 항구',     i:'⚓',x:39,y:28, h:'6·25 전쟁 때 국군과 유엔군이 상륙 작전으로 전세를 바꾼 항구로 가세요.'},
-      {k:'r_shack',   l:'피란민 마을',   i:'🏚️',x:31,y:30, h:'전쟁을 피해 내려온 사람들이 판잣집을 짓고 살던 마을로 가세요.'}],
+      {k:'r_uibyeong',l:'의병 진지',     i:'⛺',x:6, y:7,  h:["일제의 침략에 맞서 전국 곳곳에서 일어난 백성들의 군대가 머물던 곳으로 가세요.", "나라를 지키려고 스스로 일어나 싸운 백성들의 진지로 가세요.", "을사늑약에 맞서 전국에서 일어난 의병이 모인 곳으로 가세요."]},
+      {k:'r_harbin',  l:'하얼빈역',      i:'🚉',x:16,y:7,  h:["안중근이 침략의 우두머리 이토 히로부미를 처단한 기차역으로 가세요.", "1909년 안중근의 의거가 일어난 기차역으로 가세요.", "중국 땅에 있는, 안중근이 대한 독립을 외친 역으로 가세요."]},
+      {k:'r_tapgol',  l:'탑골 공원',     i:'📢',x:31,y:8,  h:["1919년 독립 선언서를 읽고 대한 독립 만세를 외치며 만세 운동이 시작된 공원으로 가세요.", "1919년 3월 1일 독립 선언서가 낭독된 서울의 공원으로 가세요.", "학생과 시민들이 태극기를 들고 만세를 처음 외친 공원으로 가세요."]},
+      {k:'r_govt',    l:'임시 정부 청사',i:'🏛️',x:41,y:7,  h:["3·1 운동 뒤 중국 상하이에 세워 독립운동을 이끈 정부의 건물로 가세요.", "김구 등이 활동하며 독립운동을 이끈 상하이의 정부 건물로 가세요.", "비밀 연락망을 만들고 독립운동 자금을 모은 정부의 청사로 가세요."]},
+      {k:'r_cheongsan',l:'청산리',       i:'⛰️',x:44,y:13, h:["김좌진이 이끈 독립군이 일본군을 크게 물리친 숲과 골짜기로 가세요.", "1920년 독립군이 일본군과 싸워 크게 이긴 숲과 골짜기로 가세요.", "김좌진과 홍범도의 독립군이 큰 승리를 거둔 곳으로 가세요."]},
+      {k:'r_hangeul', l:'조선어 학회',   i:'📕',x:5, y:25, h:["우리말 큰사전을 펴내려고 힘쓰며 우리말과 글을 지킨 단체의 건물로 가세요.", "일제가 우리말을 못 쓰게 할 때 우리말 사전을 만들던 단체의 건물로 가세요.", "한글을 지키려고 맞춤법을 정리한 학자들이 모인 곳으로 가세요."]},
+      {k:'r_liberty', l:'광복 광장',     i:'🎉',x:16,y:24, h:["1945년 8월 15일, 사람들이 태극기를 흔들며 기뻐한 광장으로 가세요.", "일제로부터 나라를 되찾은 날, 만세를 부르며 기뻐한 광장으로 가세요.", "1945년 광복의 기쁨을 나누던 광장으로 가세요."]},
+      {k:'r_vote',    l:'투표소',       i:'🗳️',x:31,y:25, h:["1948년 우리나라 최초의 민주 선거인 총선거가 열린 곳으로 가세요.", "1948년 5월 10일, 국회의원을 뽑으려고 사람들이 줄을 선 곳으로 가세요.", "대한민국 최초의 민주 선거가 열린 곳으로 가세요."]},
+      {k:'r_incheon', l:'인천 항구',     i:'⚓',x:39,y:28, h:["6·25 전쟁 때 국군과 유엔군이 상륙 작전으로 전세를 바꾼 항구로 가세요.", "1950년 9월, 국군과 유엔군이 바다로 상륙해 서울을 되찾는 발판이 된 항구로 가세요.", "6·25 전쟁의 흐름을 바꾼 상륙 작전이 펼쳐진 항구로 가세요."]},
+      {k:'r_shack',   l:'피란민 마을',   i:'🏚️',x:31,y:30, h:["전쟁을 피해 내려온 사람들이 판잣집을 짓고 살던 마을로 가세요.", "6·25 전쟁 때 고향을 떠난 사람들이 판잣집을 짓고 살던 마을로 가세요.", "전쟁을 피해 내려온 피란민들이 모여 살던 마을로 가세요."]}],
     build(W){ const {fill,bld,deco,sign}=helpers(W);
       fill(1,17,MW-2,18,PA); fill(24,2,26,MH-2,PA);
       fill(2,10,22,10,PA); fill(28,10,40,10,PA); fill(2,21,22,21,PA); fill(28,23,38,23,PA);
@@ -452,18 +453,18 @@ const MAPS = {
       sign(23,16,'↖ 의병·역'); sign(28,16,'만세·임시 정부 ↗'); sign(23,20,'↙ 광복'); sign(28,20,'정부 수립·6·25 ↘');
     } },
 
-  joseon:{ name:'🏯 조선 궁궐·마을 (사회 2단원)', rooms:{n:'현무',e:'청룡',s:'주작',w:'백호'},
+  joseon:{ name:'🏯 조선 궁궐·마을 (사회 2단원)', rooms:{n:'현무',e:'청룡',s:'주작',w:'백호'}, fh:{"n": "진짜 옥새는 북쪽을 지키는 검은 거북과 뱀이 있는 방에 있어요.", "e": "진짜 옥새는 해가 떠오르는 쪽, 푸른 용이 지키는 방에 있어요.", "s": "진짜 옥새는 남쪽을 지키는 붉은 새가 있는 방에 있어요.", "w": "진짜 옥새는 해가 지는 쪽, 흰 호랑이가 지키는 방에 있어요."},
     stations:[
-      {k:'geunjeong',l:'근정전',  i:'🏯',x:25,y:9,  h:'왕이 신하들과 나라의 큰 행사를 치르던, 경복궁에서 가장 으뜸가는 건물로 가세요.'},
-      {k:'gyeonghoe',l:'경회루',  i:'🌊',x:7, y:8,  h:'연못 위에 세워져 외국 사신을 맞이하고 잔치를 열던 누각으로 가세요.'},
-      {k:'gate',     l:'광화문',  i:'🚪',x:22,y:16, h:'경복궁으로 들어가는 남쪽의 큰 정문으로 가세요.'},
-      {k:'angbu',    l:'앙부일구',i:'☀️',x:21,y:12, h:'솥처럼 오목한 그릇에 비친 그림자로 시각을 알려 주던 해시계를 찾아가세요.'},
-      {k:'chugu',    l:'측우기',  i:'🌧️',x:29,y:12, h:'비가 얼마나 내렸는지 재던 과학 기구를 찾아가세요.'},
-      {k:'jagyeok',  l:'자격루',  i:'🔔',x:32,y:7,  h:'때가 되면 스스로 종과 북을 울려 시각을 알려 주던 물시계를 찾아가세요.'},
-      {k:'huwon',    l:'후원 정자',i:'🌳',x:42,y:8, h:'궁궐 뒤쪽 숲속, 왕이 쉬면서 경치를 즐기던 정자로 가세요.'},
-      {k:'well',     l:'마을 우물',i:'💧',x:9, y:25, h:'초가 마을 사람들이 물을 길어 먹던 곳으로 가세요.'},
-      {k:'market',   l:'장터',    i:'🧺',x:34,y:24, h:'사람들이 모여 물건을 사고팔던 곳으로 가세요.'},
-      {k:'seodang',  l:'서당',    i:'📖',x:14,y:22, h:'아이들이 훈장님께 천자문을 배우던 마을 학교로 가세요.'}],
+      {k:'geunjeong',l:'근정전',  i:'🏯',x:25,y:9,  h:["왕이 신하들과 나라의 큰 행사를 치르던, 경복궁에서 가장 으뜸가는 건물로 가세요.", "임금의 즉위식과 신하들의 조회가 열리던 경복궁의 정전으로 가세요.", "넓은 마당에 신하들이 품계석 앞에 줄지어 서던 큰 건물로 가세요."]},
+      {k:'gyeonghoe',l:'경회루',  i:'🌊',x:7, y:8,  h:["연못 위에 세워져 외국 사신을 맞이하고 잔치를 열던 누각으로 가세요.", "외국에서 온 사신을 맞이해 큰 잔치를 열던 2층 누각으로 가세요.", "네모난 연못 한가운데 돌기둥 위에 세운 건물로 가세요."]},
+      {k:'gate',     l:'광화문',  i:'🚪',x:22,y:16, h:["경복궁으로 들어가는 남쪽의 큰 정문으로 가세요.", "세 개의 문이 나란히 있는 경복궁의 얼굴, 남쪽 정문으로 가세요.", "궁궐에 들어가려면 가장 먼저 지나야 하는 큰 문으로 가세요."]},
+      {k:'angbu',    l:'앙부일구',i:'☀️',x:21,y:12, h:["솥처럼 오목한 그릇에 비친 그림자로 시각을 알려 주던 해시계를 찾아가세요.", "세종 때 만든, 솥을 뒤집어 놓은 것처럼 오목한 해시계를 찾아가세요.", "길가에 두어 백성 누구나 그림자로 시각을 볼 수 있게 한 시계를 찾아가세요."]},
+      {k:'chugu',    l:'측우기',  i:'🌧️',x:29,y:12, h:["비가 얼마나 내렸는지 재던 과학 기구를 찾아가세요.", "세종 때 만들어 비가 내린 양을 쟀던 원통 모양 기구를 찾아가세요.", "농사에 중요한 비의 양을 정확하게 재려고 만든 기구를 찾아가세요."]},
+      {k:'jagyeok',  l:'자격루',  i:'🔔',x:32,y:7,  h:["때가 되면 스스로 종과 북을 울려 시각을 알려 주던 물시계를 찾아가세요.", "장영실이 만든, 물의 흐름을 이용해 저절로 시각을 알리는 시계를 찾아가세요.", "해가 없는 밤에도 시각을 알 수 있게 만든 물시계를 찾아가세요."]},
+      {k:'huwon',    l:'후원 정자',i:'🌳',x:42,y:8, h:["궁궐 뒤쪽 숲속, 왕이 쉬면서 경치를 즐기던 정자로 가세요.", "궁궐 뒤편 숲속, 연못과 정자가 있는 왕의 쉼터로 가세요.", "왕과 왕비가 산책하며 쉬던 궁궐 뒤쪽 정원의 정자로 가세요."]},
+      {k:'well',     l:'마을 우물',i:'💧',x:9, y:25, h:["초가 마을 사람들이 물을 길어 먹던 곳으로 가세요.", "두레박으로 물을 퍼 올리던 마을의 둥근 샘으로 가세요.", "초가 마을 한가운데, 사람들이 물을 긷고 이야기 나누던 곳으로 가세요."]},
+      {k:'market',   l:'장터',    i:'🧺',x:34,y:24, h:["사람들이 모여 물건을 사고팔던 곳으로 가세요.", "옷감, 채소, 그릇 등을 늘어놓고 흥정하던 곳으로 가세요.", "장사꾼과 손님이 모여 시끌벅적하던 거리의 가게들로 가세요."]},
+      {k:'seodang',  l:'서당',    i:'📖',x:14,y:22, h:["아이들이 훈장님께 천자문을 배우던 마을 학교로 가세요.", "훈장님 앞에서 아이들이 책을 소리 내어 읽던 마을 학교로 가세요.", "아이들이 붓과 먹으로 글공부를 하던 초가 마을의 작은 학교로 가세요."]}],
     build(W){ const {fill,bld,sign}=helpers(W);
       fill(1,17,MW-2,18,PA); fill(24,16,26,MH-2,PA);
       fill(15,1,35,15,WL); fill(16,2,34,14,CT); fill(24,15,26,15,PA);
@@ -487,18 +488,18 @@ const MAPS = {
     } },
 
   /* ---- 수학: 수학 마을 ---- */
-  math:{ name:'🔢 수학 마을 (수학)', rooms:{n:'삼각형',e:'사각형',s:'오각형',w:'원'}, grass:['#9bd17a','#96cc75'],
+  math:{ name:'🔢 수학 마을 (수학)', rooms:{n:'삼각형',e:'사각형',s:'오각형',w:'원'}, fh:{"n": "보물은 변이 3개, 꼭짓점이 3개인 도형의 방에 있어요.", "e": "보물은 변이 4개, 꼭짓점이 4개인 도형의 방에 있어요.", "s": "보물은 변이 5개, 꼭짓점이 5개인 도형의 방에 있어요.", "w": "보물은 꼭짓점이 하나도 없는 둥근 도형의 방에 있어요."}, grass:['#9bd17a','#96cc75'],
     stations:[
-      {k:'m_clock', l:'시계탑',      i:'🕰️',x:11,y:9,  h:'긴바늘과 짧은바늘이 돌아가는, 마을에서 가장 높은 탑으로 가세요.'},
-      {k:'m_circle',l:'원형 광장',   i:'⭕',x:18,y:10, h:'중심에서 둘레까지의 거리가 어디나 똑같은 둥근 광장으로 가세요.'},
-      {k:'m_pizza', l:'피자 가게',   i:'🍕',x:5, y:14, h:'둥근 빵을 똑같이 나누어 분수를 배우기 좋은 가게로 가세요.'},
-      {k:'m_cube',  l:'직육면체 창고',i:'📦',x:31,y:8, h:'면이 6개, 모서리가 12개인 상자 모양 창고로 가세요.'},
-      {k:'m_dice',  l:'주사위 놀이터',i:'🎲',x:43,y:7, h:'1부터 6까지 눈이 그려진 정육면체 놀잇감이 가득한 놀이터로 가세요.'},
-      {k:'m_bank',  l:'은행',        i:'🪙',x:41,y:14, h:'돈을 맡기고 찾는 곳, 큰 수를 세느라 늘 바쁜 곳으로 가세요.'},
-      {k:'m_graph', l:'그래프 농장', i:'📊',x:8, y:27, h:'기른 채소 수를 막대그래프로 정리해 둔 농장으로 가세요.'},
-      {k:'m_scale', l:'저울 시장',   i:'⚖️',x:17,y:26, h:'무게를 달아 g과 kg으로 물건을 사고파는 시장으로 가세요.'},
-      {k:'m_ruler', l:'자 다리',     i:'📏',x:36,y:26, h:'눈금이 새겨져 있어 길이를 잴 수 있는 다리로 가세요.'},
-      {k:'m_tri',   l:'세모 지붕 집',i:'🔺',x:43,y:25, h:'세 변과 세 꼭짓점으로 된 뾰족한 지붕의 집으로 가세요.'}],
+      {k:'m_clock', l:'시계탑',      i:'🕰️',x:11,y:9,  h:["긴바늘과 짧은바늘이 돌아가는, 마을에서 가장 높은 탑으로 가세요.", "정각마다 종이 울리고, 짧은바늘이 하루에 두 바퀴 도는 탑으로 가세요.", "마을 사람들이 시각을 확인하러 올려다보는 높은 탑으로 가세요."]},
+      {k:'m_circle',l:'원형 광장',   i:'⭕',x:18,y:10, h:["중심에서 둘레까지의 거리가 어디나 똑같은 둥근 광장으로 가세요.", "반지름이 모두 같은 모양으로 만든 둥근 광장으로 가세요.", "모서리도 꼭짓점도 없는 둥근 모양의 광장으로 가세요."]},
+      {k:'m_pizza', l:'피자 가게',   i:'🍕',x:5, y:14, h:["둥근 빵을 똑같이 나누어 분수를 배우기 좋은 가게로 가세요.", "한 판을 8조각으로 나누면 한 조각이 1/8이 되는 음식을 파는 가게로 가세요.", "토핑을 올린 둥근 빵을 조각내어 파는 가게로 가세요."]},
+      {k:'m_cube',  l:'직육면체 창고',i:'📦',x:31,y:8, h:["면이 6개, 모서리가 12개인 상자 모양 창고로 가세요.", "직사각형 6개로 둘러싸인 상자 모양 건물로 가세요.", "꼭짓점이 8개인 상자 모양 창고로 가세요."]},
+      {k:'m_dice',  l:'주사위 놀이터',i:'🎲',x:43,y:7, h:["1부터 6까지 눈이 그려진 정육면체 놀잇감이 가득한 놀이터로 가세요.", "마주 보는 두 면의 눈의 합이 7인 정육면체가 가득한 곳으로 가세요.", "정육면체 놀잇감을 던지며 노는 놀이터로 가세요."]},
+      {k:'m_bank',  l:'은행',        i:'🪙',x:41,y:14, h:["돈을 맡기고 찾는 곳, 큰 수를 세느라 늘 바쁜 곳으로 가세요.", "동전과 지폐를 세고, 저금한 돈을 맡아 두는 곳으로 가세요.", "1000원짜리 10장이 10000원이 되는 계산을 매일 하는 곳으로 가세요."]},
+      {k:'m_graph', l:'그래프 농장', i:'📊',x:8, y:27, h:["기른 채소 수를 막대그래프로 정리해 둔 농장으로 가세요.", "자료를 막대 길이로 나타내 한눈에 비교할 수 있게 한 농장으로 가세요.", "채소별 수확량을 그래프로 그려 놓은 밭으로 가세요."]},
+      {k:'m_scale', l:'저울 시장',   i:'⚖️',x:17,y:26, h:["무게를 달아 g과 kg으로 물건을 사고파는 시장으로 가세요.", "1kg은 1000g! 무게를 재어 물건을 파는 시장으로 가세요.", "양쪽 접시에 물건을 올려 무게를 비교하는 도구가 있는 시장으로 가세요."]},
+      {k:'m_ruler', l:'자 다리',     i:'📏',x:36,y:26, h:["눈금이 새겨져 있어 길이를 잴 수 있는 다리로 가세요.", "1m는 100cm! 길이를 재는 눈금이 새겨진 다리로 가세요.", "강을 건너며 cm와 m 눈금을 읽을 수 있는 다리로 가세요."]},
+      {k:'m_tri',   l:'세모 지붕 집',i:'🔺',x:43,y:25, h:["세 변과 세 꼭짓점으로 된 뾰족한 지붕의 집으로 가세요.", "세 각의 크기를 더하면 180°가 되는 도형 모양 지붕의 집으로 가세요.", "뾰족한 세모 모양 지붕이 있는 분홍 집으로 가세요."]}],
     build(W){ const {fill,bld,deco,sign}=helpers(W);
       fill(1,17,MW-2,18,PA); fill(24,2,26,MH-2,PA);
       fill(2,8,22,8,PA); fill(28,10,47,10,PA); fill(2,24,22,24,PA); fill(28,28,47,28,PA);
@@ -524,18 +525,18 @@ const MAPS = {
     } },
 
   /* ---- 과학: 과학 탐험 섬 ---- */
-  science:{ name:'🔬 과학 탐험 섬 (과학)', rooms:{n:'지구',e:'달',s:'화성',w:'태양'}, grass:['#8fcf74','#8aca6f'], border:WA,
+  science:{ name:'🔬 과학 탐험 섬 (과학)', rooms:{n:'지구',e:'달',s:'화성',w:'태양'}, fh:{"n": "연구 노트는 물과 공기가 있어 생물이 사는 행성의 방에 있어요.", "e": "연구 노트는 지구 둘레를 돌며 모양이 바뀌어 보이는 천체의 방에 있어요.", "s": "연구 노트는 붉은빛을 띠며 지구 바로 바깥쪽을 도는 행성의 방에 있어요.", "w": "연구 노트는 스스로 빛을 내는 별, 우리 태양계의 중심이 있는 방에 있어요."}, grass:['#8fcf74','#8aca6f'], border:WA,
     stations:[
-      {k:'s_volcano',l:'화산',       i:'🌋',x:12,y:11, h:'땅속 마그마가 뿜어져 나와 만들어진 산으로 가세요.'},
-      {k:'s_light',  l:'등대',       i:'💡',x:45,y:17, h:'밤바다에 빛을 비춰 배가 가는 길을 알려 주는 탑으로 가세요.'},
-      {k:'s_green',  l:'식물원',     i:'🌱',x:19,y:9,  h:'식물이 햇빛을 받아 양분을 만드는 모습을 볼 수 있는 유리 온실로 가세요.'},
-      {k:'s_star',   l:'천문대',     i:'🔭',x:33,y:9,  h:'망원경으로 밤하늘의 별과 행성을 관측하는 둥근 지붕 건물로 가세요.'},
-      {k:'s_fossil', l:'화석 발굴지',i:'🦴',x:10,y:24, h:'아주 오래전 생물의 흔적이 돌 속에 남아 있는 곳으로 가세요.'},
-      {k:'s_wind',   l:'풍력 발전기',i:'🌬️',x:40,y:11, h:'바람의 힘으로 커다란 날개를 돌려 전기를 만드는 곳으로 가세요.'},
-      {k:'s_lab',    l:'실험실',     i:'🧪',x:31,y:27, h:'비커와 시험관으로 여러 가지 용액을 섞어 보는 곳으로 가세요.'},
-      {k:'s_weather',l:'기상대',     i:'🌦️',x:17,y:28, h:'기온과 습도, 바람을 재어 날씨를 알려 주는 곳으로 가세요.'},
-      {k:'s_beach',  l:'갯벌',       i:'🦀',x:22,y:31, h:'밀물과 썰물이 드나들며 게와 조개가 사는 바닷가 진흙밭으로 가세요.'},
-      {k:'s_magnet', l:'자석 광산',  i:'🧲',x:39,y:25, h:'쇠붙이를 끌어당기는 돌이 나오는 광산으로 가세요.'}],
+      {k:'s_volcano',l:'화산',       i:'🌋',x:12,y:11, h:["땅속 마그마가 뿜어져 나와 만들어진 산으로 가세요.", "용암과 화산재를 뿜어내는 산으로 가세요.", "꼭대기에서 연기가 피어오르는 뜨거운 산으로 가세요."]},
+      {k:'s_light',  l:'등대',       i:'💡',x:45,y:17, h:["밤바다에 빛을 비춰 배가 가는 길을 알려 주는 탑으로 가세요.", "바닷가에 서서 밤새 빛을 비추는 빨간 줄무늬 탑으로 가세요.", "배가 바위에 부딪히지 않도록 밤새 불을 밝히는 곳으로 가세요."]},
+      {k:'s_green',  l:'식물원',     i:'🌱',x:19,y:9,  h:["식물이 햇빛을 받아 양분을 만드는 모습을 볼 수 있는 유리 온실로 가세요.", "유리로 지어 햇빛이 잘 드는, 여러 식물을 기르는 건물로 가세요.", "잎에서 햇빛을 받아 양분을 만드는 생물들이 가득한 온실로 가세요."]},
+      {k:'s_star',   l:'천문대',     i:'🔭',x:33,y:9,  h:["망원경으로 밤하늘의 별과 행성을 관측하는 둥근 지붕 건물로 가세요.", "둥근 지붕이 열리며 커다란 망원경으로 하늘을 보는 건물로 가세요.", "밤하늘의 별자리와 행성을 관측하는 곳으로 가세요."]},
+      {k:'s_fossil', l:'화석 발굴지',i:'🦴',x:10,y:24, h:["아주 오래전 생물의 흔적이 돌 속에 남아 있는 곳으로 가세요.", "옛날 생물의 뼈나 흔적이 돌에 남은 것을 캐내는 곳으로 가세요.", "공룡 뼈를 찾으려고 땅을 파는 곳으로 가세요."]},
+      {k:'s_wind',   l:'풍력 발전기',i:'🌬️',x:40,y:11, h:["바람의 힘으로 커다란 날개를 돌려 전기를 만드는 곳으로 가세요.", "바람이 불면 커다란 날개가 돌며 전기를 만드는 곳으로 가세요.", "바람의 힘을 전기로 바꾸는 하얀 탑으로 가세요."]},
+      {k:'s_lab',    l:'실험실',     i:'🧪',x:31,y:27, h:["비커와 시험관으로 여러 가지 용액을 섞어 보는 곳으로 가세요.", "비커, 시험관, 스포이트로 용액을 섞어 보는 곳으로 가세요.", "소금과 설탕이 물에 녹는 용해 실험을 하는 곳으로 가세요."]},
+      {k:'s_weather',l:'기상대',     i:'🌦️',x:17,y:28, h:["기온과 습도, 바람을 재어 날씨를 알려 주는 곳으로 가세요.", "기온·습도·바람을 재어 일기 예보를 만드는 곳으로 가세요.", "풍향계와 온도계로 날씨를 관측하는 곳으로 가세요."]},
+      {k:'s_beach',  l:'갯벌',       i:'🦀',x:22,y:31, h:["밀물과 썰물이 드나들며 게와 조개가 사는 바닷가 진흙밭으로 가세요.", "바닷물이 빠지면 드러나는 진흙 땅에 게와 조개가 사는 곳으로 가세요.", "밀물과 썰물이 드나드는 바닷가 진흙밭으로 가세요."]},
+      {k:'s_magnet', l:'자석 광산',  i:'🧲',x:39,y:25, h:["쇠붙이를 끌어당기는 돌이 나오는 광산으로 가세요.", "N극과 S극이 있어 쇠붙이를 끌어당기는 돌이 나오는 곳으로 가세요.", "클립이나 못을 끌어당기는 돌을 캐는 광산으로 가세요."]}],
     build(W){ const {fill,bld,deco,sign}=helpers(W);
       for(let y=0;y<MH;y++) for(let x=0;x<MW;x++){ const d=((x-25)/23.5)**2+((y-17)/15.6)**2; W.g[y][x]= d>1?WA : d>.8?SD : GR; }
       fill(4,17,46,18,PA); fill(24,4,26,30,PA);
@@ -1103,8 +1104,12 @@ const SAMPLES = {
     fhint:'연구 노트는 스스로 빛을 내는 별, 우리 태양계의 중심이 있는 방에 있어요.' } }
 };
 const clone = o => JSON.parse(JSON.stringify(o));
+const hintArr = v => (Array.isArray(v)?v:String(v==null?'':v).split(/\r?\n/)).map(x=>String(x).trim()).filter(Boolean);
 const fixM = m => { m=m||{}; const id=MAPS[m.map]?m.map:'joseon'; const out=Object.assign(clone(SAMPLES[id].m),m); out.map=id;
-  if(!MAZES[out.maze]) out.maze=SAMPLES[id].m.maze; out.hints=Object.assign({},DEF_HINTS,m.hints||{}); if(!ROOMS.some(r=>r.k===out.room)) out.room=SAMPLES[id].m.room; return out; };
+  if(!MAZES[out.maze]) out.maze=SAMPLES[id].m.maze; if(!ROOMS.some(r=>r.k===out.room)) out.room=SAMPLES[id].m.room;
+  out.hints={}; Object.keys(DEF_HINTS).forEach(k=>{ const v=m.hints&&m.hints[k]; const a=(typeof v==='string')?(v.trim()===DEF_HINTS[k][0]||!v.trim()?DEF_HINTS[k]:hintArr(v)):(Array.isArray(v)&&v.length?v:DEF_HINTS[k]); out.hints[k]=a.slice(); });
+  out.fhints=Object.assign({},MAPS[id].fh,m.fhints||{}); if(m.fhint&&!m.fhints) out.fhints[out.room]=m.fhint; delete out.fhint;
+  if(out.roomMode!=='fixed') out.roomMode='random'; return out; };
 
 /* ======================= 교사 ======================= */
 function teacher(){
@@ -1171,12 +1176,14 @@ function teacher(){
     const skipped = qs.length - list.length;
     const dur=Number($('tDur').value)*1000;
     const round=(G.round||0)+1;
-    const hints={}; MAPS[M.map].stations.forEach(s=>{ hints[s.k]=String(M.hints[s.k]||'').trim()||DEF_HINTS[s.k]; });
-    const m={map:M.map, maze:M.maze, story:String(M.story||'').trim(), hints, room:M.room, fhint:String(M.fhint||'').trim()||('진짜 보물은 '+roomName(M.map,M.room)+'의 방에 있어요.')};
+    const hints={}; MAPS[M.map].stations.forEach(s=>{ const a=hintArr(M.hints[s.k]); hints[s.k]=a.length?a:DEF_HINTS[s.k]; });
+    const room = M.roomMode==='fixed' ? M.room : ROOMS[rint(0,ROOMS.length-1)].k;
+    const fhint = String((M.fhints||{})[room]||'').trim() || MAPS[M.map].fh[room] || ('진짜 보물은 '+roomName(M.map,room)+'의 방에 있어요.');
+    const m={map:M.map, maze:M.maze, story:String(M.story||'').trim(), hints, room, fhint};
     const seed=rint(1,2000000000);
     await ref.child('st').remove();
     await ref.child('g').set({state:'play', round, map:M.map, qs:list, m, seed, startAt:now(), endAt:now()+dur});
-    $('tLog').textContent = `문제 ${list.length}개로 시작했어요.` + (list.length<NSTEP?` 문제가 ${NSTEP}개보다 적어서 몇 문제는 다시 나와요.`:'') + (skipped>0?` (덜 채운 문제 ${skipped}개는 뺐어요)`:'');
+    $('tLog').textContent = `문제 ${list.length}개로 시작했어요. 이번 판 진짜 보물: ${roomName(M.map,room)}의 방.` + (list.length<NSTEP?` 문제가 ${NSTEP}개보다 적어서 몇 문제는 다시 나와요.`:'') + (skipped>0?` (덜 채운 문제 ${skipped}개는 뺐어요)`:'');
   };
   $('tEnd').onclick=()=>{ if(G.state==='play' && confirm('탐험을 지금 끝낼까요? 학생 화면에 진짜 보물 위치가 공개돼요.')) ref.child('g').update({state:'end', endAt:now()}); };
   function renderCtl(){
@@ -1242,19 +1249,21 @@ function teacher(){
     $('mRoom').innerHTML = ROOMS.map(r=>`<option value="${r.k}">${roomName(M.map,r.k)}의 방 (${r.d})</option>`).join('');
     $('mRoomInfo').textContent = ROOMS.map(r=>roomName(M.map,r.k)+'('+r.d.slice(0,1)+')').join('·');
     $('mStory').value=M.story||'';
-    $('mHints').innerHTML = MAPS[M.map].stations.map(s=>`<span class="nm">${s.i} ${s.l}</span><input data-k="${s.k}" value="${esc(M.hints[s.k]||'')}" placeholder="${esc(DEF_HINTS[s.k])}">`).join('');
-    $('mRoom').value=M.room; $('mFinal').value=M.fhint||'';
+    $('mHints').innerHTML = MAPS[M.map].stations.map(s=>`<span class="nm">${s.i} ${s.l}</span><textarea data-k="${s.k}" rows="3" placeholder="${esc(DEF_HINTS[s.k].join('\n'))}">${esc(hintArr(M.hints[s.k]).join('\n'))}</textarea>`).join('');
+    $('mRoom').value=M.room; $('mRoomMode').value=M.roomMode; $('mRoom').classList.toggle('hide',M.roomMode!=='fixed');
+    $('mFinals').innerHTML = ROOMS.map(r=>`<span class="nm">${esc(roomName(M.map,r.k))}의 방</span><input data-r="${r.k}" value="${esc((M.fhints||{})[r.k]||'')}" placeholder="${esc(MAPS[M.map].fh[r.k])}">`).join('');
   }
   $('mStory').oninput=()=>{ M.story=$('mStory').value; saveDraft(); };
-  $('mHints').oninput=e=>{ const k=e.target.dataset.k; if(k){ M.hints[k]=e.target.value; saveDraft(); } };
-  $('mHintReset').onclick=()=>{ if(confirm('장소 힌트 10개를 모두 기본 힌트로 되돌릴까요?')){ M.hints=Object.assign({},DEF_HINTS); saveDraft(); renderM(); } };
+  $('mHints').oninput=e=>{ const k=e.target.dataset.k; if(k){ M.hints[k]=e.target.value.split(/\r?\n/); saveDraft(); } };
+  $('mFinals').oninput=e=>{ const k=e.target.dataset.r; if(k){ M.fhints[k]=e.target.value; saveDraft(); } };
+  $('mRoomMode').onchange=()=>{ M.roomMode=$('mRoomMode').value; $('mRoom').classList.toggle('hide',M.roomMode!=='fixed'); saveDraft(); };
+  $('mHintReset').onclick=()=>{ if(confirm('장소 힌트와 보물 힌트를 모두 기본 힌트로 되돌릴까요?')){ M.hints=clone(DEF_HINTS); M.fhints=Object.assign({},MAPS[M.map].fh); saveDraft(); renderM(); } };
   $('mRoom').onchange=()=>{ M.room=$('mRoom').value; saveDraft(); };
   $('mMap').onchange=()=>{ const id=$('mMap').value;
     if(confirm(MAPS[id].name+' 맵의 기본 이야기·힌트·보물·문제로 바꿀까요?\n(취소를 누르면 맵만 바꾸고 지금 문제는 그대로 둬요)')){ qs=clone(SAMPLES[id].qs); M=fixM(clone(SAMPLES[id].m)); renderQs(); }
     else { M.map=id; M=fixM(M); }
     saveDraft(); renderM(); if(ref && G.state!=='play') ref.child('g/map').set(M.map); };
   $('mMaze').onchange=()=>{ M.maze=$('mMaze').value; saveDraft(); };
-  $('mFinal').oninput=()=>{ M.fhint=$('mFinal').value; saveDraft(); };
 
   /* --- 문제 편집 --- */
   function saveDraft(){ try{ localStorage.setItem('miroDraft3',JSON.stringify({qs,m:M})); }catch(e){} $('tQCount').textContent='('+qs.length+')'; checkQ(); }
@@ -1366,10 +1375,12 @@ function play(code,num,color,myId,hair){
     const ord=shuffle([...Array(NSTEP).keys()],rnd);
     const nq=(g.qs||[]).length||1, pool=shuffle([...Array(nq).keys()],rnd), qi=[];
     for(let k=0;k<NSTEP;k++){ if(k>0 && k%nq===0) shuffle(pool,rnd); qi.push(pool[k%nq]); }
-    return {ord,qi,step:0,z:0,win:0,wc:[],wr:0,tr:0};
+    const hi=[...Array(NSTEP)].map(()=>Math.floor(rnd()*1000));
+    const op=[...Array(NSTEP)].map(()=>shuffle([0,1,2,3],rnd));
+    return {ord,qi,hi,op,step:0,z:0,win:0,wc:[],wr:0,tr:0};
   }
   R=fresh({});
-  const hintOf = idx => { const s=MAINW.stations[idx]; return (G.m&&G.m.hints&&G.m.hints[s.k])||DEF_HINTS[s.k]; };
+  const hintOf = idx => { const s=MAINW.stations[idx]; let a=hintArr(G.m&&G.m.hints&&G.m.hints[s.k]); if(!a.length) a=DEF_HINTS[s.k]||['']; return a[R.hi[idx]%a.length]; };
   const target = () => R.step<NSTEP ? R.ord[R.step] : -1;
 
   function goMain(){ WZ=MAINW; me.x=MAINW.spawn.x+rint(-30,30); me.y=MAINW.spawn.y+rint(-6,16); snapCam(); }
@@ -1502,7 +1513,7 @@ function play(code,num,color,myId,hair){
     $('qTry').textContent='맞히면 다음 장소 힌트가 나와요';
     $('qText').textContent=q.q; $('qMsg').innerHTML=''; $('qMsg').style.color='';
     const A=$('qArea');
-    if(q.t==='mc') A.innerHTML='<div class="opts">'+q.o.map((o,j)=>o?`<button data-v="${j+1}"><b>${j+1}</b><span>${esc(o)}</span></button>`:'').join('')+'</div>';
+    if(q.t==='mc'){ let n=0; A.innerHTML='<div class="opts">'+R.op[R.step].map(j=>q.o[j]?`<button data-v="${j+1}"><b>${++n}</b><span>${esc(q.o[j])}</span></button>`:'').join('')+'</div>'; }
     else if(q.t==='ox') A.innerHTML='<div class="opts ox"><button data-v="O">O</button><button data-v="X">X</button></div>';
     else { A.innerHTML='<div class="sa"><input id="qIn" autocomplete="off" placeholder="정답을 쓰세요"><button class="pri" id="qOk">확인</button></div>';
       setTimeout(()=>$('qIn')&&$('qIn').focus(),50);
