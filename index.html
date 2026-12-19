@@ -47,13 +47,17 @@ input,select{border:3px solid var(--line);border-radius:12px;background:#fff;pad
 .pill.t{background:var(--ink);color:#fff}
 .pill.t.low{background:var(--red)}
 #mini{position:absolute;top:10px;right:10px;border:3px solid var(--line);border-radius:12px;background:#000;box-shadow:0 3px 0 var(--line)}
-#banner{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:rgba(42,29,18,.88);color:#fff;border-radius:16px;padding:8px 20px;font-size:20px;text-align:center;max-width:92vw;pointer-events:none}
-#toast{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(.6);font-family:"Black Han Sans";font-size:clamp(40px,8vw,72px);color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}
+#banner{position:absolute;left:50%;top:62px;transform:translateX(-50%);background:rgba(42,29,18,.9);color:#fff;border-radius:16px;padding:8px 20px;font-size:20px;text-align:center;width:max-content;max-width:min(92vw,720px);pointer-events:none;word-break:keep-all;line-height:1.4}
+#banner b{color:#ffd65a}
+#toast{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(.6);font-family:"Black Han Sans";font-size:clamp(34px,7vw,64px);color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}
 #toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #pad{position:absolute;left:14px;bottom:14px;width:150px;height:150px;opacity:.85}
 #pad button{position:absolute;width:52px;height:52px;min-height:0;padding:0;border-radius:14px;font-size:22px;background:rgba(255,250,240,.92)}
 #pad .u{left:49px;top:0}#pad .d{left:49px;bottom:0}#pad .l{left:0;top:49px}#pad .r{right:0;top:49px}
 @media (pointer:fine){#pad{opacity:.55;transform:scale(.85);transform-origin:left bottom}}
+#emo{position:absolute;right:12px;bottom:14px;display:flex;gap:6px}
+#emo button{min-height:0;width:54px;height:54px;padding:0;border-radius:14px;font-size:26px;background:rgba(255,250,240,.92);position:relative}
+#emo button i{position:absolute;right:3px;bottom:0;font:12px "Black Han Sans";font-style:normal;color:var(--mut)}
 
 /* 문제 창 */
 .modal{position:absolute;inset:0;background:rgba(20,12,5,.55);display:grid;place-items:center;padding:16px;z-index:5}
@@ -81,13 +85,13 @@ input,select{border:3px solid var(--line);border-radius:12px;background:#fff;pad
 .tabs button.on{background:var(--ink);color:#fff}
 .t-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px}
 @media(max-width:900px){.t-grid{grid-template-columns:minmax(0,1fr)}}
-#tMap{width:100%;height:auto;border:3px solid var(--line);border-radius:14px;display:block;background:#3c6b3a}
+#tMap,#tMaze{width:100%;height:auto;border:3px solid var(--line);border-radius:14px;display:block;background:#3c6b3a}
 .big-t{font-family:"Black Han Sans";font-size:clamp(40px,6vw,64px);line-height:1}
 .rank{list-style:none;margin:0;padding:0;max-height:62vh;overflow:auto}
 .rank li{display:grid;grid-template-columns:44px 1fr auto auto;gap:8px;align-items:center;padding:5px 8px;border-bottom:2px dashed #d9c9a8}
 .rank li .n{font-family:"Black Han Sans";font-size:20px}
 .rank li .no{font-family:"Black Han Sans";background:#fff;border:2px solid var(--line);border-radius:10px;padding:0 8px;justify-self:start}
-.rank li .s{font-family:"Black Han Sans";font-size:22px;color:var(--red)}
+.rank li .s{font-family:"Black Han Sans";font-size:20px}
 .dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--line);vertical-align:-2px;margin-right:4px}
 .qlist{display:flex;flex-direction:column;gap:10px}
 .qi{background:#fff;border:3px solid var(--line);border-radius:16px;padding:10px 12px;display:grid;gap:8px}
@@ -106,7 +110,13 @@ textarea{width:100%;min-height:140px;border:3px solid var(--line);border-radius:
 .cluelist{display:grid;gap:8px;margin:10px 0}
 .story{background:#2a1d12;color:#ffeccb;border-radius:14px;padding:10px 14px;font-size:18px;word-break:keep-all}
 .clue.empty{opacity:.45;font-weight:400}
+.done-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.done-list span{background:#dff3e6;border:2px solid var(--line);border-radius:999px;padding:0 10px;font-size:15px}
 .win{font-family:"Black Han Sans";color:var(--ok)}
+.hints{display:grid;grid-template-columns:130px minmax(0,1fr);gap:6px 10px;align-items:center;margin-top:8px}
+.hints .nm{font-weight:700;text-align:right}
+.hints input{min-height:40px;padding:4px 10px;font-size:15px}
+@media(max-width:640px){.hints{grid-template-columns:minmax(0,1fr)}.hints .nm{text-align:left}}
 </style>
 </head>
 <body>
@@ -117,7 +127,7 @@ textarea{width:100%;min-height:140px;border:3px solid var(--line);border-radius:
 <section id="join" class="hide">
   <div class="card">
     <h1>미로찾기</h1>
-    <p class="mut" style="margin:6px 0 0">궁궐과 마을을 돌아다니며<br>숨은 <b>문제 상자</b>를 찾아 열어 보세요!</p>
+    <p class="mut" style="margin:6px 0 0">힌트를 따라 궁궐과 마을 <b>10곳</b>을 찾아가고<br>포털 너머 <b>미로</b>에서 진짜 보물을 찾아보세요!</p>
     <label for="jCode">방 번호</label>
     <input id="jCode" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off">
     <label for="jNum">내 번호</label>
@@ -134,7 +144,7 @@ textarea{width:100%;min-height:140px;border:3px solid var(--line);border-radius:
   <canvas id="cv"></canvas>
   <div class="hud">
     <span class="pill" id="hNo">0번</span>
-    <button class="pill btn hide" id="hClue">📜 단서 0/0</button>
+    <button class="pill btn hide" id="hClue">📜 0/10</button>
     <span class="pill t hide" id="hTime">0:00</span>
   </div>
   <canvas id="mini" width="170" height="116"></canvas>
@@ -145,6 +155,12 @@ textarea{width:100%;min-height:140px;border:3px solid var(--line);border-radius:
     <button class="l" data-k="l" aria-label="왼쪽">◀</button>
     <button class="r" data-k="r" aria-label="오른쪽">▶</button>
     <button class="d" data-k="d" aria-label="아래">▼</button>
+  </div>
+  <div id="emo">
+    <button data-e="1" aria-label="춤추기">💃<i>1</i></button>
+    <button data-e="2" aria-label="점프">🦘<i>2</i></button>
+    <button data-e="3" aria-label="하트">💖<i>3</i></button>
+    <button data-e="4" aria-label="손 흔들기">👋<i>4</i></button>
   </div>
 
   <div id="qModal" class="modal hide">
@@ -159,22 +175,9 @@ textarea{width:100%;min-height:140px;border:3px solid var(--line);border-radius:
 
   <div id="nbModal" class="modal hide">
     <div class="qbox">
-      <div class="qhead"><span class="qno">📜 단서 수첩</span><button id="nbClose" class="sm">닫기 (Esc)</button></div>
+      <div class="qhead"><span class="qno">📜 탐험 수첩</span><button id="nbClose" class="sm">닫기 (Esc)</button></div>
       <div class="story" id="nbStory"></div>
       <div class="cluelist" id="nbList"></div>
-      <div id="nbFinal"></div>
-      <div id="nbMsg" style="font-weight:700;min-height:26px;margin-top:8px"></div>
-    </div>
-  </div>
-
-  <div id="spModal" class="modal hide">
-    <div class="qbox" style="text-align:center">
-      <div class="qtext" id="spText"></div>
-      <div id="spMsg" style="font-weight:700;min-height:28px;font-size:20px"></div>
-      <div class="row" style="justify-content:center;margin-top:10px">
-        <button id="spGo" class="pri" style="font-size:22px">🔍 조사하기</button>
-        <button id="spNo">그만두기</button>
-      </div>
     </div>
   </div>
 
@@ -204,17 +207,23 @@ textarea{width:100%;min-height:140px;border:3px solid var(--line);border-radius:
   </div>
   <div class="tabs">
     <button id="tabPlay" class="on">게임 진행</button>
-    <button id="tabQs">문제·미션 만들기 <span id="tQCount" class="mut"></span></button>
+    <button id="tabQs">문제·장소 만들기 <span id="tQCount" class="mut"></span></button>
     <button id="tNew" class="sm" style="margin-left:auto">새 방 만들기</button>
   </div>
 
   <!-- 진행 -->
   <div id="pPlay" class="t-grid">
-    <div class="card" style="padding:12px">
-      <canvas id="tMap"></canvas>
-      <div class="row" style="justify-content:space-between;margin-top:8px">
-        <span class="mut">지도의 노란 상자 = 아직 아무도 안 연 상자</span>
-        <span class="mut">접속 <b id="tOnline">0</b>명</span>
+    <div style="display:grid;gap:16px;align-content:start">
+      <div class="card" style="padding:12px">
+        <canvas id="tMap"></canvas>
+        <div class="row" style="justify-content:space-between;margin-top:8px">
+          <span class="mut">파란 표시 = 장소 10곳 · 보라 소용돌이 = 미로로 가는 포털</span>
+          <span class="mut">접속 <b id="tOnline">0</b>명</span>
+        </div>
+      </div>
+      <div class="card hide" style="padding:12px" id="tMazeCard">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="font-size:22px">🌀 미로</h3><span class="mut" style="font-size:14px">⭐ 진짜 보물 · 학생 화면은 어두워서 주변만 보여요</span></div>
+        <canvas id="tMaze"></canvas>
       </div>
     </div>
     <div style="display:grid;gap:16px;align-content:start">
@@ -223,7 +232,7 @@ textarea{width:100%;min-height:140px;border:3px solid var(--line);border-radius:
           <div><div class="mut" id="tState">대기 중</div><div class="big-t" id="tTime">--:--</div></div>
           <div style="text-align:right">
             <label class="lbl" for="tDur">탐험 시간</label><br>
-            <select id="tDur"><option value="300">5분</option><option value="420">7분</option><option value="600" selected>10분</option><option value="900">15분</option><option value="1200">20분</option></select>
+            <select id="tDur"><option value="600">10분</option><option value="900" selected>15분</option><option value="1200">20분</option><option value="1500">25분</option><option value="1800">30분</option></select>
           </div>
         </div>
         <div class="row" style="margin-top:12px">
@@ -233,13 +242,13 @@ textarea{width:100%;min-height:140px;border:3px solid var(--line);border-radius:
         <div class="mut" id="tLog" style="margin-top:8px;min-height:24px"></div>
       </div>
       <div class="card">
-        <div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="font-size:24px">미션 현황</h3><span class="mut" style="font-size:14px">성공 순서 · 모은 단서</span></div>
+        <div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="font-size:24px">탐험 현황</h3><span class="mut" style="font-size:14px">보물 찾은 순서 · 찾은 장소</span></div>
         <ul class="rank" id="tRank"></ul>
       </div>
     </div>
   </div>
 
-  <!-- 문제 만들기 -->
+  <!-- 문제·장소 만들기 -->
   <div id="pQs" class="hide">
     <div class="card" style="margin-bottom:14px">
       <div class="row" style="justify-content:space-between">
@@ -249,27 +258,36 @@ textarea{width:100%;min-height:140px;border:3px solid var(--line);border-radius:
           <button id="sDel" class="sm">목록에서 지우기</button>
         </div>
         <div class="row">
-          <input id="sName" placeholder="문제 묶음 이름" style="width:200px">
+          <input id="sName" placeholder="묶음 이름" style="width:200px">
           <button id="sSave" class="sm ok">이 기기에 저장</button>
         </div>
       </div>
-      <p class="mut" style="margin:8px 0 0;font-size:15px">미션·문제·단서를 묶어서 이 기기에 저장해 두고 다음에 불러올 수 있어요. 탐험 중에 고친 내용은 '다시 시작'할 때 반영돼요.</p>
+      <p class="mut" style="margin:8px 0 0;font-size:15px">이야기·장소 힌트·보물·문제를 묶어서 이 기기에 저장해 두고 다음에 불러올 수 있어요. 탐험 중에 고친 내용은 '다시 시작'할 때 반영돼요.</p>
     </div>
+
     <div class="card" style="margin-bottom:14px">
-      <h3 style="font-size:24px">① 최종 미션</h3>
-      <div class="row" style="margin:8px 0">
-        <label class="lbl" for="mMode">미션 방식</label>
-        <select id="mMode"><option value="place">장소 찾아가기 — 단서로 숨은 곳을 찾아가 조사</option><option value="word">최종 암호 맞히기 — 단서로 정답 낱말 알아내기</option></select>
-      </div>
-      <label class="lbl" for="mStory">이야기 (학생 단서 수첩 맨 위에 보여요)</label>
+      <h3 style="font-size:24px">① 이야기</h3>
+      <p class="mut" style="margin:4px 0 8px;font-size:15px">탐험을 시작하면 학생 탐험 수첩 맨 위에 보여요.</p>
       <textarea id="mStory" style="min-height:70px;font-family:inherit;font-size:16px"></textarea>
-      <div class="row" id="mPlaceRow" style="margin-top:8px"><label class="lbl" for="mPlace">정답 장소</label><select id="mPlace"></select><span class="mut" style="font-size:14px">지도에 조사 지점 8곳이 생겨요. 틀린 곳을 조사하면 20초 동안 다시 조사할 수 없어요.</span></div>
-      <div class="row hide" id="mWordRow" style="margin-top:8px"><label class="lbl" for="mWord">최종 정답</label><input id="mWord" style="flex:1" placeholder="예: 세종대왕 (여러 개면 쉼표로)"><span class="mut" style="font-size:14px">틀리면 20초 뒤에 다시 낼 수 있어요.</span></div>
-      <label class="lbl" for="mClues" style="display:block;margin-top:10px">단서 (한 줄에 하나)</label>
-      <textarea id="mClues" style="min-height:150px;font-family:inherit;font-size:16px"></textarea>
-      <p class="mut" style="margin:6px 0 0;font-size:15px">문제를 맞힐 때마다 아직 못 받은 단서 하나가 무작위로 나와요. 문제 수를 단서 수보다 넉넉하게 넣으면 몇 문제 틀려도 단서를 다 모을 수 있어요. <b id="mCheck"></b></p>
     </div>
-    <h3 style="font-size:24px;margin:4px 0 10px">② 문제 상자 <span class="mut" style="font-size:16px;font-family:inherit">— 상자 하나에 문제 하나 (최대 40개), 두 번 틀리면 상자가 닫혀요</span></h3>
+
+    <div class="card" style="margin-bottom:14px">
+      <h3 style="font-size:24px">② 장소 10곳의 힌트</h3>
+      <p class="mut" style="margin:4px 0 0;font-size:15px">학생마다 10곳을 도는 순서가 달라요. 처음에 첫 장소 힌트를 받고, 그 장소에서 문제를 맞히면 다음 장소 힌트가 나와요. 힌트에 맞는 장소가 아니면 문제가 열리지 않아요. 장소 이름은 지도에 보이니, 힌트에는 <b>이름 대신 설명</b>을 쓰는 게 좋아요.</p>
+      <div class="hints" id="mHints"></div>
+      <div class="row" style="margin-top:10px"><button id="mHintReset" class="sm">힌트를 기본으로 되돌리기</button></div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <h3 style="font-size:24px">③ 미로 속 최종 보물</h3>
+      <p class="mut" style="margin:4px 0 8px;font-size:15px">10곳을 모두 풀면 포털이 열리고 아래 보물 힌트가 나와요. 미로에는 현무(북)·청룡(동)·주작(남)·백호(서)의 방 4곳에 상자가 있고, 가짜 상자를 열면 미로 처음 자리로 돌아가요. 진짜 보물을 먼저 연 순서대로 등수가 매겨져요.</p>
+      <div class="row"><label class="lbl" for="mRoom">진짜 보물이 있는 방</label><select id="mRoom"></select></div>
+      <label class="lbl" for="mFinal" style="display:block;margin-top:10px">보물 힌트</label>
+      <textarea id="mFinal" style="min-height:60px;font-family:inherit;font-size:16px"></textarea>
+    </div>
+
+    <h3 style="font-size:24px;margin:4px 0 10px">④ 문제 <span class="mut" style="font-size:16px;font-family:inherit">— 학생마다 이 중에서 10문제를 섞어 장소마다 하나씩 내요 (최대 40개). 틀리면 8초 뒤 다시 도전</span></h3>
+    <p class="mut" style="margin:-4px 0 10px;font-size:15px" id="qCheck"></p>
     <div class="qlist" id="qList"></div>
     <div class="row" style="margin:14px 0">
       <button id="qAddMc" class="sm">+ 객관식</button>
@@ -304,9 +322,9 @@ const firebaseConfig = {
 };
 /* ▲▲▲ */
 const ROOT = 'miroRooms';
-const MAX_Q = 40;
-const PT_FIRST = 10, PT_SECOND = 5, LOCK_MS = 8000;
+const MAX_Q = 40, NSTEP = 10, LOCK_MS = 8000;
 const COLORS = ['#e8638f','#3f9be0','#6fba3c','#f0bf2a','#9466d6','#f0843a','#36489c','#d8403b'];
+const EMOTE_MS = 2400;
 
 const $ = id => document.getElementById(id);
 const rint = (a,b) => a + Math.floor(Math.random()*(b-a+1));
@@ -315,49 +333,40 @@ const now = () => Date.now() + offset;
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = ms => { const s = Math.max(0, Math.ceil(ms/1000)); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); };
 const norm = s => String(s||'').replace(/\s+/g,'').toLowerCase();
+function mulberry(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function shuffle(arr,rnd){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
 
-/* ======================= 지도 ======================= */
+/* ======================= 큰 지도 (궁궐·마을) ======================= */
 const T = 32, MW = 50, MH = 34;
 const GR=0, PA=1, WL=2, WA=3, BD=4, TR=5, BR=6, CT=7;
 const WALK = new Set([GR,PA,BR,CT]);
 const map = []; for (let y=0;y<MH;y++){ map.push(new Array(MW).fill(GR)); }
-const objs = [];     // 건물 (바닥 그림)
-const roofs = [];    // 사람 위로 덮이는 지붕
-const trees = [];
-const signs = [];
-function fill(x0,y0,x1,y1,v){ for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++) if(map[y]&&map[y][x]!==undefined) map[y][x]=v; }
+const objs = [], roofs = [], trees = [], signs = [];
+function fillG(g,x0,y0,x1,y1,v){ for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++) if(g[y]&&g[y][x]!==undefined) g[y][x]=v; }
+function fill(x0,y0,x1,y1,v){ fillG(map,x0,y0,x1,y1,v); }
 function bld(k,x,y,w,h,label){ objs.push({k,x,y,w,h,label}); fill(x,y,x+w-1,y+h-1,BD); }
-function mulberry(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 (function buildMap(){
-  // 큰길
   fill(1,17,MW-2,18,PA);
   fill(24,16,26,MH-2,PA);
-  // 궁궐 담장
   fill(15,1,35,15,WL); fill(16,2,34,14,CT);
-  fill(24,15,26,15,PA);                                  // 정문 통로
+  fill(24,15,26,15,PA);
   roofs.push({k:'gate',x:22,y:14,w:7,h:2,label:'광화문'});
   fill(22,15,23,15,WL); fill(27,15,28,15,WL);
-  fill(24,8,26,14,PA);                                   // 어도
+  fill(24,8,26,14,PA);
   bld('hall',20,3,11,5,'근정전');
   bld('giwa',16,3,3,3); bld('giwa',32,3,3,3);
   bld('giwa',16,10,3,2); bld('giwa',32,10,3,2);
-  // 연못과 경회루
   fill(2,2,12,11,WA); fill(5,5,9,8,CT); fill(10,6,12,7,BR);
   roofs.push({k:'pav',x:5,y:5,w:5,h:4,label:'경회루'});
-  // 후원
   bld('pav2',41,6,3,2,'정자');
-  // 마을 (초가)
   fill(2,24,22,24,PA); fill(11,19,11,MH-2,PA); fill(17,19,17,30,PA);
   [[3,20],[7,20],[13,20],[19,20],[3,26],[7,27],[13,26],[19,26],[3,30],[13,30]].forEach(([x,y])=>bld('choga',x,y,3,2));
   bld('well',8,24,1,1);
-  // 장터 (기와집)
   fill(27,24,MW-2,24,PA); fill(37,19,37,MH-2,PA);
   [[28,20],[32,20],[39,20],[44,20],[28,26],[32,26],[39,26],[44,26],[29,30],[41,30]].forEach(([x,y])=>bld('giwa',x,y,3,2));
   bld('stall',33,23,2,1); bld('stall',41,23,2,1);
-  // 테두리 나무
   for(let x=0;x<MW;x++){ map[0][x]=TR; map[MH-1][x]=TR; }
   for(let y=0;y<MH;y++){ map[y][0]=TR; map[y][MW-1]=TR; }
-  // 흩어진 나무
   const rnd = mulberry(7);
   const zones = [[37,2,47,14,.22],[2,13,13,15,.18],[37,2,40,4,.3],[17,28,22,31,.12],[44,28,47,32,.15],[2,31,9,32,.15]];
   zones.forEach(([x0,y0,x1,y1,p])=>{ for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){ if(map[y][x]===GR && rnd()<p) map[y][x]=TR; } });
@@ -365,37 +374,116 @@ function mulberry(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul
   for(let y=0;y<MH;y++) for(let x=0;x<MW;x++) if(map[y][x]===TR) trees.push([x,y]);
   signs.push({x:21,y:16,t:'궁궐 ↑'},{x:9,y:18,t:'← 연못'},{x:10,y:19,t:'초가 마을'},{x:36,y:19,t:'장터'},{x:40,y:16,t:'후원 ↑'});
 })();
-const tileAt = (px,py) => { const x=Math.floor(px/T), y=Math.floor(py/T); return (map[y]&&map[y][x]!==undefined)?map[y][x]:TR; };
+const WORLD0 = {main:true, g:map, w:MW, h:MH, base:null, roof:null};
+let WZ = WORLD0;   // 지금 내가 있는 지도
+const tileAt = (px,py) => { const g=WZ.g, x=Math.floor(px/T), y=Math.floor(py/T); return (g[y]&&g[y][x]!==undefined)?g[y][x]:TR; };
 const walkable = (px,py) => WALK.has(tileAt(px,py));
 const SPAWN = {x:25.5*T, y:18*T};
 
-// 출발점에서 걸어서 갈 수 있는 칸
 const reach = (()=>{ const r=new Set(), q=[[25,18]]; r.add('25,18');
   while(q.length){ const [x,y]=q.shift(); [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{ const nx=x+dx, ny=y+dy, k=nx+','+ny; if(!r.has(k)&&map[ny]&&WALK.has(map[ny][nx])){ r.add(k); q.push([nx,ny]); } }); }
   return r; })();
-
-// 조사 지점 (장소 찾기 미션)
 function nearestReach(x,y){ let best=null, bd=1e9; reach.forEach(k=>{ const [a,b]=k.split(',').map(Number); const d=Math.abs(a-x)+Math.abs(b-y); if(d<bd){ bd=d; best=[a,b]; } }); return best; }
-const SPOTS = [['geunjeong','근정전',25,9],['gyeonghoe','경회루',7,6],['gate','광화문',22,16],['huwon','후원 정자',42,8],['well','마을 우물',9,25],['market','장터 가게',34,24],['choga','초가집',14,22],['donggung','동쪽 전각',33,7]]
-  .map(([k,l,x,y])=>{ const [tx,ty]=nearestReach(x,y); return {k,l,tx,ty,x:tx*T+16,y:ty*T+20}; });
-const spotOf = k => SPOTS.find(s=>s.k===k);
-function drawSpot(ctx,s,t,state){ // state: 0 보통, 1 틀린 곳, 2 정답(교사·성공)
-  const x=s.x, y=s.y;
-  ctx.fillStyle='rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(x,y+4,17,6,0,0,7); ctx.fill();
-  ctx.fillStyle=state===1?'#9a9187':state===2?'#f2c437':'#5aa0d8'; ctx.strokeStyle='#2a1d12'; ctx.lineWidth=2.5;
-  ctx.beginPath(); ctx.ellipse(x,y,16,8,0,0,7); ctx.fill(); ctx.stroke();
-  if(state!==1){ ctx.strokeStyle='rgba(90,160,216,'+(.35+.3*Math.sin(t*3))+')'; ctx.lineWidth=3; ctx.beginPath(); ctx.ellipse(x,y,20+Math.sin(t*3)*2,10+Math.sin(t*3),0,0,7); ctx.stroke(); }
-  ctx.font='16px sans-serif'; ctx.textAlign='center'; ctx.fillText(state===1?'✖':state===2?'⭐':'🔍',x,y-10);
-  ctx.font='bold 12px "Gowun Dodum"'; const w=ctx.measureText(s.l).width+10;
-  ctx.fillStyle='rgba(42,29,18,.82)'; ctx.beginPath(); ctx.roundRect(x-w/2,y+11,w,16,6); ctx.fill(); ctx.fillStyle='#fff'; ctx.fillText(s.l,x,y+23);
+
+/* ---- 장소 10곳 ---- */
+const STATIONS = [
+  {k:'geunjeong',l:'근정전',  i:'🏯',x:25,y:9,  h:'왕이 신하들과 나라의 큰 행사를 치르던, 경복궁에서 가장 으뜸가는 건물로 가세요.'},
+  {k:'gyeonghoe',l:'경회루',  i:'🌊',x:7, y:6,  h:'연못 위에 세워져 외국 사신을 맞이하고 잔치를 열던 누각으로 가세요.'},
+  {k:'gate',     l:'광화문',  i:'🚪',x:22,y:16, h:'경복궁으로 들어가는 남쪽의 큰 정문으로 가세요.'},
+  {k:'angbu',    l:'앙부일구',i:'☀️',x:21,y:12, h:'솥처럼 오목한 그릇에 비친 그림자로 시각을 알려 주던 해시계를 찾아가세요.'},
+  {k:'chugu',    l:'측우기',  i:'🌧️',x:29,y:12, h:'비가 얼마나 내렸는지 재던 과학 기구를 찾아가세요.'},
+  {k:'jagyeok',  l:'자격루',  i:'🔔',x:32,y:7,  h:'때가 되면 스스로 종과 북을 울려 시각을 알려 주던 물시계를 찾아가세요.'},
+  {k:'huwon',    l:'후원 정자',i:'🌳',x:42,y:8, h:'궁궐 뒤쪽 숲속, 왕이 쉬면서 경치를 즐기던 정자로 가세요.'},
+  {k:'well',     l:'마을 우물',i:'💧',x:9, y:25, h:'초가 마을 사람들이 물을 길어 먹던 곳으로 가세요.'},
+  {k:'market',   l:'장터',    i:'🧺',x:34,y:24, h:'사람들이 모여 물건을 사고팔던 곳으로 가세요.'},
+  {k:'seodang',  l:'서당',    i:'📖',x:14,y:22, h:'아이들이 훈장님께 천자문을 배우던 마을 학교로 가세요.'}
+].map(s=>{ const [tx,ty]=nearestReach(s.x,s.y); return Object.assign(s,{tx,ty,px:tx*T+16,py:ty*T+20}); });
+const DEF_HINTS = Object.fromEntries(STATIONS.map(s=>[s.k,s.h]));
+const PORTAL = {x:25*T+16, y:21*T+20};
+
+function drawStation(ctx,s,t,state,lockLeft){ // state 0 보통, 1 내가 푼 곳, 2 잠김
+  const x=s.px, y=s.py;
+  ctx.fillStyle='rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(x,y+4,19,7,0,0,7); ctx.fill();
+  ctx.fillStyle=state===1?'#3aa765':state===2?'#9a9187':'#5aa0d8'; ctx.strokeStyle='#2a1d12'; ctx.lineWidth=2.5;
+  ctx.beginPath(); ctx.ellipse(x,y,18,9,0,0,7); ctx.fill(); ctx.stroke();
+  if(state===0){ ctx.strokeStyle='rgba(90,160,216,'+(.35+.3*Math.sin(t*3))+')'; ctx.lineWidth=3; ctx.beginPath(); ctx.ellipse(x,y,22+Math.sin(t*3)*2,11+Math.sin(t*3),0,0,7); ctx.stroke(); }
+  ctx.textAlign='center';
+  if(state===2){ ctx.font='bold 16px "Black Han Sans",sans-serif'; ctx.fillStyle='#fff'; ctx.fillText(Math.ceil(lockLeft/1000),x,y+6); }
+  ctx.font='20px sans-serif'; ctx.fillText(state===1?'✅':s.i,x,y-12+Math.sin(t*2+x)*1.5);
+  ctx.font='bold 13px "Gowun Dodum"'; const w=ctx.measureText(s.l).width+12;
+  ctx.fillStyle='rgba(42,29,18,.85)'; ctx.beginPath(); ctx.roundRect(x-w/2,y+12,w,18,7); ctx.fill(); ctx.fillStyle='#fff'; ctx.fillText(s.l,x,y+25);
+}
+function drawPortal(ctx,x,y,t,label){
+  for(let i=3;i>=0;i--){ ctx.fillStyle=['#2a0f4f','#5b2aa8','#8a52e0','#c9a4ff'][i]; ctx.beginPath(); ctx.ellipse(x,y,26-i*5+Math.sin(t*4+i)*1.5,13-i*2.5,0,0,7); ctx.fill(); }
+  ctx.strokeStyle='rgba(220,190,255,.9)'; ctx.lineWidth=2.5;
+  for(let i=0;i<3;i++){ const a=t*3+i*2.1; ctx.beginPath(); ctx.ellipse(x,y,22,11,0,a,a+1.4); ctx.stroke(); }
+  ctx.fillStyle='rgba(200,160,255,.35)'; ctx.beginPath(); ctx.ellipse(x,y-18,14,24,0,0,7); ctx.fill();
+  if(label){ ctx.font='bold 13px "Gowun Dodum"'; ctx.textAlign='center'; const w=ctx.measureText(label).width+12; ctx.fillStyle='rgba(42,15,79,.9)'; ctx.beginPath(); ctx.roundRect(x-w/2,y+14,w,18,7); ctx.fill(); ctx.fillStyle='#fff'; ctx.fillText(label,x,y+27); }
 }
 
-function placeBoxes(n,withSpots){
-  const cand=[]; reach.forEach(k=>{ const [x,y]=k.split(',').map(Number); if(Math.abs(x-25)+Math.abs(y-17.5)<4) return; if(withSpots && SPOTS.some(s=>Math.abs(s.tx-x)+Math.abs(s.ty-y)<3)) return; cand.push([x,y]); });
-  for(let i=cand.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [cand[i],cand[j]]=[cand[j],cand[i]]; }
-  const out=[]; for(const md of [6,5,4,3,2,1,0]){ for(const c of cand){ if(out.length>=n) break; if(out.some(o=>o===c)) continue; if(out.every(o=>Math.abs(o[0]-c[0])+Math.abs(o[1]-c[1])>=md)) out.push(c); } if(out.length>=n) break; }
-  return out;
+/* ======================= 미로 ======================= */
+const ROOMS = [{k:'n',l:'현무',d:'북쪽'},{k:'e',l:'청룡',d:'동쪽'},{k:'s',l:'주작',d:'남쪽'},{k:'w',l:'백호',d:'서쪽'}];
+const roomOf = k => ROOMS.find(r=>r.k===k)||ROOMS[1];
+function buildMaze(seed){
+  const CW=12, CH=8, w=CW*3+1, h=CH*3+1;
+  const blocks={c:[5,6,3,4], n:[5,6,0,0], s:[5,6,7,7], w:[0,0,3,4], e:[11,11,3,4]};
+  const ctr=b=>{ const [i0,i1,j0,j1]=blocks[b]; return {x:((3*i0+1)+(3*i1+3))/2*T, y:((3*j0+1)+(3*j1+3))/2*T}; };
+  let g=null;
+  for(let tries=0;tries<40;tries++){
+    const rnd=mulberry((seed|0)+tries*7777);
+    g=[]; for(let y=0;y<h;y++) g.push(new Array(w).fill(TR));
+    for(let j=0;j<CH;j++) for(let i=0;i<CW;i++) fillG(g,3*i+1,3*j+1,3*i+2,3*j+2,PA);
+    const openE=(i,j)=>fillG(g,3*i+3,3*j+1,3*i+3,3*j+2,PA);
+    const openS=(i,j)=>fillG(g,3*i+1,3*j+3,3*i+2,3*j+3,PA);
+    const seen=new Set(['5,3']), st=[[5,3]];
+    while(st.length){
+      const [i,j]=st[st.length-1];
+      const nb=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>[i+a,j+b,a,b]).filter(([x,y])=>x>=0&&y>=0&&x<CW&&y<CH&&!seen.has(x+','+y));
+      if(!nb.length){ st.pop(); continue; }
+      const [x,y,a,b]=nb[Math.floor(rnd()*nb.length)];
+      if(a===1) openE(i,j); else if(a===-1) openE(x,y); else if(b===1) openS(i,j); else openS(x,y);
+      seen.add(x+','+y); st.push([x,y]);
+    }
+    for(let k=0;k<5;k++){ const i=Math.floor(rnd()*(CW-1)), j=Math.floor(rnd()*(CH-1)); rnd()<.5?openE(i,j):openS(i,j); }
+    Object.values(blocks).forEach(([i0,i1,j0,j1])=>fillG(g,3*i0+1,3*j0+1,3*i1+2,3*j1+2,PA));
+    // 출발점에서 각 방까지 거리가 너무 짧지 않은지 확인
+    const c=ctr('c'), dist=new Map(), q=[[Math.floor(c.x/T),Math.floor(c.y/T)]]; dist.set(q[0].join(','),0);
+    while(q.length){ const [x,y]=q.shift(), d=dist.get(x+','+y); [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{ const nx=x+dx, ny=y+dy, k=nx+','+ny; if(!dist.has(k)&&g[ny]&&g[ny][nx]===PA){ dist.set(k,d+1); q.push([nx,ny]); } }); }
+    const ok=ROOMS.every(r=>{ const p=ctr(r.k); return (dist.get(Math.floor(p.x/T)+','+Math.floor(p.y/T))||0)>=28; });
+    if(ok) break;
+  }
+  const c=ctr('c');
+  return {main:false, seed, g, w, h, start:{x:c.x, y:c.y+10}, blocks,
+    rooms:ROOMS.map(r=>Object.assign({},r,ctr(r.k)))};
 }
+function renderMaze(M){
+  const c=document.createElement('canvas'); c.width=M.w*T; c.height=M.h*T; const ctx=c.getContext('2d');
+  const rnd=mulberry(11);
+  const inBlock=(x,y)=>Object.values(M.blocks).some(([i0,i1,j0,j1])=>x>=3*i0+1&&x<=3*i1+2&&y>=3*j0+1&&y<=3*j1+2);
+  for(let y=0;y<M.h;y++) for(let x=0;x<M.w;x++){
+    const px=x*T, py=y*T;
+    if(M.g[y][x]===PA){
+      ctx.fillStyle=inBlock(x,y)?'#e3cf9e':((x+y)%2?'#cbb486':'#c7b083'); ctx.fillRect(px,py,T,T);
+      ctx.fillStyle='rgba(110,85,40,.16)'; for(let i=0;i<3;i++) ctx.fillRect(px+rnd()*26,py+rnd()*26,4,3);
+    } else {
+      ctx.fillStyle='#1f4d26'; ctx.fillRect(px,py,T,T);
+      ctx.fillStyle='#2f6b35'; ctx.beginPath(); ctx.roundRect(px+1,py+1,T-2,T-6,8); ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,.12)'; ctx.beginPath(); ctx.arc(px+10+rnd()*8,py+9+rnd()*6,5,0,7); ctx.fill();
+      ctx.fillStyle='rgba(0,0,0,.18)'; ctx.fillRect(px,py+T-6,T,6);
+    }
+  }
+  // 출발 표시
+  ctx.fillStyle='rgba(120,70,200,.25)'; ctx.beginPath(); ctx.ellipse(M.start.x,M.start.y-6,40,18,0,0,7); ctx.fill();
+  ctx.font='bold 14px "Gowun Dodum"'; ctx.textAlign='center'; ctx.fillStyle='#5b2aa8'; ctx.fillText('출발',M.start.x,M.start.y+28);
+  // 방 이름 깃발
+  M.rooms.forEach(r=>{ const x=r.x, y=r.y-40; ctx.fillStyle='#6d4a2a'; ctx.fillRect(x-2,y-6,4,26);
+    ctx.font='bold 15px "Black Han Sans","Gowun Dodum"'; const w=ctx.measureText(r.l).width+16;
+    ctx.fillStyle='#e9cf98'; ctx.strokeStyle='#5a3c20'; ctx.lineWidth=2; ctx.fillRect(x-w/2,y-24,w,22); ctx.strokeRect(x-w/2,y-24,w,22);
+    ctx.fillStyle='#3a2612'; ctx.fillText(r.l,x,y-7); });
+  return c;
+}
+let MAZE=null;
+function ensureMaze(seed){ if(!seed) return null; if(!MAZE||MAZE.seed!==seed){ MAZE=buildMaze(seed); MAZE.base=renderMaze(MAZE); } return MAZE; }
 
 /* ---- 지도 그리기 (한 번만) ---- */
 function roofShape(ctx,x,y,w,h,col,ridge){
@@ -415,7 +503,7 @@ function roofShape(ctx,x,y,w,h,col,ridge){
 function drawBuilding(ctx,o){
   const x=o.x*T, y=o.y*T, w=o.w*T, h=o.h*T;
   if(o.k==='hall'){
-    ctx.fillStyle='#b9b3a5'; ctx.fillRect(x-6,y+h-26,w+12,30);              // 월대
+    ctx.fillStyle='#b9b3a5'; ctx.fillRect(x-6,y+h-26,w+12,30);
     ctx.fillStyle='#9d968a'; ctx.fillRect(w/2+x-30,y+h,60,10);
     ctx.fillStyle='#efe6d2'; ctx.fillRect(x+10,y+h*.45,w-20,h*.5-22);
     ctx.fillStyle='#b5322a'; for(let i=0;i<=8;i++){ ctx.fillRect(x+10+i*(w-26)/8,y+h*.45,6,h*.5-22); }
@@ -462,12 +550,10 @@ function renderMap(){
     if(v===PA){ ctx.fillStyle='#dcc79c'; ctx.fillRect(px,py,T,T); ctx.fillStyle='rgba(140,110,60,.18)'; for(let i=0;i<3;i++) ctx.fillRect(px+rnd()*26,py+rnd()*26,4,3); continue; }
     if(v===CT||v===BD){ ctx.fillStyle='#d6d0c1'; ctx.fillRect(px,py,T,T); ctx.strokeStyle='rgba(110,100,80,.22)'; ctx.lineWidth=1; ctx.strokeRect(px+.5,py+.5,16,16); ctx.strokeRect(px+16.5,py+.5,15,16); ctx.strokeRect(px+.5,py+16.5,20,15); ctx.strokeRect(px+20.5,py+16.5,11,15); continue; }
     if(v===BR){ ctx.fillStyle='#4f9fd0'; ctx.fillRect(px,py,T,T); ctx.fillStyle='#a5713f'; ctx.fillRect(px,py+2,T,T-4); ctx.fillStyle='rgba(0,0,0,.18)'; for(let i=0;i<T;i+=8) ctx.fillRect(px+i,py+2,2,T-4); continue; }
-    // 풀
     ctx.fillStyle=((x+y)%2)?'#8fc66b':'#8ac166'; ctx.fillRect(px,py,T,T);
     if(rnd()<.35){ ctx.fillStyle='#78ad55'; ctx.fillRect(px+rnd()*26,py+rnd()*26,3,5); }
     if(rnd()<.05){ ctx.fillStyle=['#fff','#f7d24a','#f08fb0'][Math.floor(rnd()*3)]; ctx.beginPath(); ctx.arc(px+6+rnd()*20,py+6+rnd()*20,2.5,0,7); ctx.fill(); }
   }
-  // 담장
   for(let y=0;y<MH;y++) for(let x=0;x<MW;x++) if(map[y][x]===WL){
     const px=x*T, py=y*T;
     ctx.fillStyle='#c9b48d'; ctx.fillRect(px,py+8,T,T-8);
@@ -476,33 +562,39 @@ function renderMap(){
     ctx.fillStyle='#30353d'; ctx.fillRect(px-1,py,T+2,4);
   }
   objs.forEach(o=>drawBuilding(ctx,o));
-  // 경회루 기둥
   for(let i=0;i<4;i++) for(let j=0;j<3;j++){ ctx.fillStyle='#8a5a33'; ctx.fillRect(5*T+8+i*40,5*T+18+j*42,7,10); }
-  // 나무
   trees.forEach(([x,y])=>{ const px=x*T+16, py=y*T+16; const s=.9+((x*7+y*13)%5)*.05;
     ctx.fillStyle='rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(px+3,py+12,14*s,6,0,0,7); ctx.fill();
     ctx.fillStyle='#6d4a2a'; ctx.fillRect(px-3,py+2,6,12);
     ctx.fillStyle=((x+y)%3===0)?'#3d8a45':'#2f7a3c'; ctx.beginPath(); ctx.arc(px,py-2,15*s,0,7); ctx.fill();
     ctx.fillStyle='rgba(255,255,255,.14)'; ctx.beginPath(); ctx.arc(px-5,py-7,6*s,0,7); ctx.fill(); });
-  // 표지판
   signs.forEach(s=>{ const px=s.x*T+16, py=s.y*T+16; ctx.font='bold 13px "Gowun Dodum"'; const w=ctx.measureText(s.t).width+14;
     ctx.fillStyle='#6d4a2a'; ctx.fillRect(px-2,py,4,14); ctx.fillStyle='#e9cf98'; ctx.strokeStyle='#5a3c20'; ctx.lineWidth=2; ctx.fillRect(px-w/2,py-14,w,18); ctx.strokeRect(px-w/2,py-14,w,18); ctx.fillStyle='#3a2612'; ctx.textAlign='center'; ctx.fillText(s.t,px,py); });
   return c;
 }
 function renderRoofs(){ const c=document.createElement('canvas'); c.width=MW*T; c.height=MH*T; const ctx=c.getContext('2d'); roofs.forEach(r=>drawRoof(ctx,r)); return c; }
-let MAPC=null, ROOFC=null;
-function ensureMap(){ if(!MAPC){ MAPC=renderMap(); ROOFC=renderRoofs(); } }
+function ensureMap(){ if(!WORLD0.base){ WORLD0.base=renderMap(); WORLD0.roof=renderRoofs(); } }
 
-/* ---- 사람 그리기 ---- */
+/* ---- 사람 그리기 (감정 표현 포함) ---- */
+const EMOJI = {1:'💃',2:'🎉',3:'💖',4:'👋'};
 function shade(hex,f){ const n=parseInt(hex.slice(1),16); let r=n>>16,g=n>>8&255,b=n&255; r=Math.round(r*f); g=Math.round(g*f); b=Math.round(b*f); return `rgb(${Math.min(255,r)},${Math.min(255,g)},${Math.min(255,b)})`; }
-function drawPerson(ctx,x,y,col,dir,walk,t,num,mine){
-  const bob = walk ? Math.abs(Math.sin(t*12))*3 : 0;
-  ctx.fillStyle='rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(x,y+2,12,5,0,0,7); ctx.fill();
-  const lg = walk ? Math.sin(t*12)*3 : 0;
+function drawPerson(ctx,x,y,col,dir,walk,t,num,mine,emo,eAge){
+  // emo: 1 춤, 2 점프, 3 하트, 4 손 흔들기 / eAge: 시작 뒤 지난 시간(초)
+  let ox=0, oy=0, rot=0, arm=0;
+  if(emo===1){ ox=Math.sin(eAge*10)*5; rot=Math.sin(eAge*10)*.22; dir=Math.floor(eAge*4)%2?1:2; }
+  else if(emo===2){ oy=-Math.abs(Math.sin(eAge*Math.PI*2.2))*18; }
+  else if(emo===4){ arm=1; }
+  const bob = (walk&&!emo) ? Math.abs(Math.sin(t*12))*3 : 0;
+  ctx.fillStyle='rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(x,y+2,12+oy*.2,5,0,0,7); ctx.fill();
+  const X0=x, Y0=y;
+  ctx.save(); ctx.translate(x+ox,y+oy); if(rot) ctx.rotate(rot); x=0; y=0;
+  const lg = walk||emo===1 ? Math.sin((emo===1?eAge:t)*12)*3 : 0;
   ctx.fillStyle='#2a2a2a'; ctx.fillRect(x-6,y-6+lg,5,7); ctx.fillRect(x+1,y-6-lg,5,7);
   const by=y-8-bob;
   ctx.fillStyle=shade(col,.72); ctx.beginPath(); ctx.moveTo(x-11,by); ctx.lineTo(x+11,by); ctx.lineTo(x+8,by-12); ctx.lineTo(x-8,by-12); ctx.fill();
   ctx.fillStyle=col; ctx.beginPath(); ctx.roundRect(x-10,by-24,20,14,5); ctx.fill();
+  if(emo===1||emo===2){ ctx.strokeStyle=col; ctx.lineWidth=5; ctx.lineCap='round'; const a=Math.sin(eAge*10)*5; ctx.beginPath(); ctx.moveTo(x-9,by-20); ctx.lineTo(x-17,by-32+a); ctx.moveTo(x+9,by-20); ctx.lineTo(x+17,by-32-a); ctx.stroke(); }
+  if(arm){ ctx.strokeStyle=col; ctx.lineWidth=5; ctx.lineCap='round'; const a=Math.sin(eAge*14)*.6; ctx.beginPath(); ctx.moveTo(x+9,by-20); ctx.lineTo(x+9+Math.sin(a+.5)*13,by-20-Math.cos(a+.5)*13); ctx.stroke(); }
   ctx.fillStyle='#fff'; ctx.beginPath(); ctx.moveTo(x-4,by-24); ctx.lineTo(x,by-17); ctx.lineTo(x+4,by-24); ctx.fill();
   ctx.fillStyle='#c8372d'; ctx.fillRect(x-1,by-17,3,7);
   const hy=by-34;
@@ -511,36 +603,49 @@ function drawPerson(ctx,x,y,col,dir,walk,t,num,mine){
   if(dir===3){ ctx.beginPath(); ctx.arc(x,hy-1,11.5,0,7); ctx.fill(); }
   else { ctx.beginPath(); ctx.arc(x,hy-3,11.5,Math.PI,0); ctx.fill(); ctx.fillRect(x-11.5,hy-3,4,6); ctx.fillRect(x+7.5,hy-3,4,6); }
   ctx.beginPath(); ctx.arc(x,hy-14,4.5,0,7); ctx.fill();
-  if(dir!==3){ const ex = dir===1?-3:dir===2?3:0; ctx.fillStyle='#1f1a17'; ctx.fillRect(x-5+ex,hy,2.6,3.2); ctx.fillRect(x+3+ex,hy,2.6,3.2); ctx.fillStyle='rgba(240,120,120,.45)'; ctx.beginPath(); ctx.arc(x-6+ex,hy+5,2.5,0,7); ctx.arc(x+7+ex,hy+5,2.5,0,7); ctx.fill(); }
+  if(dir!==3){ const ex = dir===1?-3:dir===2?3:0; ctx.fillStyle='#1f1a17';
+    if(emo){ ctx.strokeStyle='#1f1a17'; ctx.lineWidth=1.8; ctx.beginPath(); ctx.arc(x-4+ex,hy+2.5,2.2,Math.PI*1.1,Math.PI*1.9); ctx.stroke(); ctx.beginPath(); ctx.arc(x+4+ex,hy+2.5,2.2,Math.PI*1.1,Math.PI*1.9); ctx.stroke(); }
+    else { ctx.fillRect(x-5+ex,hy,2.6,3.2); ctx.fillRect(x+3+ex,hy,2.6,3.2); }
+    ctx.fillStyle='rgba(240,120,120,.45)'; ctx.beginPath(); ctx.arc(x-6+ex,hy+5,2.5,0,7); ctx.arc(x+7+ex,hy+5,2.5,0,7); ctx.fill(); }
+  ctx.restore();
+  x=X0+ox; const hyw=Y0+oy+hy;
   const tag=String(num); ctx.font='bold 13px "Black Han Sans","Gowun Dodum"'; const tw=Math.max(24,ctx.measureText(tag).width+12);
   ctx.fillStyle=mine?'#f6c933':'rgba(255,255,255,.95)'; ctx.strokeStyle='#2a1d12'; ctx.lineWidth=2;
-  ctx.beginPath(); ctx.roundRect(x-tw/2,hy-36,tw,17,8); ctx.fill(); ctx.stroke();
-  ctx.fillStyle='#2a1d12'; ctx.textAlign='center'; ctx.fillText(tag,x,hy-23);
-  if(mine){ ctx.fillStyle='#f6c933'; ctx.beginPath(); ctx.moveTo(x-6,hy-46-Math.sin(t*5)*3); ctx.lineTo(x+6,hy-46-Math.sin(t*5)*3); ctx.lineTo(x,hy-39-Math.sin(t*5)*3); ctx.fill(); }
+  ctx.beginPath(); ctx.roundRect(x-tw/2,hyw-36,tw,17,8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#2a1d12'; ctx.textAlign='center'; ctx.fillText(tag,x,hyw-23);
+  if(mine&&!emo){ ctx.fillStyle='#f6c933'; ctx.beginPath(); ctx.moveTo(x-6,hyw-46-Math.sin(t*5)*3); ctx.lineTo(x+6,hyw-46-Math.sin(t*5)*3); ctx.lineTo(x,hyw-39-Math.sin(t*5)*3); ctx.fill(); }
+  if(emo){
+    const k=Math.min(1,eAge*5), fl=hyw-52-eAge*6;
+    ctx.globalAlpha=Math.min(1,(EMOTE_MS/1000-eAge)*3);
+    ctx.fillStyle='#fff'; ctx.strokeStyle='#2a1d12'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(x,fl,15*k,0,7); ctx.fill(); ctx.stroke();
+    ctx.font=Math.round(20*k)+'px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(EMOJI[emo]||'',x,fl+1); ctx.textBaseline='alphabetic';
+    if(emo===3){ for(let i=0;i<3;i++){ const a=eAge*2+i*2.1; ctx.font='14px sans-serif'; ctx.fillText('💗',x+Math.sin(a)*22,hyw-20-((eAge*40+i*20)%50)); } }
+    ctx.globalAlpha=1;
+  }
 }
-function drawChest(ctx,x,y,state,t,lockLeft){
-  // state: 0 닫힘, 1 열림(내가 맞힘), 2 실패, 3 잠김
+function drawChest(ctx,x,y,state,t){
+  // state: 0 닫힘, 1 진짜 보물(열림), 2 가짜(열림)
   if(state===1||state===2){
-    ctx.globalAlpha=.55;
-    ctx.fillStyle='#7a4a22'; ctx.fillRect(x-12,y-8,24,14); ctx.fillStyle='#5c3618'; ctx.fillRect(x-12,y-16,24,6);
-    ctx.font='bold 16px sans-serif'; ctx.textAlign='center'; ctx.fillStyle=state===1?'#1f7a45':'#b0302a'; ctx.fillText(state===1?'✔':'✖',x,y+4);
-    ctx.globalAlpha=1; return;
+    ctx.fillStyle='#7a4a22'; ctx.fillRect(x-13,y-8,26,15); ctx.fillStyle='#5c3618'; ctx.fillRect(x-13,y-22,26,8);
+    ctx.font='20px sans-serif'; ctx.textAlign='center'; ctx.fillText(state===1?'👑':'💨',x,y-6);
+    if(state===2){ ctx.font='bold 16px sans-serif'; ctx.fillStyle='#b0302a'; ctx.fillText('✖',x+16,y-14); }
+    return;
   }
   const b = Math.sin(t*3+x*.05)*2;
-  ctx.fillStyle='rgba(255,220,90,'+(.25+.15*Math.sin(t*4+y))+')'; ctx.beginPath(); ctx.arc(x,y-4,22,0,7); ctx.fill();
-  ctx.fillStyle='rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(x,y+8,13,4,0,0,7); ctx.fill();
+  ctx.fillStyle='rgba(255,220,90,'+(.25+.15*Math.sin(t*4+y))+')'; ctx.beginPath(); ctx.arc(x,y-4,24,0,7); ctx.fill();
+  ctx.fillStyle='rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(x,y+8,14,4,0,0,7); ctx.fill();
   const yy=y+b;
-  ctx.fillStyle=state===3?'#7d6e62':'#a2622b'; ctx.fillRect(x-13,yy-10,26,16);
-  ctx.fillStyle=state===3?'#5f544b':'#c57a36'; ctx.beginPath(); ctx.roundRect(x-14,yy-20,28,12,[6,6,0,0]); ctx.fill();
-  ctx.fillStyle='#f2c437'; ctx.fillRect(x-14,yy-10,28,3); ctx.fillRect(x-3,yy-12,6,8);
-  ctx.fillStyle='#fff'; ctx.font='bold 13px "Black Han Sans",sans-serif'; ctx.textAlign='center';
-  ctx.fillText(state===3?Math.ceil(lockLeft/1000):'?',x,yy+4);
+  ctx.fillStyle='#a2622b'; ctx.fillRect(x-14,yy-10,28,17);
+  ctx.fillStyle='#c57a36'; ctx.beginPath(); ctx.roundRect(x-15,yy-21,30,13,[6,6,0,0]); ctx.fill();
+  ctx.fillStyle='#f2c437'; ctx.fillRect(x-15,yy-10,30,3); ctx.fillRect(x-3,yy-12,6,8);
+  ctx.fillStyle='#fff'; ctx.font='bold 13px "Black Han Sans",sans-serif'; ctx.textAlign='center'; ctx.fillText('?',x,yy+5);
 }
 
 /* ======================= 시작 ======================= */
 const isTeacher = location.hash.replace('#','').toLowerCase()==='teacher';
 window.addEventListener('hashchange',()=>location.reload());
 function boot(){
+  if(db) return;
   try{ firebase.initializeApp(firebaseConfig); db=firebase.database(); db.ref('.info/serverTimeOffset').on('value',s=>offset=s.val()||0); }
   catch(e){ $('cfgWarn').classList.remove('hide'); return; }
   isTeacher ? teacher() : student();
@@ -565,13 +670,13 @@ const SAMPLE_QS = [
   {t:'sa',q:'세종 때 만든 우리 글자의 처음 이름은? (네 글자)',a:'훈민정음'}
 ];
 const SAMPLE_M = {
-  mode:'place', place:'gyeonghoe', word:'',
-  story:'큰일 났어요! 임금님의 옥새(나라의 도장)가 사라졌어요. 문제 상자를 열어 단서를 모으고, 옥새가 숨겨진 곳을 찾아가 🔍 조사해 보세요!',
-  clues:['옥새는 궁궐 담장 밖에 숨겨져 있어요.','그곳 가까이에는 물이 있어요.','그곳에 가려면 다리를 건너야 해요.','기와지붕 아래 나무 기둥이 많이 서 있어요.','임금님이 신하들과 잔치를 열던 곳이에요.','장터와는 아주 멀리 떨어져 있어요.']
+  story:'큰일 났어요! 임금님의 옥새(나라의 도장)가 사라졌어요. 힌트를 따라 궁궐과 마을 10곳을 차례로 찾아가 문제를 풀면 비밀 포털이 열려요. 포털 너머 어두운 미로에서 진짜 옥새를 가장 먼저 찾아보세요!',
+  hints:Object.assign({},DEF_HINTS),
+  room:'e',
+  fhint:'진짜 옥새는 해가 떠오르는 쪽, 푸른 용이 지키는 방에 있어요.'
 };
-const FINAL_LOCK = 20000;
 const clone = o => JSON.parse(JSON.stringify(o));
-const answerOf = m => m.mode==='place' ? ((spotOf(m.place)||{}).l||'') : String(m.word||'').split(/[,，]/)[0].trim();
+const fixM = m => { m=Object.assign(clone(SAMPLE_M),m||{}); m.hints=Object.assign({},DEF_HINTS,m.hints||{}); if(!ROOMS.some(r=>r.k===m.room)) m.room='e'; return m; };
 
 /* ======================= 교사 ======================= */
 function teacher(){
@@ -584,39 +689,41 @@ function teacher(){
   let code=null, ref=null, G={}, P={}, S={};
   const draft = loadDraft();
   let qs = draft ? draft.qs : clone(SAMPLE_QS);
-  let M  = draft ? draft.m  : clone(SAMPLE_M);
+  let M  = fixM(draft ? draft.m : null);
   const ROOM_STALE = 12*60*60*1000;
 
-  /* --- 탭 --- */
   $('tabPlay').onclick=()=>{ $('tabPlay').classList.add('on'); $('tabQs').classList.remove('on'); $('pPlay').classList.remove('hide'); $('pQs').classList.add('hide'); };
   $('tabQs').onclick=()=>{ $('tabQs').classList.add('on'); $('tabPlay').classList.remove('on'); $('pQs').classList.remove('hide'); $('pPlay').classList.add('hide'); };
 
-  /* --- 방 --- */
+  /* --- 방 (이미 쓰는 번호는 피해서 만들기) --- */
   async function newRoom(){
     $('tCode').textContent='····';
     let c=null;
-    for(let i=0;i<30;i++){
-      const t=String(rint(1000,9999));
-      const s=await db.ref(ROOT+'/'+t+'/created').once('value');
-      const v=s.val();
-      if(!s.exists()||(typeof v==='number'&&now()-v>ROOM_STALE)){ c=t; break; }
-    }
+    try{
+      for(let i=0;i<30;i++){
+        const t=String(rint(1000,9999));
+        const s=await db.ref(ROOT+'/'+t+'/created').once('value');
+        const v=s.val();
+        if(!s.exists()||(typeof v==='number'&&now()-v>ROOM_STALE)){ c=t; break; }
+      }
+    }catch(e){ $('tLog').textContent='방을 만들지 못했어요. 인터넷 연결을 확인하고 새 방 만들기를 눌러 주세요.'; return; }
     if(!c){ $('tLog').textContent='빈 방 번호를 찾지 못했어요. 새 방 만들기를 다시 눌러 주세요.'; return; }
     code=c; try{ sessionStorage.setItem('pqRoom',code); }catch(e){}
     openRoom(true);
   }
   function openRoom(fresh){
     if(ref){ ref.child('g').off(); ref.child('pos').off(); ref.child('st').off(); }
+    P={}; S={};
     ref=db.ref(ROOT+'/'+code);
     if(fresh) ref.set({created:firebase.database.ServerValue.TIMESTAMP, g:{state:'lobby',round:0}});
     $('tCode').textContent=code;
-    ref.child('g').on('value',s=>{ G=s.val()||{state:'lobby',round:0}; renderCtl(); });
-    ref.child('pos').on('value',s=>{ const v=s.val()||{}; Object.keys(v).forEach(k=>{ const p=v[k]; const o=P[k]; P[k]=Object.assign(o||{rx:p.x,ry:p.y},p); }); Object.keys(P).forEach(k=>{ if(!v[k]) delete P[k]; }); renderRank(); });
+    ref.child('g').on('value',s=>{ G=s.val()||{state:'lobby',round:0}; if(G.seed) ensureMaze(G.seed); renderCtl(); });
+    ref.child('pos').on('value',s=>{ const v=s.val()||{}; Object.keys(v).forEach(k=>{ const p=v[k]; const o=P[k]; P[k]=Object.assign(o&&o.z===p.z?o:{rx:p.x,ry:p.y},p); }); Object.keys(P).forEach(k=>{ if(!v[k]) delete P[k]; }); renderRank(); });
     ref.child('st').on('value',s=>{ S=s.val()||{}; renderRank(); });
   }
   $('tNew').onclick=()=>{ if(G.state==='play' && !confirm('탐험 중이에요. 새 방을 만들까요?')) return; newRoom(); };
   let saved=null; try{ saved=sessionStorage.getItem('pqRoom'); }catch(e){}
-  if(saved){ db.ref(ROOT+'/'+saved+'/created').once('value').then(s=>{ const v=s.val(); if(s.exists()&&typeof v==='number'&&now()-v<ROOM_STALE){ code=saved; openRoom(false); } else newRoom(); }); }
+  if(saved){ db.ref(ROOT+'/'+saved+'/created').once('value').then(s=>{ const v=s.val(); if(s.exists()&&typeof v==='number'&&now()-v<ROOM_STALE){ code=saved; openRoom(false); } else newRoom(); }).catch(()=>newRoom()); }
   else newRoom();
 
   /* --- 진행 --- */
@@ -629,60 +736,67 @@ function teacher(){
       return qq;
     }).filter(q=>q.q && (q.t!=='mc' || (q.o.filter(Boolean).length>=2 && q.o[q.a-1])) && (q.t!=='sa' || q.a));
   }
-  const cleanClues = () => (M.clues||[]).map(s=>String(s).trim()).filter(Boolean);
   $('tStart').onclick=async()=>{
     if(!code) return;
-    const list=cleanQs().slice(0,MAX_Q), clues=cleanClues();
-    if(!list.length){ $('tLog').textContent='문제가 없어요. 문제·미션 만들기에서 문제를 넣어 주세요.'; return; }
-    if(!clues.length){ $('tLog').textContent='단서가 없어요. 문제·미션 만들기에서 단서를 넣어 주세요.'; return; }
-    if(M.mode==='word' && !String(M.word||'').trim()){ $('tLog').textContent='최종 정답이 비어 있어요. 문제·미션 만들기에서 넣어 주세요.'; return; }
-    if(G.state==='play' && !confirm('처음부터 다시 시작할까요? 학생들이 모은 단서가 지워져요.')) return;
+    const list=cleanQs().slice(0,MAX_Q);
+    if(!list.length){ $('tLog').textContent='문제가 없어요. 문제·장소 만들기에서 문제를 넣어 주세요.'; return; }
+    if(G.state==='play' && !confirm('처음부터 다시 시작할까요? 학생들이 찾은 장소가 모두 지워져요.')) return;
     const skipped = qs.length - list.length;
     const dur=Number($('tDur').value)*1000;
     const round=(G.round||0)+1;
-    const m={mode:M.mode, story:String(M.story||'').trim(), clues};
-    if(M.mode==='place') m.place=M.place; else m.word=String(M.word).trim();
+    const hints={}; STATIONS.forEach(s=>{ hints[s.k]=String(M.hints[s.k]||'').trim()||DEF_HINTS[s.k]; });
+    const m={story:String(M.story||'').trim(), hints, room:M.room, fhint:String(M.fhint||'').trim()||('진짜 보물은 '+roomOf(M.room).l+'의 방에 있어요.')};
+    const seed=rint(1,2000000000);
     await ref.child('st').remove();
-    await ref.child('g').set({state:'play', round, qs:list, m, boxes:placeBoxes(list.length, M.mode==='place'), startAt:now(), endAt:now()+dur});
-    $('tLog').textContent = `문제 상자 ${list.length}개, 단서 ${clues.length}개로 시작했어요.` + (skipped>0?` (덜 채운 문제 ${skipped}개는 뺐어요)`:'');
+    await ref.child('g').set({state:'play', round, qs:list, m, seed, startAt:now(), endAt:now()+dur});
+    $('tLog').textContent = `문제 ${list.length}개로 시작했어요.` + (list.length<NSTEP?` 문제가 ${NSTEP}개보다 적어서 몇 문제는 다시 나와요.`:'') + (skipped>0?` (덜 채운 문제 ${skipped}개는 뺐어요)`:'');
   };
-  $('tEnd').onclick=()=>{ if(G.state==='play' && confirm('탐험을 지금 끝낼까요? 학생 화면에 정답이 공개돼요.')) ref.child('g').update({state:'end', endAt:now()}); };
+  $('tEnd').onclick=()=>{ if(G.state==='play' && confirm('탐험을 지금 끝낼까요? 학생 화면에 진짜 보물 위치가 공개돼요.')) ref.child('g').update({state:'end', endAt:now()}); };
   function renderCtl(){
     const st=G.state||'lobby';
     $('tState').textContent = st==='play'?'탐험 중':st==='end'?'탐험 끝 — 학생 화면에 정답 공개':'대기 중 (학생들은 미리 돌아다닐 수 있어요)';
     $('tStart').textContent = st==='lobby'?'탐험 시작':'다시 시작';
     $('tEnd').disabled = st!=='play';
     $('tDur').disabled = st==='play';
+    $('tMazeCard').classList.toggle('hide', !(MAZE && (st==='play'||st==='end')));
     renderRank();
   }
   function renderRank(){
     const ids=new Set([...Object.keys(S),...Object.keys(P)]);
-    const nc=(G.m&&G.m.clues||[]).length;
-    const L=[...ids].map(k=>{ const s=S[k]||{}; return {no:Number(k), win:s.win||0, cl:(s.cl||[]).length, wr:s.wr||0, c:(P[k]&&P[k].c)||s.c||'#999', on:!!P[k]}; })
-      .sort((a,b)=>(a.win?0:1)-(b.win?0:1) || (a.win&&b.win?a.win-b.win:0) || b.cl-a.cl || a.no-b.no);
+    const L=[...ids].map(k=>{ const s=(S[k]&&S[k].r===G.round)?S[k]:{}; return {no:Number(k), win:s.win||0, step:s.step||0, z:s.z||0, wr:s.wr||0, c:(P[k]&&P[k].c)||s.c||'#999', on:!!P[k]}; })
+      .sort((a,b)=>(a.win?0:1)-(b.win?0:1) || (a.win&&b.win?a.win-b.win:0) || b.z-a.z || b.step-a.step || a.no-b.no);
     $('tOnline').textContent=Object.keys(P).length;
     let w=0;
     $('tRank').innerHTML = L.length ? L.map(p=>{
       const place = p.win ? `<span class="n win">${++w}등</span>` : '<span class="n"></span>';
-      const info = p.win ? `<span class="win">성공 ${fmt(p.win-(G.startAt||p.win))}</span>` : `<span class="s" style="color:var(--ink);font-size:18px">단서 ${p.cl}${nc?'/'+nc:''}</span>`;
-      return `<li style="${p.on?'':'opacity:.5'}">${place}<span><span class="dot" style="background:${p.c}"></span><span class="no">${p.no}번</span>${p.win?' 🏆':''}</span>${info}<span class="mut" style="font-size:14px">${p.wr?'헛짚음 '+p.wr:''}</span></li>`; }).join('')
+      const info = p.win ? `<span class="win">보물 찾음 ${fmt(p.win-(G.startAt||p.win))}</span>` : p.z ? '<span class="s" style="color:#5b2aa8">🌀 미로 속</span>' : `<span class="s">📍 ${p.step}/${NSTEP}</span>`;
+      return `<li style="${p.on?'':'opacity:.5'}">${place}<span><span class="dot" style="background:${p.c}"></span><span class="no">${p.no}번</span>${p.win?' 👑':''}</span>${info}<span class="mut" style="font-size:14px">${p.wr?'가짜 상자 '+p.wr:''}</span></li>`; }).join('')
       : '<li class="mut" style="display:block">아직 들어온 학생이 없어요.</li>';
   }
 
   /* --- 실시간 지도 --- */
-  const tc=$('tMap'), tx=tc.getContext('2d');
+  const tc=$('tMap'), tx=tc.getContext('2d'), mc=$('tMaze'), mx=mc.getContext('2d');
   const SC=.5; tc.width=MW*T*SC; tc.height=MH*T*SC;
   let last=performance.now();
+  const drawPeople=(ctx,z,dt,t)=>Object.entries(P).filter(([k,p])=>(p.z||0)===z).sort((a,b)=>a[1].y-b[1].y).forEach(([k,p])=>{
+    const f=1-Math.exp(-dt*10); p.rx+=(p.x-p.rx)*f; p.ry+=(p.y-p.ry)*f; const mv=Math.abs(p.x-p.rx)+Math.abs(p.y-p.ry)>1.5;
+    const ea=(now()-(p.et||0))/1000, emo=p.e&&ea>=0&&ea<EMOTE_MS/1000?p.e:0;
+    drawPerson(ctx,p.rx,p.ry,p.c||'#999',p.d||0,mv,t,k,!!(S[k]&&S[k].r===G.round&&S[k].win),emo,ea); });
   function loop(tm){
     const dt=Math.min(.1,(tm-last)/1000); last=tm; const t=tm/1000;
+    const playing = G.state==='play'||G.state==='end';
     tx.setTransform(SC,0,0,SC,0,0);
-    tx.drawImage(MAPC,0,0);
-    if(G.state==='play'||G.state==='end'){
-      if(G.boxes) G.boxes.forEach((b,i)=>{ const opened = Object.values(S).some(s=>s.sv&&s.sv[i]===1); drawChest(tx,b[0]*T+16,b[1]*T+22,opened?1:0,t,0); });
+    tx.drawImage(WORLD0.base,0,0);
+    if(playing) drawPortal(tx,PORTAL.x,PORTAL.y,t,'포털');
+    drawPeople(tx,0,dt,t);
+    tx.drawImage(WORLD0.roof,0,0);
+    STATIONS.forEach(s=>drawStation(tx,s,t,0,0));
+    if(playing && MAZE){
+      if(mc.width!==MAZE.w*T*SC){ mc.width=MAZE.w*T*SC; mc.height=MAZE.h*T*SC; }
+      mx.setTransform(SC,0,0,SC,0,0); mx.drawImage(MAZE.base,0,0);
+      MAZE.rooms.forEach(r=>{ drawChest(mx,r.x,r.y,0,t); if(G.m&&r.k===G.m.room){ mx.font='26px sans-serif'; mx.textAlign='center'; mx.fillText('⭐',r.x,r.y-28); } });
+      drawPeople(mx,1,dt,t);
     }
-    Object.entries(P).sort((a,b)=>a[1].y-b[1].y).forEach(([k,p])=>{ const f=1-Math.exp(-dt*10); p.rx+=(p.x-p.rx)*f; p.ry+=(p.y-p.ry)*f; const mv=Math.abs(p.x-p.rx)+Math.abs(p.y-p.ry)>1.5; drawPerson(tx,p.rx,p.ry,p.c||'#999',p.d||0,mv,t,k,!!(S[k]&&S[k].win)); });
-    tx.drawImage(ROOFC,0,0);
-    if((G.state==='play'||G.state==='end')&&G.m&&G.m.mode==='place') SPOTS.forEach(s=>drawSpot(tx,s,t,s.k===G.m.place?2:0));
     if(G.state==='play'){ const left=G.endAt-now(); $('tTime').textContent=fmt(left); if(left<=0) ref.child('g').update({state:'end'}); }
     else if(G.state==='end'){ $('tTime').textContent='0:00'; }
     else $('tTime').textContent=fmt(Number($('tDur').value)*1000);
@@ -690,23 +804,23 @@ function teacher(){
   }
   requestAnimationFrame(loop);
 
-  /* --- 미션 편집 --- */
-  $('mPlace').innerHTML = SPOTS.map(s=>`<option value="${s.k}">${s.l}</option>`).join('');
+  /* --- 이야기·힌트·보물 편집 --- */
+  $('mRoom').innerHTML = ROOMS.map(r=>`<option value="${r.k}">${r.l}의 방 (${r.d})</option>`).join('');
   function renderM(){
-    $('mMode').value=M.mode; $('mStory').value=M.story||''; $('mPlace').value=M.place||SPOTS[0].k; $('mWord').value=M.word||''; $('mClues').value=(M.clues||[]).join('\n');
-    $('mPlaceRow').classList.toggle('hide',M.mode!=='place'); $('mWordRow').classList.toggle('hide',M.mode!=='word');
-    checkM();
+    $('mStory').value=M.story||'';
+    $('mHints').innerHTML = STATIONS.map(s=>`<span class="nm">${s.i} ${s.l}</span><input data-k="${s.k}" value="${esc(M.hints[s.k]||'')}" placeholder="${esc(DEF_HINTS[s.k])}">`).join('');
+    $('mRoom').value=M.room; $('mFinal').value=M.fhint||'';
   }
-  function checkM(){ const nc=cleanClues().length, nq=qs.length; $('mCheck').textContent = `지금 단서 ${nc}개 · 문제 ${nq}개` + (nq<nc?' — 문제가 단서보다 적어서 단서를 다 모을 수 없어요!':nq<nc+3?' — 문제를 조금 더 넣으면 좋아요.':''); $('mCheck').style.color = nq<nc?'var(--red)':''; }
-  $('mMode').onchange=()=>{ M.mode=$('mMode').value; saveDraft(); renderM(); };
   $('mStory').oninput=()=>{ M.story=$('mStory').value; saveDraft(); };
-  $('mPlace').onchange=()=>{ M.place=$('mPlace').value; saveDraft(); };
-  $('mWord').oninput=()=>{ M.word=$('mWord').value; saveDraft(); };
-  $('mClues').oninput=()=>{ M.clues=$('mClues').value.split(/\r?\n/); saveDraft(); checkM(); };
+  $('mHints').oninput=e=>{ const k=e.target.dataset.k; if(k){ M.hints[k]=e.target.value; saveDraft(); } };
+  $('mHintReset').onclick=()=>{ if(confirm('장소 힌트 10개를 모두 기본 힌트로 되돌릴까요?')){ M.hints=Object.assign({},DEF_HINTS); saveDraft(); renderM(); } };
+  $('mRoom').onchange=()=>{ M.room=$('mRoom').value; saveDraft(); };
+  $('mFinal').oninput=()=>{ M.fhint=$('mFinal').value; saveDraft(); };
 
   /* --- 문제 편집 --- */
-  function saveDraft(){ try{ localStorage.setItem('pqDraft2',JSON.stringify({qs,m:M})); }catch(e){} $('tQCount').textContent='('+qs.length+')'; }
-  function loadDraft(){ try{ const v=JSON.parse(localStorage.getItem('pqDraft2')); return v&&Array.isArray(v.qs)&&v.m?v:null; }catch(e){ return null; } }
+  function saveDraft(){ try{ localStorage.setItem('miroDraft3',JSON.stringify({qs,m:M})); }catch(e){} $('tQCount').textContent='('+qs.length+')'; checkQ(); }
+  function loadDraft(){ try{ const v=JSON.parse(localStorage.getItem('miroDraft3')); return v&&Array.isArray(v.qs)?v:null; }catch(e){ return null; } }
+  function checkQ(){ const n=qs.length; $('qCheck').textContent = n>=NSTEP ? `지금 문제 ${n}개 — 학생마다 ${NSTEP}문제씩 섞어서 나와요.` : `지금 문제 ${n}개 — ${NSTEP}개보다 적어서 같은 문제가 다시 나올 수 있어요.`; $('qCheck').style.color = n<NSTEP?'var(--red)':''; }
   function blank(t){ return t==='mc'?{t,q:'',o:['','','',''],a:1}:t==='ox'?{t,q:'',a:'O'}:{t,q:'',a:''}; }
   function renderQs(){
     const box=$('qList'); box.innerHTML='';
@@ -724,7 +838,7 @@ function teacher(){
       box.appendChild(d);
     });
     if(!qs.length) box.innerHTML='<div class="card mut">문제가 없어요. 아래 버튼으로 추가하거나 붙여 넣어 주세요.</div>';
-    saveDraft(); checkM();
+    saveDraft();
   }
   const add=t=>{ if(qs.length>=MAX_Q){ alert('문제는 최대 '+MAX_Q+'개까지예요.'); return; } qs.push(blank(t)); renderQs(); const ins=$('qList').querySelectorAll('input[data-f="q"]'); ins[ins.length-1]&&ins[ins.length-1].focus(); };
   $('qAddMc').onclick=()=>add('mc'); $('qAddOx').onclick=()=>add('ox'); $('qAddSa').onclick=()=>add('sa');
@@ -749,12 +863,11 @@ function teacher(){
     renderQs(); $('bMsg').textContent=list.length+'문제를 넣었어요.'; $('bulk').value='';
   }
   $('bAdd').onclick=()=>bulk(false); $('bRep').onclick=()=>{ if(!qs.length||confirm('지금 문제를 모두 바꿀까요?')) bulk(true); };
-  // 묶음 저장 (미션+문제)
-  const getSets=()=>{ try{ return JSON.parse(localStorage.getItem('pqSets2'))||{}; }catch(e){ return {}; } };
+  const getSets=()=>{ try{ return JSON.parse(localStorage.getItem('miroSets3'))||{}; }catch(e){ return {}; } };
   function renderSets(){ const s=getSets(); $('sSel').innerHTML='<option value="__sample">기본: 사라진 옥새 (조선)</option>'+Object.keys(s).map(k=>`<option value="${esc(k)}">${esc(k)} (${s[k].qs.length}문제)</option>`).join(''); }
-  $('sSave').onclick=()=>{ const n=$('sName').value.trim(); if(!n){ $('sName').focus(); return; } const s=getSets(); s[n]={qs,m:M}; try{ localStorage.setItem('pqSets2',JSON.stringify(s)); }catch(e){} renderSets(); $('sSel').value=n; $('sName').value=''; };
-  $('sLoad').onclick=()=>{ const k=$('sSel').value; if(!confirm('지금 미션·문제 대신 불러올까요?')) return; const v = k==='__sample'?{qs:SAMPLE_QS,m:SAMPLE_M}:getSets()[k]; if(!v) return; qs=clone(v.qs); M=clone(v.m); renderM(); renderQs(); };
-  $('sDel').onclick=()=>{ const k=$('sSel').value; if(k==='__sample') return; if(!confirm(`'${k}' 묶음을 지울까요?`)) return; const s=getSets(); delete s[k]; try{ localStorage.setItem('pqSets2',JSON.stringify(s)); }catch(e){} renderSets(); };
+  $('sSave').onclick=()=>{ const n=$('sName').value.trim(); if(!n){ $('sName').focus(); return; } const s=getSets(); s[n]={qs,m:M}; try{ localStorage.setItem('miroSets3',JSON.stringify(s)); }catch(e){} renderSets(); $('sSel').value=n; $('sName').value=''; };
+  $('sLoad').onclick=()=>{ const k=$('sSel').value; if(!confirm('지금 이야기·힌트·문제 대신 불러올까요?')) return; const v = k==='__sample'?{qs:SAMPLE_QS,m:SAMPLE_M}:getSets()[k]; if(!v) return; qs=clone(v.qs); M=fixM(clone(v.m)); renderM(); renderQs(); };
+  $('sDel').onclick=()=>{ const k=$('sSel').value; if(k==='__sample') return; if(!confirm(`'${k}' 묶음을 지울까요?`)) return; const s=getSets(); delete s[k]; try{ localStorage.setItem('miroSets3',JSON.stringify(s)); }catch(e){} renderSets(); };
   renderSets(); renderM(); renderQs();
 }
 
@@ -799,21 +912,42 @@ function play(code,num,color,myId){
   function resize(){ DPR=Math.min(2,window.devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*DPR; cv.height=H*DPR; ZOOM=Math.max(.8,Math.min(1.35,Math.min(W/900,H/620))); }
   resize(); addEventListener('resize',resize);
 
-  const me={x:SPAWN.x+rint(-40,40), y:SPAWN.y+rint(-10,20), d:0, m:false};
+  const me={x:SPAWN.x+rint(-40,40), y:SPAWN.y+rint(-10,20), d:0, m:false, e:0, et:0};
   let G={state:'lobby'}, others={}, allSt={};
-  // 내 기록: sv 상자별(1 맞힘, 0 실패), tr 틀린 횟수, cl 모은 단서 번호(얻은 순서), win 성공 시각, wr 헛짚은 횟수, ws 헛짚은 장소
-  let R=fresh();
-  function fresh(){ return {sv:{},tr:{},cl:[],win:0,wr:0,ws:[]}; }
-  let lock={}, finalLock=0, round=null, modal=null, ended=false, nearSpot=null;
-  const clues=()=>(G.m&&G.m.clues)||[];
+  // 내 기록: ord 장소 순서, qi 문제 번호, step 찾은 장소 수, z 0 큰 지도/1 미로, win 보물 찾은 시각, wc 열어 본 가짜 상자, wr 가짜 상자 수
+  let R=null;
+  let lockUntil=0, round=null, modal=null, ended=false, inside=null, wasIn={};
+  function fresh(g){
+    const rnd=mulberry(((g.seed||1)^Math.imul(num,2654435761))>>>0);
+    const ord=shuffle([...Array(NSTEP).keys()],rnd);
+    const nq=(g.qs||[]).length||1, pool=shuffle([...Array(nq).keys()],rnd), qi=[];
+    for(let k=0;k<NSTEP;k++){ if(k>0 && k%nq===0) shuffle(pool,rnd); qi.push(pool[k%nq]); }
+    return {ord,qi,step:0,z:0,win:0,wc:[],wr:0,tr:0};
+  }
+  R=fresh({});
+  const hintOf = idx => { const s=STATIONS[idx]; return (G.m&&G.m.hints&&G.m.hints[s.k])||DEF_HINTS[s.k]; };
+  const target = () => R.step<NSTEP ? R.ord[R.step] : -1;
 
-  function restore(v){ if(!v) return; R={sv:v.sv||{},tr:v.tr||{},cl:v.cl||[],win:v.win||0,wr:v.wr||0,ws:v.ws||[]}; hud(); }
+  function goMain(){ WZ=WORLD0; me.x=SPAWN.x+rint(-30,30); me.y=SPAWN.y+rint(-6,16); snapCam(); }
+  function goMaze(silent){
+    const Mz=ensureMaze(G.seed); if(!Mz) return;
+    WZ=Mz; me.x=Mz.start.x+rint(-12,12); me.y=Mz.start.y; snapCam(); send(true);
+    if(!silent){ toast('🌀 미로 입장!'); [440,554,659,880].forEach((f,i)=>setTimeout(()=>beep(f,.12),i*90)); }
+  }
+  function restore(v){
+    if(!v) return;
+    R.step=Math.min(NSTEP,v.step||0); R.z=v.z||0; R.win=v.win||0; R.wc=v.wc||[]; R.wr=v.wr||0; R.tr=v.tr||0;
+    if(R.z===1 && G.state==='play' && WZ.main) goMaze(true);
+    hud();
+  }
   ref.child('g').on('value',s=>{
     const g=s.val()||{state:'lobby'};
     if(g.round!==round){
       const first = round===null;
-      round=g.round; R=fresh(); lock={}; finalLock=0; ended=false;
+      round=g.round; G=g; R=fresh(g); lockUntil=0; ended=false; inside=null;
+      if(!WZ.main) goMain();
       $('endModal').classList.add('hide'); closeAll();
+      if(g.seed) ensureMaze(g.seed);
       if(g.round) stRef.once('value').then(x=>{ const v=x.val(); if(v&&v.r===g.round) restore(v); });
       if(g.state==='play' && !(first && g.round && now()-(g.startAt||0)>5000)){ toast('탐험 시작!'); beep(660,.12); setTimeout(()=>beep(880,.15),130); setTimeout(()=>openNb(),700); }
     }
@@ -821,7 +955,7 @@ function play(code,num,color,myId){
     if(G.state!=='play') closeAll();
     if(G.state==='end') showEnd();
   });
-  ref.child('pos').on('value',s=>{ const v=s.val()||{}; Object.keys(v).forEach(k=>{ if(Number(k)===num) return; const p=v[k]; const o=others[k]; others[k]=Object.assign(o||{rx:p.x,ry:p.y},p); }); Object.keys(others).forEach(k=>{ if(!v[k]) delete others[k]; }); });
+  ref.child('pos').on('value',s=>{ const v=s.val()||{}; Object.keys(v).forEach(k=>{ if(Number(k)===num) return; const p=v[k]; const o=others[k]; others[k]=Object.assign(o&&o.z===p.z?o:{rx:p.x,ry:p.y},p); }); Object.keys(others).forEach(k=>{ if(!v[k]) delete others[k]; }); });
   ref.child('st').on('value',s=>{ allSt=s.val()||{}; if(ended) showEnd(); else hud(); });
 
   posRef.onDisconnect().remove();
@@ -831,25 +965,33 @@ function play(code,num,color,myId){
     if(!force && t-lastSent<200) return;
     if(!force && Math.round(me.x)===lastX && Math.round(me.y)===lastY && t-lastBeat<4000) return;
     lastSent=t; lastBeat=t; lastX=Math.round(me.x); lastY=Math.round(me.y);
-    posRef.set({x:lastX,y:lastY,c:color,d:me.d,id:myId,t:firebase.database.ServerValue.TIMESTAMP});
+    const p={x:lastX,y:lastY,c:color,d:me.d,id:myId,z:WZ.main?0:1,t:firebase.database.ServerValue.TIMESTAMP};
+    if(me.e && now()-me.et<EMOTE_MS){ p.e=me.e; p.et=me.et; }
+    posRef.set(p);
   }
   send(true);
-  function saveSt(){ stRef.set({r:G.round||0, sv:R.sv, tr:R.tr, cl:R.cl, win:R.win||null, wr:R.wr, ws:R.ws, c:color}); }
-  const myRank=()=>{ if(!R.win) return 0; return Object.entries(allSt).filter(([k,v])=>v.win && (v.win<R.win || (v.win===R.win && Number(k)<num))).length+1; };
+  function saveSt(){ stRef.set({r:G.round||0, step:R.step, z:R.z, win:R.win||null, wc:R.wc, wr:R.wr, tr:R.tr, c:color}); }
+  const myRank=()=>{ if(!R.win) return 0; return Object.entries(allSt).filter(([k,v])=>v.r===G.round && v.win && (v.win<R.win || (v.win===R.win && Number(k)<num))).length+1; };
+
+  /* --- 감정 표현 (숫자키 1~4) --- */
+  function emote(k){ if(ended) return; me.e=k; me.et=now(); send(true); audioOn(); beep([0,660,880,1047,740][k]||660,.08); }
+  $('emo').querySelectorAll('button').forEach(b=>b.addEventListener('pointerdown',e=>{ e.preventDefault(); emote(Number(b.dataset.e)); }));
 
   /* --- HUD --- */
   function hud(){
-    const nc=clues().length, has=R.cl.length;
     const b=$('hClue'); b.classList.toggle('hide',G.state!=='play'&&G.state!=='end');
-    b.textContent='📜 단서 '+has+'/'+nc;
+    b.textContent = R.z ? '📜 미로' : '📜 '+R.step+'/'+NSTEP;
     $('hTime').classList.toggle('hide',G.state!=='play');
     const bn=$('banner');
     if(G.state==='play'){
-      if(R.win){ bn.textContent=`🏆 미션 성공! ${myRank()}등이에요. 끝날 때까지 친구들을 기다려 주세요.`; bn.classList.remove('hide'); }
-      else if(has>=nc && nc){ bn.textContent = G.m.mode==='place' ? '단서를 모두 모았어요! 숨은 곳을 찾아가 🔍 조사하세요.' : '단서를 모두 모았어요! 📜 단서 수첩에서 최종 정답을 내 보세요.'; bn.classList.remove('hide'); }
-      else bn.classList.add('hide');
+      bn.classList.remove('hide');
+      if(R.win) bn.innerHTML=`👑 보물을 찾았어요! <b>${myRank()}등</b> · 끝날 때까지 춤추며 기다려요 (1~4)`;
+      else if(R.z) bn.innerHTML=`🗝️ <b>보물 힌트</b> ${esc(G.m.fhint)}`;
+      else if(R.step>=NSTEP) bn.innerHTML='🌀 <b>포털이 열렸어요!</b> 출발한 곳 바로 아래 보라색 포털로 들어가세요';
+      else bn.innerHTML=`📍 <b>${R.step+1}번째 장소</b> ${esc(hintOf(target()))}`;
     } else if(G.state==='end') bn.classList.add('hide');
-    else { bn.textContent='선생님이 시작하기를 기다리는 중… 미리 돌아다녀 보세요!'; bn.classList.remove('hide'); }
+    else { bn.textContent='선생님이 시작하기를 기다리는 중… 미리 돌아다녀 보세요! (숫자키 1~4: 감정 표현)'; bn.classList.remove('hide'); }
+    $('mini').classList.toggle('hide', !WZ.main);
   }
 
   /* --- 조작 --- */
@@ -858,6 +1000,7 @@ function play(code,num,color,myId){
   addEventListener('keydown',e=>{
     if(modal){ if(e.key==='Escape') closeAll(); return; }
     if(e.key==='Tab' || e.key==='q' || e.key==='Q'){ if(G.state==='play'||G.state==='end'){ e.preventDefault(); openNb(); } return; }
+    const em=/^(?:Digit|Numpad)([1-4])$/.exec(e.code); if(em && !e.repeat){ emote(Number(em[1])); return; }
     const k=KM[e.code]; if(k){ keys[k]=true; e.preventDefault(); audioOn(); }
   });
   addEventListener('keyup',e=>{ const k=KM[e.code]; if(k) keys[k]=false; });
@@ -887,19 +1030,26 @@ function play(code,num,color,myId){
   function closeAll(){
     if(!modal) return;
     const m=modal; modal=null;
-    ['qModal','nbModal','spModal'].forEach(id=>$(id).classList.add('hide'));
-    if(m.k==='q'){ const b=G.boxes&&G.boxes[m.i]; if(b) stepAway(b[0]*T+16,b[1]*T+22,26); }
-    if(m.k==='sp'){ stepAway(m.s.x,m.s.y,26); }
+    ['qModal','nbModal'].forEach(id=>$(id).classList.add('hide'));
+    if(m.k==='q'){ const s=STATIONS[m.idx]; if(s) stepAway(s.px,s.py,32); }
   }
-  [['qClose'],['nbClose'],['spNo']].forEach(([id])=>$(id).onclick=()=>closeAll());
+  [['qClose'],['nbClose']].forEach(([id])=>$(id).onclick=()=>closeAll());
 
-  /* --- 문제 상자 --- */
-  function boxState(i){ if(R.sv[i]===1) return 1; if(R.sv[i]===0) return 2; if(lock[i]&&lock[i]>now()) return 3; return 0; }
-  function openQ(i){
-    const q=G.qs[i]; if(!q) return;
-    modal={k:'q',i}; freeze(); answering=false;
-    $('qNo').textContent='문제 상자 '+(i+1);
-    $('qTry').textContent=(R.tr[i]||0)>0?'마지막 기회!':'맞히면 단서를 얻어요';
+  /* --- 장소에 닿았을 때 --- */
+  function touchStation(idx){
+    const s=STATIONS[idx], done=R.ord.slice(0,R.step).includes(idx);
+    if(done){ toast('✅ 이미 푼 곳'); return; }
+    if(R.step>=NSTEP){ toast('🌀 포털로 가세요!'); return; }
+    if(idx!==target()){ toast('여기가 아니에요!'); beep(240,.15); return; }
+    const left=lockUntil-now();
+    if(left>0){ toast(Math.ceil(left/1000)+'초 뒤에 다시!'); return; }
+    openQ(idx);
+  }
+  function openQ(idx){
+    const q=G.qs[R.qi[R.step]]; if(!q) return;
+    modal={k:'q',idx}; freeze(); answering=false;
+    $('qNo').textContent=`${STATIONS[idx].i} ${STATIONS[idx].l} · ${R.step+1}/${NSTEP}`;
+    $('qTry').textContent='맞히면 다음 장소 힌트가 나와요';
     $('qText').textContent=q.q; $('qMsg').innerHTML=''; $('qMsg').style.color='';
     const A=$('qArea');
     if(q.t==='mc') A.innerHTML='<div class="opts">'+q.o.map((o,j)=>o?`<button data-v="${j+1}"><b>${j+1}</b><span>${esc(o)}</span></button>`:'').join('')+'</div>';
@@ -915,7 +1065,7 @@ function play(code,num,color,myId){
   let answering=false;
   function answer(v){
     if(answering||!modal||modal.k!=='q') return;
-    const i=modal.i, q=G.qs[i];
+    const q=G.qs[R.qi[R.step]];
     if(q.t==='sa' && !String(v).trim()) return;
     let ok;
     if(q.t==='mc') ok=Number(v)===Number(q.a);
@@ -923,81 +1073,69 @@ function play(code,num,color,myId){
     else ok=String(q.a).split(/[,，]/).map(norm).filter(Boolean).includes(norm(v));
     answering=true;
     $('qArea').querySelectorAll('button,input').forEach(b=>b.disabled=true);
-    const t=R.tr[i]||0;
     if(ok){
-      R.sv[i]=1;
-      const left=clues().map((_,j)=>j).filter(j=>!R.cl.includes(j));
+      R.step++;
       beep(784,.1); setTimeout(()=>beep(1047,.16),110);
       $('qMsg').style.color='var(--ok)';
-      if(left.length){
-        const j=left[Math.floor(Math.random()*left.length)]; R.cl.push(j);
-        $('qMsg').innerHTML=`정답! 단서를 얻었어요 (${R.cl.length}/${clues().length})<div class="clue" style="margin-top:8px;color:var(--ink)"><b>단서 ${R.cl.length}</b>${esc(clues()[j])}</div>`;
-        toast('📜 단서 획득!');
-      } else { $('qMsg').textContent='정답! (단서는 이미 모두 모았어요)'; }
+      if(R.step<NSTEP){
+        $('qMsg').innerHTML=`정답! 다음 장소 힌트예요.<div class="clue" style="margin-top:8px;color:var(--ink)"><b>📍 ${R.step+1}번째 장소</b>${esc(hintOf(target()))}</div>`;
+        toast('📍 다음 장소!');
+      } else {
+        R.wasPortal=true;
+        $('qMsg').innerHTML=`정답! 10곳을 모두 찾았어요!<div class="clue" style="margin-top:8px;color:var(--ink);background:#efe3ff"><b>🌀 포털이 열렸어요</b>출발한 곳 바로 아래 보라색 포털로 들어가면 미로가 나와요.</div><div class="clue" style="margin-top:8px;color:var(--ink)"><b>🗝️ 보물 힌트</b>${esc(G.m.fhint)}</div>`;
+        toast('🌀 포털 열림!'); [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.14),i*100));
+      }
       $('qClose').textContent='확인';
     } else {
-      R.tr[i]=t+1; beep(220,.25); $('qMsg').style.color='var(--red)';
-      if(t+1>=2){ R.sv[i]=0; $('qMsg').textContent='아쉬워요! 정답은 '+(q.t==='mc'?q.a+'번 ('+q.o[q.a-1]+')':q.t==='ox'?q.a:String(q.a).split(/[,，]/)[0].trim())+'이에요. 이 상자는 닫혀요.'; $('qClose').textContent='확인'; }
-      else { lock[i]=now()+LOCK_MS; $('qMsg').textContent='틀렸어요! '+(LOCK_MS/1000)+'초 뒤에 이 상자에 한 번 더 도전할 수 있어요.'; setTimeout(()=>{ if(modal&&modal.k==='q'&&modal.i===i) closeAll(); },1600); }
+      R.tr++; lockUntil=now()+LOCK_MS; beep(220,.25); $('qMsg').style.color='var(--red)';
+      $('qMsg').textContent='틀렸어요! '+(LOCK_MS/1000)+'초 뒤에 이 장소에서 다시 도전할 수 있어요.';
+      setTimeout(()=>{ if(modal&&modal.k==='q') closeAll(); },1600);
     }
     saveSt(); hud();
   }
 
-  /* --- 단서 수첩 --- */
+  /* --- 미로 상자 --- */
+  function touchChest(r){
+    if(R.win||R.wc.includes(r.k)) return;
+    if(r.k===G.m.room){
+      R.win=now(); saveSt();
+      [523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>beep(f,.18),i*110));
+      toast('👑 진짜 보물!'); emote(1); hud();
+      setTimeout(()=>openNb(),1000);
+    } else {
+      R.wc.push(r.k); R.wr++; saveSt(); beep(180,.35);
+      toast('💨 가짜 상자!');
+      setTimeout(()=>{ if(!R.win && !WZ.main){ me.x=WZ.start.x+rint(-12,12); me.y=WZ.start.y; snapCam(); send(true); toast('처음 자리로…'); } },700);
+    }
+    hud();
+  }
+
+  /* --- 탐험 수첩 --- */
   function openNb(){
     if(G.state!=='play'&&G.state!=='end') return;
     closeAll(); modal={k:'nb'}; freeze();
-    const m=G.m||{}, cs=clues();
-    $('nbStory').textContent=m.story||'단서를 모아 최종 미션을 해결하세요!';
-    $('nbList').innerHTML = R.cl.length ? R.cl.map((j,n)=>`<div class="clue"><b>단서 ${n+1}</b>${esc(cs[j])}</div>`).join('') + (R.cl.length<cs.length?`<div class="clue empty">아직 못 찾은 단서 ${cs.length-R.cl.length}개 — 문제 상자를 열어 보세요</div>`:'')
-      : `<div class="clue empty">아직 단서가 없어요. 지도 곳곳의 <b style="color:inherit">?</b> 상자를 찾아 문제를 맞혀 보세요. (단서 ${cs.length}개)</div>`;
-    $('nbMsg').textContent='';
-    const F=$('nbFinal');
-    if(R.win){ F.innerHTML=`<div class="clue" style="background:#dff3e6">🏆 미션 성공! (${myRank()}등) 정답: <b style="color:var(--ok)">${esc(answerOf(m))}</b></div>`; }
-    else if(G.state==='end'){ F.innerHTML=`<div class="clue">정답은 <b>${esc(answerOf(m))}</b>였어요.</div>`; }
-    else if(m.mode==='place'){ F.innerHTML='<p style="margin:4px 0;font-size:18px">단서가 가리키는 곳을 찾아가서 <b>🔍 조사 지점</b>을 밟아 보세요. 틀린 곳을 조사하면 20초 동안 다시 조사할 수 없어요.</p>'; }
-    else { F.innerHTML='<div class="sa"><input id="fIn" autocomplete="off" placeholder="최종 정답"><button class="pri" id="fOk">정답 내기</button></div><p class="mut" style="margin:6px 0 0;font-size:15px">틀리면 20초 뒤에 다시 낼 수 있어요.</p>';
-      const go=()=>finalWord($('fIn').value);
-      $('fIn').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); go(); } }); $('fOk').onclick=go; }
+    const m=G.m||{};
+    $('nbStory').textContent=m.story||'힌트를 따라 장소를 찾아가세요!';
+    const done=R.ord.slice(0,R.step).map(i=>STATIONS[i]);
+    let h='';
+    if(R.win) h+=`<div class="clue" style="background:#dff3e6">👑 진짜 보물을 찾았어요! <b style="color:var(--ok)">${myRank()}등</b></div>`;
+    else if(G.state==='end') h+=`<div class="clue">진짜 보물은 <b>${esc(roomOf(m.room).l)}의 방</b>에 있었어요.</div>`;
+    else if(R.z) h+=`<div class="clue"><b>🗝️ 보물 힌트</b>${esc(m.fhint)}</div><div class="clue empty" style="opacity:.8">미로 곳곳의 방에 상자가 있어요. 가짜 상자를 열면 처음 자리로 돌아가요.</div>`;
+    else if(R.step>=NSTEP) h+=`<div class="clue" style="background:#efe3ff"><b>🌀 포털</b>출발한 곳 바로 아래 보라색 포털로 들어가세요.</div><div class="clue"><b>🗝️ 보물 힌트</b>${esc(m.fhint)}</div>`;
+    else h+=`<div class="clue"><b>📍 ${R.step+1}번째 장소</b>${esc(hintOf(target()))}</div><div class="clue empty" style="opacity:.8">힌트에 맞는 장소의 파란 표시를 밟으면 문제가 열려요. 다른 장소에서는 열리지 않아요.</div>`;
+    h+=`<div><b>찾은 장소 ${R.step}/${NSTEP}</b><div class="done-list">${done.length?done.map(s=>`<span>${s.i} ${esc(s.l)}</span>`).join(''):'<span style="background:#fff">아직 없어요</span>'}</div></div>`;
+    h+='<p class="mut" style="margin:6px 0 0;font-size:15px">숫자키 1 춤 · 2 점프 · 3 하트 · 4 손 흔들기</p>';
+    $('nbList').innerHTML=h;
     $('nbModal').classList.remove('hide');
-  }
-  function finalWord(v){
-    if(!String(v).trim()||R.win) return;
-    const left=finalLock-now();
-    if(left>0){ $('nbMsg').style.color='var(--red)'; $('nbMsg').textContent=Math.ceil(left/1000)+'초 뒤에 다시 낼 수 있어요.'; return; }
-    const ok=String(G.m.word).split(/[,，]/).map(norm).filter(Boolean).includes(norm(v));
-    if(ok) win(); else { R.wr++; finalLock=now()+FINAL_LOCK; saveSt(); beep(200,.3); $('nbMsg').style.color='var(--red)'; $('nbMsg').textContent='아니에요… 단서를 다시 살펴보세요. 20초 뒤에 다시 낼 수 있어요.'; $('fIn').value=''; }
-  }
-  function win(){
-    R.win=now(); saveSt();
-    [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.18),i*120));
-    toast('🏆 미션 성공!'); hud();
-    setTimeout(()=>{ if(!modal||modal.k!=='q') openNb(); },900);
-  }
-
-  /* --- 조사 지점 --- */
-  function openSpot(s){
-    modal={k:'sp',s}; freeze();
-    const left=finalLock-now(), wrongHere=R.ws.includes(s.k);
-    $('spText').textContent=`'${s.l}'을(를) 조사할까요?`;
-    $('spMsg').textContent = wrongHere ? '여기는 이미 조사했지만 아무것도 없었어요.' : left>0 ? Math.ceil(left/1000)+'초 뒤에 다시 조사할 수 있어요.' : `지금 단서 ${R.cl.length}/${clues().length}개`;
-    $('spMsg').style.color = (wrongHere||left>0)?'var(--red)':'';
-    $('spGo').disabled = wrongHere || left>0; $('spGo').classList.remove('hide');
-    $('spGo').onclick=()=>{
-      if(finalLock>now()||R.win) return;
-      if(s.k===G.m.place){ $('spModal').classList.add('hide'); modal=null; win(); }
-      else { R.wr++; R.ws.push(s.k); finalLock=now()+FINAL_LOCK; saveSt(); beep(200,.3); $('spMsg').style.color='var(--red)'; $('spMsg').textContent='여기에는 아무것도 없어요… 단서를 다시 살펴보세요. (20초 동안 조사할 수 없어요)'; $('spGo').disabled=true; }
-    };
-    $('spModal').classList.remove('hide');
   }
 
   /* --- 끝 --- */
   function showEnd(){
     ended=true; closeAll();
     const m=G.m||{};
-    $('eRank').textContent = R.win ? myRank()+'등' : '단서 '+R.cl.length+'개';
-    $('eInfo').textContent = R.win ? '🏆 미션 성공!' : '아쉽지만 미션은 다음 기회에!';
-    $('eSub').innerHTML = m.clues ? `정답은 <b style="color:var(--red)">${esc(answerOf(m))}</b>였어요.` : '';
+    $('eRank').textContent = R.win ? myRank()+'등' : R.z ? '미로 속' : R.step+'/'+NSTEP;
+    $('eInfo').textContent = R.win ? '👑 진짜 보물을 찾았어요!' : R.z ? '포털까지 왔어요! 아쉽지만 보물은 다음 기회에' : '장소 '+R.step+'곳을 찾았어요';
+    $('eSub').innerHTML = m.room ? `진짜 보물은 <b style="color:var(--red)">${esc(roomOf(m.room).l)}의 방</b>에 있었어요.` : '';
     $('endModal').classList.remove('hide');
   }
 
@@ -1006,8 +1144,9 @@ function play(code,num,color,myId){
 
   /* --- 그리기 --- */
   const MS = mini.width/(MW*T);
-  const miniBase=document.createElement('canvas'); miniBase.width=mini.width; miniBase.height=mini.height; miniBase.getContext('2d').drawImage(MAPC,0,0,mini.width,mini.height);
+  const miniBase=document.createElement('canvas'); miniBase.width=mini.width; miniBase.height=mini.height; miniBase.getContext('2d').drawImage(WORLD0.base,0,0,mini.width,mini.height);
   let last=performance.now(), cx=me.x, cy=me.y-20;
+  function snapCam(){ cx=me.x; cy=me.y-20; }
   function frame(tm){
     const dt=Math.min(.05,(tm-last)/1000); last=tm; const t=tm/1000;
     let vx=0, vy=0;
@@ -1016,40 +1155,58 @@ function play(code,num,color,myId){
       if(!vx&&!vy&&tap){ const wx=(tap.x-W/2)/ZOOM+cx, wy=(tap.y-H/2)/ZOOM+cy; const dx=wx-me.x, dy=wy-(me.y-20); if(Math.hypot(dx,dy)>14){ vx=dx; vy=dy; } }
     }
     const len=Math.hypot(vx,vy); me.m=len>0;
-    if(len){ vx/=len; vy/=len; const sp=150*dt; tryMove(vx*sp,vy*sp); me.d=Math.abs(vx)>Math.abs(vy)?(vx<0?1:2):(vy<0?3:0); }
+    if(len){ vx/=len; vy/=len; const sp=150*dt; tryMove(vx*sp,vy*sp); me.d=Math.abs(vx)>Math.abs(vy)?(vx<0?1:2):(vy<0?3:0); if(me.e&&now()-me.et<EMOTE_MS&&me.e!==1&&me.e!==3){ me.e=0; } }
     send(false);
-    const placeMode = G.m && G.m.mode==='place';
     if(G.state==='play' && !modal && !ended){
-      let hit=false;
-      if(G.boxes) for(let i=0;i<G.boxes.length;i++){ const b=G.boxes[i]; if(boxState(i)!==0) continue; if(Math.hypot(me.x-(b[0]*T+16), me.y-(b[1]*T+22))<22){ openQ(i); hit=true; break; } }
-      if(!hit && placeMode && !R.win){ for(const s of SPOTS){ if(Math.hypot(me.x-s.x,me.y-s.y)<20){ openSpot(s); break; } } }
+      if(WZ.main){
+        let near=null;
+        for(let i=0;i<STATIONS.length;i++){ const s=STATIONS[i]; const d=Math.hypot(me.x-s.px,me.y-s.py); if(d<22){ near=i; break; } }
+        if(near!==null && inside!==near){ inside=near; touchStation(near); }
+        else if(near===null){ const s=inside!==null?STATIONS[inside]:null; if(!s||Math.hypot(me.x-s.px,me.y-s.py)>30) inside=null; }
+        if(R.step>=NSTEP && !R.z && Math.hypot(me.x-PORTAL.x,me.y-PORTAL.y)<24){ R.z=1; saveSt(); goMaze(false); hud(); }
+      } else if(!R.win){
+        for(const r of WZ.rooms){ if(!R.wc.includes(r.k) && Math.hypot(me.x-r.x,me.y-(r.y+8))<26){ touchChest(r); break; } }
+      }
     }
     if(G.state==='play'){ const left=G.endAt-now(); $('hTime').textContent=fmt(left); $('hTime').classList.toggle('low',left<60000); if(left<=0 && !ended) showEnd(); }
 
+    const WW=WZ.w*T, WH=WZ.h*T;
     const vw=W/ZOOM, vh=H/ZOOM;
     cx+=(me.x-cx)*Math.min(1,dt*8); cy+=(me.y-20-cy)*Math.min(1,dt*8);
-    let camX=Math.max(vw/2,Math.min(MW*T-vw/2,cx)), camY=Math.max(vh/2,Math.min(MH*T-vh/2,cy));
-    if(vw>MW*T) camX=MW*T/2; if(vh>MH*T) camY=MH*T/2;
+    let camX=Math.max(vw/2,Math.min(WW-vw/2,cx)), camY=Math.max(vh/2,Math.min(WH-vh/2,cy));
+    if(vw>WW) camX=WW/2; if(vh>WH) camY=WH/2;
     ctx.setTransform(DPR*ZOOM,0,0,DPR*ZOOM,DPR*(W/2-camX*ZOOM),DPR*(H/2-camY*ZOOM));
-    ctx.fillStyle='#2e5a2c'; ctx.fillRect(-2000,-2000,MW*T+4000,MH*T+4000);
-    ctx.drawImage(MAPC,0,0);
-    if(G.state==='play'||G.state==='end'){
-      if(G.boxes) G.boxes.forEach((b,i)=>drawChest(ctx,b[0]*T+16,b[1]*T+22,boxState(i),t,(lock[i]||0)-now()));
-    }
+    ctx.fillStyle=WZ.main?'#2e5a2c':'#14301a'; ctx.fillRect(-2000,-2000,WW+4000,WH+4000);
+    ctx.drawImage(WZ.base,0,0);
+    const zNow=WZ.main?0:1, playing=G.state==='play'||G.state==='end';
+    if(WZ.main && playing && R.step>=NSTEP && !R.z) drawPortal(ctx,PORTAL.x,PORTAL.y,t,'미로로!');
+    if(!WZ.main) WZ.rooms.forEach(r=>drawChest(ctx,r.x,r.y+8,R.wc.includes(r.k)?2:(R.win&&r.k===G.m.room)||(G.state==='end'&&r.k===G.m.room)?1:0,t));
     const list=[];
-    for(const k in others){ const p=others[k]; const f=1-Math.exp(-dt*12); p.rx+=(p.x-p.rx)*f; p.ry+=(p.y-p.ry)*f; list.push({x:p.rx,y:p.ry,c:p.c||'#999',d:p.d||0,m:Math.abs(p.x-p.rx)+Math.abs(p.y-p.ry)>1.2,no:k,mine:false}); }
-    list.push({x:me.x,y:me.y,c:color,d:me.d,m:me.m,no:num,mine:true});
-    list.sort((a,b)=>a.y-b.y).forEach(p=>drawPerson(ctx,p.x,p.y,p.c,p.d,p.m,t,p.no,p.mine));
-    ctx.drawImage(ROOFC,0,0);
-    if((G.state==='play'||G.state==='end')&&placeMode) SPOTS.forEach(s=>drawSpot(ctx,s,t,(R.win||G.state==='end')&&s.k===G.m.place?2:R.ws.includes(s.k)?1:0));
-    // 작은 지도
-    mctx.drawImage(miniBase,0,0);
-    if(G.state==='play'){
-      if(placeMode) SPOTS.forEach(s=>{ mctx.fillStyle=R.ws.includes(s.k)?'#777':'#5aa0d8'; mctx.beginPath(); mctx.arc(s.x*MS,s.y*MS,3,0,7); mctx.fill(); });
-      if(G.boxes) G.boxes.forEach((b,i)=>{ const st=boxState(i); if(st===1||st===2) return; mctx.fillStyle=st===3?'#999':'#ffd23f'; mctx.fillRect((b[0]*T+16)*MS-2.5,(b[1]*T+16)*MS-2.5,5,5); mctx.strokeStyle='#000'; mctx.lineWidth=1; mctx.strokeRect((b[0]*T+16)*MS-2.5,(b[1]*T+16)*MS-2.5,5,5); });
+    for(const k in others){ const p=others[k]; if((p.z||0)!==zNow) continue; const f=1-Math.exp(-dt*12); p.rx+=(p.x-p.rx)*f; p.ry+=(p.y-p.ry)*f;
+      const ea=(now()-(p.et||0))/1000; list.push({x:p.rx,y:p.ry,c:p.c||'#999',d:p.d||0,m:Math.abs(p.x-p.rx)+Math.abs(p.y-p.ry)>1.2,no:k,mine:false,e:p.e&&ea>=0&&ea<EMOTE_MS/1000?p.e:0,ea}); }
+    const mea=(now()-me.et)/1000;
+    list.push({x:me.x,y:me.y,c:color,d:me.d,m:me.m,no:num,mine:true,e:me.e&&mea<EMOTE_MS/1000?me.e:0,ea:mea});
+    list.sort((a,b)=>a.y-b.y).forEach(p=>drawPerson(ctx,p.x,p.y,p.c,p.d,p.m,t,p.no,p.mine,p.e,p.ea));
+    if(WZ.main){
+      ctx.drawImage(WZ.roof,0,0);
+      const tg=target(), lk=lockUntil-now();
+      STATIONS.forEach((s,i)=>drawStation(ctx,s,t,R.ord.slice(0,R.step).includes(i)?1:(i===tg&&lk>0?2:0),lk));
+    } else if(!R.win && G.state==='play'){
+      // 어두운 미로: 내 주변만 보여요
+      ctx.setTransform(DPR,0,0,DPR,0,0);
+      const sx=W/2+(me.x-camX)*ZOOM, sy=H/2+(me.y-20-camY)*ZOOM, rr=150*ZOOM;
+      const gr=ctx.createRadialGradient(sx,sy,rr*.45,sx,sy,rr);
+      gr.addColorStop(0,'rgba(8,5,2,0)'); gr.addColorStop(1,'rgba(8,5,2,.96)');
+      ctx.fillStyle=gr; ctx.fillRect(0,0,W,H);
     }
-    mctx.strokeStyle='rgba(255,255,255,.8)'; mctx.lineWidth=1; mctx.strokeRect((camX-vw/2)*MS,(camY-vh/2)*MS,vw*MS,vh*MS);
-    mctx.fillStyle='#e63946'; mctx.beginPath(); mctx.arc(me.x*MS,me.y*MS,3.5+Math.sin(t*6)*.8,0,7); mctx.fill(); mctx.strokeStyle='#fff'; mctx.stroke();
+    // 작은 지도 (큰 지도에서만)
+    if(WZ.main){
+      mctx.drawImage(miniBase,0,0);
+      if(playing){ STATIONS.forEach((s,i)=>{ mctx.fillStyle=R.ord.slice(0,R.step).includes(i)?'#3aa765':'#5aa0d8'; mctx.beginPath(); mctx.arc(s.px*MS,s.py*MS,3,0,7); mctx.fill(); });
+        if(R.step>=NSTEP){ mctx.fillStyle='#a46cff'; mctx.beginPath(); mctx.arc(PORTAL.x*MS,PORTAL.y*MS,4+Math.sin(t*6),0,7); mctx.fill(); } }
+      mctx.strokeStyle='rgba(255,255,255,.8)'; mctx.lineWidth=1; mctx.strokeRect((camX-vw/2)*MS,(camY-vh/2)*MS,vw*MS,vh*MS);
+      mctx.fillStyle='#e63946'; mctx.beginPath(); mctx.arc(me.x*MS,me.y*MS,3.5+Math.sin(t*6)*.8,0,7); mctx.fill(); mctx.strokeStyle='#fff'; mctx.stroke();
+    }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
