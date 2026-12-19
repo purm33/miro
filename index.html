@@ -264,27 +264,12 @@ textarea{width:100%;min-height:140px;border:3px solid var(--line);border-radius:
   <!-- 문제·장소 만들기 -->
   <div id="pQs" class="hide">
     <div class="card" style="margin-bottom:14px">
-      <div class="row" style="justify-content:space-between">
-        <div class="row">
-          <select id="sSel" style="min-width:200px"></select>
-          <button id="sLoad" class="sm">불러오기</button>
-          <button id="sDel" class="sm">목록에서 지우기</button>
-        </div>
-        <div class="row">
-          <input id="sName" placeholder="묶음 이름" style="width:200px">
-          <button id="sSave" class="sm ok">이 기기에 저장</button>
-        </div>
-      </div>
-      <p class="mut" style="margin:8px 0 0;font-size:15px">이야기·장소 힌트·보물·문제를 묶어서 이 기기에 저장해 두고 다음에 불러올 수 있어요. 탐험 중에 고친 내용은 '다시 시작'할 때 반영돼요.</p>
-    </div>
-
-    <div class="card" style="margin-bottom:14px">
       <h3 style="font-size:24px">⓪ 맵 고르기</h3>
       <div class="row" style="margin-top:8px">
         <label class="lbl" for="mMap">문제 푸는 맵</label><select id="mMap"></select>
         <label class="lbl" for="mMaze" style="margin-left:10px">미로</label><select id="mMaze"></select>
       </div>
-      <p class="mut" style="margin:8px 0 0;font-size:15px">맵을 바꾸면 그 맵의 기본 이야기·힌트·문제로 바꿀지 물어봐요. 대기 중에 바꾸면 학생 화면의 맵도 바로 바뀌어요. 미로는 시작할 때마다 길이 새로 만들어져요.</p>
+      <p class="mut" style="margin:8px 0 0;font-size:15px">맵을 바꾸면 그 맵의 기본 이야기·힌트·문제로 바꿀지 물어봐요. 고친 내용은 이 기기에 자동으로 남아요. 대기 중에 바꾸면 학생 화면의 맵도 바로 바뀌어요. 미로는 시작할 때마다 길이 새로 만들어져요.</p>
     </div>
 
     <div class="card" style="margin-bottom:14px">
@@ -1097,12 +1082,7 @@ function teacher(){
     renderQs(); $('bMsg').textContent=list.length+'문제를 넣었어요.'; $('bulk').value='';
   }
   $('bAdd').onclick=()=>bulk(false); $('bRep').onclick=()=>{ if(!qs.length||confirm('지금 문제를 모두 바꿀까요?')) bulk(true); };
-  const getSets=()=>{ try{ return JSON.parse(localStorage.getItem('miroSets3'))||{}; }catch(e){ return {}; } };
-  function renderSets(){ const s=getSets(); $('sSel').innerHTML=MAP_IDS.map(id=>`<option value="__s_${id}">기본: ${SAMPLES[id].name}</option>`).join('')+Object.keys(s).map(k=>`<option value="${esc(k)}">${esc(k)} (${s[k].qs.length}문제)</option>`).join(''); }
-  $('sSave').onclick=()=>{ const n=$('sName').value.trim(); if(!n){ $('sName').focus(); return; } const s=getSets(); s[n]={qs,m:M}; try{ localStorage.setItem('miroSets3',JSON.stringify(s)); }catch(e){} renderSets(); $('sSel').value=n; $('sName').value=''; };
-  $('sLoad').onclick=()=>{ const k=$('sSel').value; if(!confirm('지금 이야기·힌트·문제 대신 불러올까요?')) return; const v = k.startsWith('__s_')?SAMPLES[k.slice(4)]:getSets()[k]; if(!v) return; qs=clone(v.qs); M=fixM(clone(v.m)); renderM(); renderQs(); if(ref && G.state!=='play') ref.child('g/map').set(M.map); };
-  $('sDel').onclick=()=>{ const k=$('sSel').value; if(k.startsWith('__s_')) return; if(!confirm(`'${k}' 묶음을 지울까요?`)) return; const s=getSets(); delete s[k]; try{ localStorage.setItem('miroSets3',JSON.stringify(s)); }catch(e){} renderSets(); };
-  renderSets(); renderM(); renderQs();
+  renderM(); renderQs();
 }
 
 /* ======================= 학생 ======================= */
