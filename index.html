@@ -36,12 +36,12 @@ input,select{border:3px solid var(--line);border-radius:12px;background:#fff;pad
 #join input{width:100%;font-size:26px;text-align:center;letter-spacing:.08em}
 .colors{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 .hairs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-.hairs button{min-height:0;padding:2px;border-radius:12px;background:#fff;display:grid;place-items:center;font-size:12px;line-height:1.2}
+.hairs button{min-height:0;padding:2px;border-radius:12px;background:#fff;display:grid;place-items:center;font-size:12px;line-height:1.2;word-break:keep-all;letter-spacing:-.04em}
 .hairs button canvas{width:100%;height:auto;display:block}
 .hairs button.on{background:#ffe7a6;outline:3px solid var(--ink);outline-offset:1px}
 .look{display:flex;gap:12px;align-items:center}
 #jPrev{width:96px;height:112px;flex:none;background:radial-gradient(circle at 50% 70%,#e7f3d8 0,#cfe6b8 60%,#b9d99d 100%);border:3px solid var(--line);border-radius:16px}
-.colors button{min-height:40px;padding:0;border-radius:50%;aspect-ratio:1}
+.colors button{min-height:0;width:100%;padding:0;border-radius:50%;aspect-ratio:1;border-width:2px;box-shadow:0 2px 0 var(--line)}
 .colors button.on{outline:4px solid var(--ink);outline-offset:2px}
 #jMsg{min-height:26px;color:var(--red);font-weight:700;margin-top:10px}
 
@@ -901,6 +901,9 @@ function drawPerson(ctx,x,y,col,dir,walk,t,num,mine,emo,eAge,hair){
   ctx.fillStyle='rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(x,y+2,12+oy*.2,5,0,0,7); ctx.fill();
   const X0=x, Y0=y;
   ctx.save(); ctx.translate(x+ox,y+oy); if(rot) ctx.rotate(rot); x=0; y=0;
+  const braid=(bx,top)=>{ ctx.fillStyle='#1f1a17'; for(let i=0;i<5;i++){ ctx.beginPath(); ctx.arc(bx,top+i*4.6,3.4-i*.25,0,7); ctx.fill(); }
+    ctx.fillStyle='#d8403b'; ctx.beginPath(); ctx.moveTo(bx-4.5,top+22); ctx.lineTo(bx+4.5,top+22); ctx.lineTo(bx+3,top+31); ctx.lineTo(bx-3,top+31); ctx.fill(); };
+  if(hair===1 && dir!==3){ const hy0=y-8-((walk&&!emo)?Math.abs(Math.sin(t*12))*3:0)-34; braid(dir===1?x+10:dir===2?x-10:x+11, hy0+6); }
   const lg = walk||emo===1 ? Math.sin((emo===1?eAge:t)*12)*3 : 0;
   ctx.fillStyle='#2a2a2a'; ctx.fillRect(x-6,y-6+lg,5,7); ctx.fillRect(x+1,y-6-lg,5,7);
   const by=y-8-bob;
@@ -917,10 +920,7 @@ function drawPerson(ctx,x,y,col,dir,walk,t,num,mine,emo,eAge,hair){
   if(dir===3){ ctx.beginPath(); ctx.arc(x,hy-1,11.5,0,7); ctx.fill(); if(side>6) ctx.fillRect(x-11.5,hy,23,8); }
   else { ctx.beginPath(); ctx.arc(x,hy-3,11.5,Math.PI,0); ctx.fill(); ctx.fillRect(x-11.5,hy-3,4,side); ctx.fillRect(x+7.5,hy-3,4,side); }
   if(hair===0){ ctx.beginPath(); ctx.arc(x,hy-14,4.5,0,7); ctx.fill(); }                       // 상투
-  if(hair===1){ // 댕기머리: 뒤로 땋은 머리 + 빨간 댕기
-    const bx = dir===1?x+9:dir===2?x-9:x;
-    for(let i=0;i<4;i++){ ctx.beginPath(); ctx.arc(bx,hy+6+i*5,3.6-i*.3,0,7); ctx.fill(); }
-    ctx.fillStyle='#d8403b'; ctx.beginPath(); ctx.moveTo(bx-5,hy+25); ctx.lineTo(bx+5,hy+25); ctx.lineTo(bx+3,hy+33); ctx.lineTo(bx-3,hy+33); ctx.fill(); }
+  if(hair===1 && dir===3) braid(x,hy+6);   // 뒤돌았을 때만 등 위로 보여요
   if(hair===3){ // 갓
     ctx.fillStyle='rgba(20,16,14,.92)'; ctx.beginPath(); ctx.ellipse(x,hy-9,19,4.5,0,0,7); ctx.fill();
     ctx.beginPath(); ctx.roundRect(x-7,hy-23,14,15,[5,5,1,1]); ctx.fill();
