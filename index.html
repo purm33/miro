@@ -725,7 +725,7 @@ function renderMap(W){
   W.objs.forEach(o=>drawBuilding(ctx,o));
   if(W.id==='joseon') for(let i=0;i<4;i++) for(let j=0;j<3;j++){ ctx.fillStyle='#8a5a33'; ctx.fillRect(5*T+8+i*40,5*T+18+j*42,7,10); }
   ctx.textAlign='center'; ctx.textBaseline='middle';
-  W.deco.forEach(d=>{ ctx.font=d.s+'px sans-serif'; ctx.fillText(d.e,d.x*T+16,d.y*T+16); });
+  ctx.fillStyle='#000'; W.deco.forEach(d=>{ ctx.font=d.s+'px sans-serif'; ctx.fillText(d.e,d.x*T+16,d.y*T+16); });
   ctx.textBaseline='alphabetic';
   W.trees.forEach(([x,y])=>{ const px=x*T+16, py=y*T+16; const s=.9+((x*7+y*13)%5)*.05;
     ctx.fillStyle='rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(px+3,py+12,14*s,6,0,0,7); ctx.fill();
