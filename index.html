@@ -133,7 +133,7 @@ textarea{width:100%;min-height:140px;border:3px solid var(--line);border-radius:
 <section id="join" class="hide">
   <div class="card">
     <h1>미로찾기</h1>
-    <p class="mut" style="margin:6px 0 0">힌트를 따라 궁궐과 마을 <b>10곳</b>을 찾아가고<br>포털 너머 <b>미로</b>에서 진짜 보물을 찾아보세요!</p>
+    <p class="mut" style="margin:6px 0 0">힌트를 따라 장소 <b>10곳</b>을 찾아가고<br>포털 너머 <b>미로</b>에서 진짜 보물을 찾아보세요!</p>
     <label for="jCode">방 번호</label>
     <input id="jCode" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off">
     <label for="jNum">내 번호</label>
@@ -230,7 +230,7 @@ textarea{width:100%;min-height:140px;border:3px solid var(--line);border-radius:
       <div class="card" style="padding:12px">
         <canvas id="tMap"></canvas>
         <div class="row" style="justify-content:space-between;margin-top:8px">
-          <span class="mut">파란 표시 = 장소 10곳 · 보라 소용돌이 = 미로로 가는 포털</span>
+          <span class="mut"><b id="tMapName"></b> · 파란 표시 = 장소 10곳 · 보라 소용돌이 = 포털</span>
           <span class="mut">접속 <b id="tOnline">0</b>명</span>
         </div>
       </div>
@@ -279,6 +279,15 @@ textarea{width:100%;min-height:140px;border:3px solid var(--line);border-radius:
     </div>
 
     <div class="card" style="margin-bottom:14px">
+      <h3 style="font-size:24px">⓪ 맵 고르기</h3>
+      <div class="row" style="margin-top:8px">
+        <label class="lbl" for="mMap">문제 푸는 맵</label><select id="mMap"></select>
+        <label class="lbl" for="mMaze" style="margin-left:10px">미로</label><select id="mMaze"></select>
+      </div>
+      <p class="mut" style="margin:8px 0 0;font-size:15px">맵을 바꾸면 그 맵의 기본 이야기·힌트·문제로 바꿀지 물어봐요. 대기 중에 바꾸면 학생 화면의 맵도 바로 바뀌어요. 미로는 시작할 때마다 길이 새로 만들어져요.</p>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
       <h3 style="font-size:24px">① 이야기</h3>
       <p class="mut" style="margin:4px 0 8px;font-size:15px">탐험을 시작하면 학생 탐험 수첩 맨 위에 보여요.</p>
       <textarea id="mStory" style="min-height:70px;font-family:inherit;font-size:16px"></textarea>
@@ -293,7 +302,7 @@ textarea{width:100%;min-height:140px;border:3px solid var(--line);border-radius:
 
     <div class="card" style="margin-bottom:14px">
       <h3 style="font-size:24px">③ 미로 속 최종 보물</h3>
-      <p class="mut" style="margin:4px 0 8px;font-size:15px">10곳을 모두 풀면 포털이 열리고 아래 보물 힌트가 나와요. 미로에는 현무(북)·청룡(동)·주작(남)·백호(서)의 방 4곳에 상자가 있고, 가짜 상자를 열면 미로 처음 자리로 돌아가요. 진짜 보물을 먼저 연 순서대로 등수가 매겨져요.</p>
+      <p class="mut" style="margin:4px 0 8px;font-size:15px">10곳을 모두 풀면 포털이 열리고 아래 보물 힌트가 나와요. 미로에는 <b id="mRoomInfo"></b>의 방 4곳에 상자가 있고, 가짜 상자를 열면 미로 처음 자리로 돌아가요. 진짜 보물을 먼저 연 순서대로 등수가 매겨져요.</p>
       <div class="row"><label class="lbl" for="mRoom">진짜 보물이 있는 방</label><select id="mRoom"></select></div>
       <label class="lbl" for="mFinal" style="display:block;margin-top:10px">보물 힌트</label>
       <textarea id="mFinal" style="min-height:60px;font-family:inherit;font-size:16px"></textarea>
@@ -350,72 +359,142 @@ const norm = s => String(s||'').replace(/\s+/g,'').toLowerCase();
 function mulberry(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 function shuffle(arr,rnd){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
 
-/* ======================= 큰 지도 (궁궐·마을) ======================= */
+/* ======================= 문제 푸는 맵 (여러 개) ======================= */
 const T = 32, MW = 50, MH = 34;
-const GR=0, PA=1, WL=2, WA=3, BD=4, TR=5, BR=6, CT=7;
-const WALK = new Set([GR,PA,BR,CT]);
-const map = []; for (let y=0;y<MH;y++){ map.push(new Array(MW).fill(GR)); }
-const objs = [], roofs = [], trees = [], signs = [];
+const GR=0, PA=1, WL=2, WA=3, BD=4, TR=5, BR=6, CT=7, SD=8, MD=9;
+const WALK = new Set([GR,PA,BR,CT,SD,MD]);
 function fillG(g,x0,y0,x1,y1,v){ for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++) if(g[y]&&g[y][x]!==undefined) g[y][x]=v; }
-function fill(x0,y0,x1,y1,v){ fillG(map,x0,y0,x1,y1,v); }
-function bld(k,x,y,w,h,label){ objs.push({k,x,y,w,h,label}); fill(x,y,x+w-1,y+h-1,BD); }
-(function buildMap(){
-  fill(1,17,MW-2,18,PA);
-  fill(24,16,26,MH-2,PA);
-  fill(15,1,35,15,WL); fill(16,2,34,14,CT);
-  fill(24,15,26,15,PA);
-  roofs.push({k:'gate',x:22,y:14,w:7,h:2,label:'광화문'});
-  fill(22,15,23,15,WL); fill(27,15,28,15,WL);
-  fill(24,8,26,14,PA);
-  bld('hall',20,3,11,5,'근정전');
-  bld('giwa',16,3,3,3); bld('giwa',32,3,3,3);
-  bld('giwa',16,10,3,2); bld('giwa',32,10,3,2);
-  fill(2,2,12,11,WA); fill(5,5,9,8,CT); fill(10,6,12,7,BR);
-  roofs.push({k:'pav',x:5,y:5,w:5,h:4,label:'경회루'});
-  bld('pav2',41,6,3,2,'정자');
-  fill(39,8,43,9,PA); fill(39,10,40,16,PA);              // 후원 가는 길
-  fill(13,6,14,16,PA);                                    // 경회루 다리에서 큰길로 가는 길
-  fill(2,24,22,24,PA); fill(11,19,11,MH-2,PA); fill(17,19,17,30,PA);
-  [[3,20],[7,20],[13,20],[19,20],[3,26],[7,27],[13,26],[19,26],[3,30],[13,30]].forEach(([x,y])=>bld('choga',x,y,3,2));
-  bld('well',8,24,1,1);
-  fill(27,24,MW-2,24,PA); fill(37,19,37,MH-2,PA);
-  [[28,20],[32,20],[39,20],[44,20],[28,26],[32,26],[39,26],[44,26],[29,30],[41,30]].forEach(([x,y])=>bld('giwa',x,y,3,2));
-  bld('stall',33,23,2,1); bld('stall',41,23,2,1);
-  for(let x=0;x<MW;x++){ map[0][x]=TR; map[MH-1][x]=TR; }
-  for(let y=0;y<MH;y++){ map[y][0]=TR; map[y][MW-1]=TR; }
-  const rnd = mulberry(7);
-  const zones = [[37,2,47,14,.22],[2,13,13,15,.18],[37,2,40,4,.3],[17,28,22,31,.12],[44,28,47,32,.15],[2,31,9,32,.15]];
-  zones.forEach(([x0,y0,x1,y1,p])=>{ for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){ if(map[y][x]===GR && rnd()<p) map[y][x]=TR; } });
-  [[14,2],[14,6],[14,10],[36,2],[36,7],[36,12],[13,16],[29,16],[20,16],[33,16]].forEach(([x,y])=>{ if(map[y][x]===GR) map[y][x]=TR; });
-  for(let y=0;y<MH;y++) for(let x=0;x<MW;x++) if(map[y][x]===TR) trees.push([x,y]);
-  signs.push({x:21,y:16,t:'궁궐 ↑'},{x:9,y:18,t:'← 연못'},{x:10,y:19,t:'초가 마을'},{x:36,y:19,t:'장터'},{x:40,y:16,t:'후원 ↑'});
-})();
-const WORLD0 = {main:true, g:map, w:MW, h:MH, base:null, roof:null};
-let WZ = WORLD0;   // 지금 내가 있는 지도
+function newWorld(id){ const g=[]; for(let y=0;y<MH;y++) g.push(new Array(MW).fill(GR)); return {main:true,id,g,w:MW,h:MH,objs:[],roofs:[],trees:[],signs:[],deco:[],treeZones:[],fixedTrees:[],border:TR}; }
+function helpers(W){ return { fill:(a,b,c,d,v)=>fillG(W.g,a,b,c,d,v), bld:(k,x,y,w,h,label,col)=>{ W.objs.push({k,x,y,w,h,label,col}); fillG(W.g,x,y,x+w-1,y+h-1,BD); }, deco:(x,y,e,s)=>W.deco.push({x,y,e,s:s||26}), sign:(x,y,t)=>W.signs.push({x,y,t}) }; }
+
+const MAPS = {
+  /* ---- 사회: 조선 궁궐과 마을 ---- */
+  joseon:{ name:'🏯 조선 궁궐·마을 (사회)', rooms:{n:'현무',e:'청룡',s:'주작',w:'백호'},
+    stations:[
+      {k:'geunjeong',l:'근정전',  i:'🏯',x:25,y:9,  h:'왕이 신하들과 나라의 큰 행사를 치르던, 경복궁에서 가장 으뜸가는 건물로 가세요.'},
+      {k:'gyeonghoe',l:'경회루',  i:'🌊',x:7, y:8,  h:'연못 위에 세워져 외국 사신을 맞이하고 잔치를 열던 누각으로 가세요.'},
+      {k:'gate',     l:'광화문',  i:'🚪',x:22,y:16, h:'경복궁으로 들어가는 남쪽의 큰 정문으로 가세요.'},
+      {k:'angbu',    l:'앙부일구',i:'☀️',x:21,y:12, h:'솥처럼 오목한 그릇에 비친 그림자로 시각을 알려 주던 해시계를 찾아가세요.'},
+      {k:'chugu',    l:'측우기',  i:'🌧️',x:29,y:12, h:'비가 얼마나 내렸는지 재던 과학 기구를 찾아가세요.'},
+      {k:'jagyeok',  l:'자격루',  i:'🔔',x:32,y:7,  h:'때가 되면 스스로 종과 북을 울려 시각을 알려 주던 물시계를 찾아가세요.'},
+      {k:'huwon',    l:'후원 정자',i:'🌳',x:42,y:8, h:'궁궐 뒤쪽 숲속, 왕이 쉬면서 경치를 즐기던 정자로 가세요.'},
+      {k:'well',     l:'마을 우물',i:'💧',x:9, y:25, h:'초가 마을 사람들이 물을 길어 먹던 곳으로 가세요.'},
+      {k:'market',   l:'장터',    i:'🧺',x:34,y:24, h:'사람들이 모여 물건을 사고팔던 곳으로 가세요.'},
+      {k:'seodang',  l:'서당',    i:'📖',x:14,y:22, h:'아이들이 훈장님께 천자문을 배우던 마을 학교로 가세요.'}],
+    build(W){ const {fill,bld,sign}=helpers(W);
+      fill(1,17,MW-2,18,PA); fill(24,16,26,MH-2,PA);
+      fill(15,1,35,15,WL); fill(16,2,34,14,CT); fill(24,15,26,15,PA);
+      W.roofs.push({k:'gate',x:22,y:14,w:7,h:2,label:'광화문'});
+      fill(22,15,23,15,WL); fill(27,15,28,15,WL); fill(24,8,26,14,PA);
+      bld('hall',20,3,11,5,'근정전');
+      bld('giwa',16,3,3,3); bld('giwa',32,3,3,3); bld('giwa',16,10,3,2); bld('giwa',32,10,3,2);
+      fill(2,2,12,11,WA); fill(5,5,9,8,CT); fill(10,6,12,7,BR);
+      W.roofs.push({k:'pav',x:5,y:5,w:5,h:4,label:'경회루'});
+      bld('pav2',41,6,3,2,'정자');
+      fill(39,8,43,9,PA); fill(39,10,40,16,PA); fill(13,6,14,16,PA);
+      fill(2,24,22,24,PA); fill(11,19,11,MH-2,PA); fill(17,19,17,30,PA);
+      [[3,20],[7,20],[13,20],[19,20],[3,26],[7,27],[13,26],[19,26],[3,30],[13,30]].forEach(([x,y])=>bld('choga',x,y,3,2));
+      bld('well',8,24,1,1);
+      fill(27,24,MW-2,24,PA); fill(37,19,37,MH-2,PA);
+      [[28,20],[32,20],[39,20],[44,20],[28,26],[32,26],[39,26],[44,26],[29,30],[41,30]].forEach(([x,y])=>bld('giwa',x,y,3,2));
+      bld('stall',33,23,2,1); bld('stall',41,23,2,1);
+      W.treeZones=[[37,2,47,14,.22],[2,13,13,15,.18],[37,2,40,4,.3],[17,28,22,31,.12],[44,28,47,32,.15],[2,31,9,32,.15]];
+      W.fixedTrees=[[14,2],[14,10],[36,2],[36,7],[36,12],[29,16],[20,16],[33,16]];
+      sign(21,16,'궁궐 ↑'); sign(9,18,'← 연못'); sign(10,19,'초가 마을'); sign(36,19,'장터'); sign(40,16,'후원 ↑');
+    } },
+
+  /* ---- 수학: 수학 마을 ---- */
+  math:{ name:'🔢 수학 마을 (수학)', rooms:{n:'삼각형',e:'사각형',s:'오각형',w:'원'}, grass:['#9bd17a','#96cc75'],
+    stations:[
+      {k:'m_clock', l:'시계탑',      i:'🕰️',x:11,y:9,  h:'긴바늘과 짧은바늘이 돌아가는, 마을에서 가장 높은 탑으로 가세요.'},
+      {k:'m_circle',l:'원형 광장',   i:'⭕',x:18,y:10, h:'중심에서 둘레까지의 거리가 어디나 똑같은 둥근 광장으로 가세요.'},
+      {k:'m_pizza', l:'피자 가게',   i:'🍕',x:5, y:14, h:'둥근 빵을 똑같이 나누어 분수를 배우기 좋은 가게로 가세요.'},
+      {k:'m_cube',  l:'직육면체 창고',i:'📦',x:31,y:8, h:'면이 6개, 모서리가 12개인 상자 모양 창고로 가세요.'},
+      {k:'m_dice',  l:'주사위 놀이터',i:'🎲',x:43,y:7, h:'1부터 6까지 눈이 그려진 정육면체 놀잇감이 가득한 놀이터로 가세요.'},
+      {k:'m_bank',  l:'은행',        i:'🪙',x:41,y:14, h:'돈을 맡기고 찾는 곳, 큰 수를 세느라 늘 바쁜 곳으로 가세요.'},
+      {k:'m_graph', l:'그래프 농장', i:'📊',x:8, y:27, h:'기른 채소 수를 막대그래프로 정리해 둔 농장으로 가세요.'},
+      {k:'m_scale', l:'저울 시장',   i:'⚖️',x:17,y:26, h:'무게를 달아 g과 kg으로 물건을 사고파는 시장으로 가세요.'},
+      {k:'m_ruler', l:'자 다리',     i:'📏',x:36,y:26, h:'눈금이 새겨져 있어 길이를 잴 수 있는 다리로 가세요.'},
+      {k:'m_tri',   l:'세모 지붕 집',i:'🔺',x:43,y:25, h:'세 변과 세 꼭짓점으로 된 뾰족한 지붕의 집으로 가세요.'}],
+    build(W){ const {fill,bld,deco,sign}=helpers(W);
+      fill(1,17,MW-2,18,PA); fill(24,2,26,MH-2,PA);
+      fill(2,8,22,8,PA); fill(28,10,47,10,PA); fill(2,24,22,24,PA); fill(28,28,47,28,PA);
+      bld('tower',10,4,3,4,'시계탑','#7b5bb5');
+      for(let y=6;y<=14;y++) for(let x=14;x<=22;x++){ if(Math.hypot(x-18,y-10)<=4.2) W.g[y][x]=PA; }
+      deco(18,10,'⭕',30);
+      bld('shop',3,11,4,3,'피자 가게','#e0573a'); deco(5,10.6,'🍕',22);
+      bld('house',3,3,3,3,'','#4f8fd6'); bld('house',16,3,3,3,'','#e9a23b');
+      bld('box',30,4,4,3,'직육면체 창고');
+      fill(39,3,47,8,GR); [[40,4],[45,4],[40,8],[46,8],[42,3]].forEach(([x,y])=>deco(x,y,'🎲',22)); deco(44,6,'🛝',26);
+      bld('bank',40,11,4,3,'은행'); deco(42,10.6,'🪙',20);
+      bld('house',29,12,3,3,'','#d8403b'); bld('house',34,12,3,3,'','#2bb3a3');
+      // 그래프 농장
+      for(let i=0;i<5;i++){ const h=[3,5,2,6,4][i]; fill(3+i*2,30-h,3+i*2,29,MD); }
+      fill(2,20,13,20,PA); deco(8,21,'📊',26); deco(13,29,'🥕',22); deco(2,22,'🌽',22);
+      bld('stall',14,22,2,1); bld('stall',18,22,2,1); deco(17,27.2,'⚖️',24);
+      bld('house',15,29,3,2,'','#8a5a33'); bld('house',20,29,3,2,'','#9466d6');
+      // 강과 자 다리
+      fill(36,19,37,MH-2,WA); fill(36,25,37,27,BR); deco(36.5,24.2,'📏',22);
+      bld('tri',42,21,3,3,'','#e8638f'); bld('house',29,21,3,3,'','#3f9be0'); bld('house',29,30,3,2,'','#f0bf2a'); bld('house',40,30,3,2,'','#6fba3c'); bld('house',45,30,3,2,'','#36489c');
+      W.treeZones=[[2,13,8,15,.15],[13,28,22,31,.08],[44,14,47,16,.2],[2,2,8,7,.12]];
+      sign(23,16,'시계탑 ↖'); sign(28,16,'창고 ↗'); sign(23,20,'↙ 농장'); sign(34,19,'자 다리 ↘');
+    } },
+
+  /* ---- 과학: 과학 탐험 섬 ---- */
+  science:{ name:'🔬 과학 탐험 섬 (과학)', rooms:{n:'지구',e:'달',s:'화성',w:'태양'}, grass:['#8fcf74','#8aca6f'], border:WA,
+    stations:[
+      {k:'s_volcano',l:'화산',       i:'🌋',x:12,y:11, h:'땅속 마그마가 뿜어져 나와 만들어진 산으로 가세요.'},
+      {k:'s_light',  l:'등대',       i:'💡',x:45,y:17, h:'밤바다에 빛을 비춰 배가 가는 길을 알려 주는 탑으로 가세요.'},
+      {k:'s_green',  l:'식물원',     i:'🌱',x:19,y:9,  h:'식물이 햇빛을 받아 양분을 만드는 모습을 볼 수 있는 유리 온실로 가세요.'},
+      {k:'s_star',   l:'천문대',     i:'🔭',x:33,y:9,  h:'망원경으로 밤하늘의 별과 행성을 관측하는 둥근 지붕 건물로 가세요.'},
+      {k:'s_fossil', l:'화석 발굴지',i:'🦴',x:10,y:24, h:'아주 오래전 생물의 흔적이 돌 속에 남아 있는 곳으로 가세요.'},
+      {k:'s_wind',   l:'풍력 발전기',i:'🌬️',x:40,y:11, h:'바람의 힘으로 커다란 날개를 돌려 전기를 만드는 곳으로 가세요.'},
+      {k:'s_lab',    l:'실험실',     i:'🧪',x:31,y:27, h:'비커와 시험관으로 여러 가지 용액을 섞어 보는 곳으로 가세요.'},
+      {k:'s_weather',l:'기상대',     i:'🌦️',x:17,y:28, h:'기온과 습도, 바람을 재어 날씨를 알려 주는 곳으로 가세요.'},
+      {k:'s_beach',  l:'갯벌',       i:'🦀',x:22,y:31, h:'밀물과 썰물이 드나들며 게와 조개가 사는 바닷가 진흙밭으로 가세요.'},
+      {k:'s_magnet', l:'자석 광산',  i:'🧲',x:39,y:25, h:'쇠붙이를 끌어당기는 돌이 나오는 광산으로 가세요.'}],
+    build(W){ const {fill,bld,deco,sign}=helpers(W);
+      for(let y=0;y<MH;y++) for(let x=0;x<MW;x++){ const d=((x-25)/23.5)**2+((y-17)/15.6)**2; W.g[y][x]= d>1?WA : d>.8?SD : GR; }
+      fill(4,17,46,18,PA); fill(24,4,26,30,PA);
+      fill(18,30,27,32,MD); fill(18,30,27,30,SD); deco(24,31.4,'🦀',20); deco(20,32,'🐚',18); deco(26,32.2,'🦪',18);
+      bld('volcano',10,6,5,4,'화산');
+      bld('glass',17,5,5,3,'식물원');
+      bld('dome',31,5,4,3,'천문대');
+      bld('wind',39,7,2,3,''); deco(41.5,6,'🌬️',20);
+      bld('light',45,13,2,3,'등대');
+      bld('lab',30,23,4,3,'실험실'); deco(34.6,24,'🧪',20);
+      bld('weather',16,24,3,3,'기상대'); deco(19.3,24.4,'🌡️',18);
+      bld('mine',38,22,3,2,'자석 광산'); deco(41.4,23,'🧲',20);
+      fill(6,22,12,26,SD); deco(7,23,'🦴',22); deco(11,25.6,'🐚',18); deco(8,26,'⛏️',18);
+      W.treeZones=[[4,12,9,16,.18],[28,12,36,15,.12],[12,13,20,15,.12],[33,28,42,30,.12],[42,18,45,23,.15]];
+      deco(3.6,10,'⛵',26); deco(46,29,'🐬',24); deco(6,30,'🐳',28);
+      sign(23,16,'화산 ↖'); sign(28,16,'천문대 ↗'); sign(23,20,'↙ 갯벌'); sign(28,20,'실험실 ↘');
+    } }
+};
+const MAP_IDS = Object.keys(MAPS);
+const DEF_HINTS = Object.fromEntries(MAP_IDS.flatMap(id=>MAPS[id].stations.map(s=>[s.k,s.h])));
+
+function makeWorld(id){
+  const def=MAPS[id]||MAPS.joseon, W=newWorld(id); W.def=def;
+  def.build(W);
+  const B=def.border||TR;
+  for(let x=0;x<MW;x++){ W.g[0][x]=B; W.g[MH-1][x]=B; } for(let y=0;y<MH;y++){ W.g[y][0]=B; W.g[y][MW-1]=B; }
+  const rnd=mulberry(7);
+  W.treeZones.forEach(([x0,y0,x1,y1,p])=>{ for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){ if(W.g[y][x]===GR && rnd()<p) W.g[y][x]=TR; } });
+  W.fixedTrees.forEach(([x,y])=>{ if(W.g[y][x]===GR) W.g[y][x]=TR; });
+  for(let y=0;y<MH;y++) for(let x=0;x<MW;x++) if(W.g[y][x]===TR) W.trees.push([x,y]);
+  W.spawn={x:25.5*T, y:18*T}; W.portal={x:25*T+16, y:21*T+20};
+  const r=new Set(['25,18']), q=[[25,18]];
+  while(q.length){ const [x,y]=q.shift(); [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{ const nx=x+dx, ny=y+dy, k=nx+','+ny; if(!r.has(k)&&W.g[ny]&&WALK.has(W.g[ny][nx])){ r.add(k); q.push([nx,ny]); } }); }
+  const near=(x,y)=>{ let best=null, bd=1e9; r.forEach(k=>{ const [a,b]=k.split(',').map(Number); const d=Math.abs(a-x)+Math.abs(b-y); if(d<bd){ bd=d; best=[a,b]; } }); return best; };
+  W.stations=def.stations.map(s=>{ const [tx,ty]=near(Math.round(s.x),Math.round(s.y)); return Object.assign({},s,{tx,ty,px:tx*T+16,py:ty*T+20}); });
+  return W;
+}
+const WORLDS={};
+function getWorld(id){ id=MAPS[id]?id:'joseon'; if(!WORLDS[id]) WORLDS[id]=makeWorld(id); const W=WORLDS[id]; if(!W.base){ W.base=renderMap(W); W.roof=renderRoofs(W); } return W; }
+let WZ = null;   // 지금 내가 있는 지도
 const tileAt = (px,py) => { const g=WZ.g, x=Math.floor(px/T), y=Math.floor(py/T); return (g[y]&&g[y][x]!==undefined)?g[y][x]:TR; };
 const walkable = (px,py) => WALK.has(tileAt(px,py));
-const SPAWN = {x:25.5*T, y:18*T};
-
-const reach = (()=>{ const r=new Set(), q=[[25,18]]; r.add('25,18');
-  while(q.length){ const [x,y]=q.shift(); [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{ const nx=x+dx, ny=y+dy, k=nx+','+ny; if(!r.has(k)&&map[ny]&&WALK.has(map[ny][nx])){ r.add(k); q.push([nx,ny]); } }); }
-  return r; })();
-function nearestReach(x,y){ let best=null, bd=1e9; reach.forEach(k=>{ const [a,b]=k.split(',').map(Number); const d=Math.abs(a-x)+Math.abs(b-y); if(d<bd){ bd=d; best=[a,b]; } }); return best; }
-
-/* ---- 장소 10곳 ---- */
-const STATIONS = [
-  {k:'geunjeong',l:'근정전',  i:'🏯',x:25,y:9,  h:'왕이 신하들과 나라의 큰 행사를 치르던, 경복궁에서 가장 으뜸가는 건물로 가세요.'},
-  {k:'gyeonghoe',l:'경회루',  i:'🌊',x:7, y:8,  h:'연못 위에 세워져 외국 사신을 맞이하고 잔치를 열던 누각으로 가세요.'},
-  {k:'gate',     l:'광화문',  i:'🚪',x:22,y:16, h:'경복궁으로 들어가는 남쪽의 큰 정문으로 가세요.'},
-  {k:'angbu',    l:'앙부일구',i:'☀️',x:21,y:12, h:'솥처럼 오목한 그릇에 비친 그림자로 시각을 알려 주던 해시계를 찾아가세요.'},
-  {k:'chugu',    l:'측우기',  i:'🌧️',x:29,y:12, h:'비가 얼마나 내렸는지 재던 과학 기구를 찾아가세요.'},
-  {k:'jagyeok',  l:'자격루',  i:'🔔',x:32,y:7,  h:'때가 되면 스스로 종과 북을 울려 시각을 알려 주던 물시계를 찾아가세요.'},
-  {k:'huwon',    l:'후원 정자',i:'🌳',x:42,y:8, h:'궁궐 뒤쪽 숲속, 왕이 쉬면서 경치를 즐기던 정자로 가세요.'},
-  {k:'well',     l:'마을 우물',i:'💧',x:9, y:25, h:'초가 마을 사람들이 물을 길어 먹던 곳으로 가세요.'},
-  {k:'market',   l:'장터',    i:'🧺',x:34,y:24, h:'사람들이 모여 물건을 사고팔던 곳으로 가세요.'},
-  {k:'seodang',  l:'서당',    i:'📖',x:14,y:22, h:'아이들이 훈장님께 천자문을 배우던 마을 학교로 가세요.'}
-].map(s=>{ const [tx,ty]=nearestReach(s.x,s.y); return Object.assign(s,{tx,ty,px:tx*T+16,py:ty*T+20}); });
-const DEF_HINTS = Object.fromEntries(STATIONS.map(s=>[s.k,s.h]));
-const PORTAL = {x:25*T+16, y:21*T+20};
 
 function drawStation(ctx,s,t,state,lockLeft){ // state 0 보통, 1 내가 푼 곳, 2 잠김
   const x=s.px, y=s.py;
@@ -437,9 +516,14 @@ function drawPortal(ctx,x,y,t,label){
   if(label){ ctx.font='bold 13px "Gowun Dodum"'; ctx.textAlign='center'; const w=ctx.measureText(label).width+12; ctx.fillStyle='rgba(42,15,79,.9)'; ctx.beginPath(); ctx.roundRect(x-w/2,y+14,w,18,7); ctx.fill(); ctx.fillStyle='#fff'; ctx.fillText(label,x,y+27); }
 }
 
-/* ======================= 미로 ======================= */
-const ROOMS = [{k:'n',l:'현무',d:'북쪽'},{k:'e',l:'청룡',d:'동쪽'},{k:'s',l:'주작',d:'남쪽'},{k:'w',l:'백호',d:'서쪽'}];
-const roomOf = k => ROOMS.find(r=>r.k===k)||ROOMS[1];
+/* ======================= 미로 (여러 모양) ======================= */
+const ROOMS = [{k:'n',d:'북쪽'},{k:'e',d:'동쪽'},{k:'s',d:'남쪽'},{k:'w',d:'서쪽'}];
+const roomName = (mapId,k) => ((MAPS[mapId]||MAPS.joseon).rooms[k]||'');
+const MAZES = {
+  hedge:{name:'🌳 수풀 미로', bg:'#14301a'},
+  cave: {name:'🪨 동굴 미로', bg:'#120d0a'},
+  space:{name:'🚀 우주 정거장 미로', bg:'#05061a'}
+};
 function buildMaze(seed){
   const CW=12, CH=8, w=CW*3+1, h=CH*3+1;
   const blocks={c:[5,6,3,4], n:[5,6,0,0], s:[5,6,7,7], w:[0,0,3,4], e:[11,11,3,4]};
@@ -462,46 +546,49 @@ function buildMaze(seed){
     }
     for(let k=0;k<5;k++){ const i=Math.floor(rnd()*(CW-1)), j=Math.floor(rnd()*(CH-1)); rnd()<.5?openE(i,j):openS(i,j); }
     Object.values(blocks).forEach(([i0,i1,j0,j1])=>fillG(g,3*i0+1,3*j0+1,3*i1+2,3*j1+2,PA));
-    // 출발점에서 각 방까지 거리가 너무 짧지 않은지 확인
     const c=ctr('c'), dist=new Map(), q=[[Math.floor(c.x/T),Math.floor(c.y/T)]]; dist.set(q[0].join(','),0);
     while(q.length){ const [x,y]=q.shift(), d=dist.get(x+','+y); [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{ const nx=x+dx, ny=y+dy, k=nx+','+ny; if(!dist.has(k)&&g[ny]&&g[ny][nx]===PA){ dist.set(k,d+1); q.push([nx,ny]); } }); }
-    const ok=ROOMS.every(r=>{ const p=ctr(r.k); return (dist.get(Math.floor(p.x/T)+','+Math.floor(p.y/T))||0)>=28; });
-    if(ok) break;
+    if(ROOMS.every(r=>{ const p=ctr(r.k); return (dist.get(Math.floor(p.x/T)+','+Math.floor(p.y/T))||0)>=28; })) break;
   }
   const c=ctr('c');
-  return {main:false, seed, g, w, h, start:{x:c.x, y:c.y+10}, blocks,
-    rooms:ROOMS.map(r=>Object.assign({},r,ctr(r.k)))};
+  return {main:false, seed, g, w, h, start:{x:c.x, y:c.y+10}, blocks, rooms:ROOMS.map(r=>Object.assign({},r,ctr(r.k)))};
 }
-function renderMaze(M){
+function renderMaze(M,style,mapId){
   const c=document.createElement('canvas'); c.width=M.w*T; c.height=M.h*T; const ctx=c.getContext('2d');
   const rnd=mulberry(11);
   const inBlock=(x,y)=>Object.values(M.blocks).some(([i0,i1,j0,j1])=>x>=3*i0+1&&x<=3*i1+2&&y>=3*j0+1&&y<=3*j1+2);
   for(let y=0;y<M.h;y++) for(let x=0;x<M.w;x++){
-    const px=x*T, py=y*T;
-    if(M.g[y][x]===PA){
-      ctx.fillStyle=inBlock(x,y)?'#e3cf9e':((x+y)%2?'#cbb486':'#c7b083'); ctx.fillRect(px,py,T,T);
-      ctx.fillStyle='rgba(110,85,40,.16)'; for(let i=0;i<3;i++) ctx.fillRect(px+rnd()*26,py+rnd()*26,4,3);
+    const px=x*T, py=y*T, floor=M.g[y][x]===PA, room=floor&&inBlock(x,y);
+    if(style==='cave'){
+      if(floor){ ctx.fillStyle=room?'#8a7558':((x+y)%2?'#6e5c47':'#6a5843'); ctx.fillRect(px,py,T,T); ctx.fillStyle='rgba(0,0,0,.18)'; for(let i=0;i<3;i++){ ctx.beginPath(); ctx.arc(px+rnd()*28+2,py+rnd()*28+2,1.5+rnd()*2,0,7); ctx.fill(); } }
+      else { ctx.fillStyle='#2c241f'; ctx.fillRect(px,py,T,T); ctx.fillStyle='#4a3f37'; ctx.beginPath(); ctx.moveTo(px,py+T-6); ctx.lineTo(px+6+rnd()*6,py+4); ctx.lineTo(px+18+rnd()*6,py+2+rnd()*6); ctx.lineTo(px+T,py+T-8); ctx.fill();
+        if(rnd()<.07){ ctx.fillStyle=['#e8467c','#46b6e8','#5fd37a','#f2c437'][Math.floor(rnd()*4)]; ctx.beginPath(); ctx.moveTo(px+16,py+8); ctx.lineTo(px+21,py+15); ctx.lineTo(px+16,py+22); ctx.lineTo(px+11,py+15); ctx.fill(); } }
+    } else if(style==='space'){
+      if(floor){ ctx.fillStyle=room?'#dfe7ef':'#c3ced8'; ctx.fillRect(px,py,T,T); ctx.strokeStyle='rgba(60,80,100,.35)'; ctx.lineWidth=1; ctx.strokeRect(px+.5,py+.5,T-1,T-1); ctx.fillStyle='rgba(60,80,100,.4)'; [[4,4],[T-6,4],[4,T-6],[T-6,T-6]].forEach(([a,b])=>ctx.fillRect(px+a,py+b,2,2)); }
+      else { ctx.fillStyle='#1b2140'; ctx.fillRect(px,py,T,T); ctx.fillStyle='#2b3463'; ctx.fillRect(px+2,py+2,T-4,T-10); ctx.fillStyle='rgba(0,0,0,.3)'; ctx.fillRect(px,py+T-6,T,6);
+        if(rnd()<.12){ ctx.fillStyle=['#5ff2ff','#ff5f9e','#ffe15f'][Math.floor(rnd()*3)]; ctx.fillRect(px+12,py+9,8,3); } }
     } else {
-      ctx.fillStyle='#1f4d26'; ctx.fillRect(px,py,T,T);
-      ctx.fillStyle='#2f6b35'; ctx.beginPath(); ctx.roundRect(px+1,py+1,T-2,T-6,8); ctx.fill();
-      ctx.fillStyle='rgba(255,255,255,.12)'; ctx.beginPath(); ctx.arc(px+10+rnd()*8,py+9+rnd()*6,5,0,7); ctx.fill();
-      ctx.fillStyle='rgba(0,0,0,.18)'; ctx.fillRect(px,py+T-6,T,6);
+      if(floor){ ctx.fillStyle=room?'#e3cf9e':((x+y)%2?'#cbb486':'#c7b083'); ctx.fillRect(px,py,T,T); ctx.fillStyle='rgba(110,85,40,.16)'; for(let i=0;i<3;i++) ctx.fillRect(px+rnd()*26,py+rnd()*26,4,3); }
+      else { ctx.fillStyle='#1f4d26'; ctx.fillRect(px,py,T,T); ctx.fillStyle='#2f6b35'; ctx.beginPath(); ctx.roundRect(px+1,py+1,T-2,T-6,8); ctx.fill(); ctx.fillStyle='rgba(255,255,255,.12)'; ctx.beginPath(); ctx.arc(px+10+rnd()*8,py+9+rnd()*6,5,0,7); ctx.fill(); ctx.fillStyle='rgba(0,0,0,.18)'; ctx.fillRect(px,py+T-6,T,6); }
     }
   }
-  // 출발 표시
   ctx.fillStyle='rgba(120,70,200,.25)'; ctx.beginPath(); ctx.ellipse(M.start.x,M.start.y-6,40,18,0,0,7); ctx.fill();
-  ctx.font='bold 14px "Gowun Dodum"'; ctx.textAlign='center'; ctx.fillStyle='#5b2aa8'; ctx.fillText('출발',M.start.x,M.start.y+28);
-  // 방 이름 깃발
-  M.rooms.forEach(r=>{ const x=r.x, y=r.y-40; ctx.fillStyle='#6d4a2a'; ctx.fillRect(x-2,y-6,4,26);
-    ctx.font='bold 15px "Black Han Sans","Gowun Dodum"'; const w=ctx.measureText(r.l).width+16;
+  ctx.font='bold 14px "Gowun Dodum"'; ctx.textAlign='center'; ctx.fillStyle=style==='hedge'?'#5b2aa8':'#3b1a78'; ctx.fillText('출발',M.start.x,M.start.y+28);
+  M.rooms.forEach(r=>{ const x=r.x, y=r.y-40, name=roomName(mapId,r.k); ctx.fillStyle='#6d4a2a'; ctx.fillRect(x-2,y-6,4,26);
+    ctx.font='bold 15px "Black Han Sans","Gowun Dodum"'; const w=ctx.measureText(name).width+16;
     ctx.fillStyle='#e9cf98'; ctx.strokeStyle='#5a3c20'; ctx.lineWidth=2; ctx.fillRect(x-w/2,y-24,w,22); ctx.strokeRect(x-w/2,y-24,w,22);
-    ctx.fillStyle='#3a2612'; ctx.fillText(r.l,x,y-7); });
+    ctx.fillStyle='#3a2612'; ctx.fillText(name,x,y-7); });
   return c;
 }
 let MAZE=null;
-function ensureMaze(seed){ if(!seed) return null; if(!MAZE||MAZE.seed!==seed){ MAZE=buildMaze(seed); MAZE.base=renderMaze(MAZE); } return MAZE; }
+function ensureMaze(seed,style,mapId){
+  if(!seed) return null; style=MAZES[style]?style:'hedge'; mapId=MAPS[mapId]?mapId:'joseon';
+  const key=seed+'|'+style+'|'+mapId;
+  if(!MAZE||MAZE.key!==key){ MAZE=buildMaze(seed); MAZE.key=key; MAZE.style=style; MAZE.mapId=mapId; MAZE.bg=MAZES[style].bg; MAZE.base=renderMaze(MAZE,style,mapId); }
+  return MAZE;
+}
 
-/* ---- 지도 그리기 (한 번만) ---- */
+/* ---- 지도 그리기 (맵마다 한 번만) ---- */
 function roofShape(ctx,x,y,w,h,col,ridge){
   const ov = Math.min(14, w*.12);
   ctx.fillStyle=col; ctx.beginPath();
@@ -516,8 +603,9 @@ function roofShape(ctx,x,y,w,h,col,ridge){
   ctx.fillStyle=ridge; ctx.fillRect(x+w*.16, y+h*.12, w*.68, Math.max(5,h*.12));
   ctx.beginPath(); ctx.arc(x+w*.16, y+h*.18, 5, 0, 7); ctx.arc(x+w*.84, y+h*.18, 5, 0, 7); ctx.fill();
 }
+function plate(ctx,x,y,label){ if(!label) return; ctx.font='bold 13px "Gowun Dodum"'; ctx.textAlign='center'; const w=ctx.measureText(label).width+12; ctx.fillStyle='#2c2219'; ctx.fillRect(x-w/2,y-13,w,18); ctx.fillStyle='#f6d36b'; ctx.fillText(label,x,y+1); }
 function drawBuilding(ctx,o){
-  const x=o.x*T, y=o.y*T, w=o.w*T, h=o.h*T;
+  const x=o.x*T, y=o.y*T, w=o.w*T, h=o.h*T, col=o.col||'#c8372d';
   if(o.k==='hall'){
     ctx.fillStyle='#b9b3a5'; ctx.fillRect(x-6,y+h-26,w+12,30);
     ctx.fillStyle='#9d968a'; ctx.fillRect(w/2+x-30,y+h,60,10);
@@ -542,6 +630,61 @@ function drawBuilding(ctx,o){
     ctx.fillStyle='#8a5a33'; ctx.fillRect(x+4,y+10,w-8,20);
     ctx.fillStyle='#e8d28a'; ctx.fillRect(x,y,w,14); ctx.fillStyle='#c8372d'; for(let i=0;i<w;i+=16) ctx.fillRect(x+i,y,8,14);
     ctx.fillStyle='#e07b39'; ctx.beginPath(); ctx.arc(x+14,y+20,5,0,7); ctx.arc(x+28,y+20,5,0,7); ctx.fill(); ctx.fillStyle='#6fba3c'; ctx.beginPath(); ctx.arc(x+44,y+20,5,0,7); ctx.fill();
+  } else if(o.k==='house'||o.k==='tri'||o.k==='shop'||o.k==='bank'||o.k==='lab'||o.k==='weather'){
+    ctx.fillStyle='rgba(0,0,0,.15)'; ctx.fillRect(x+4,y+h-6,w-4,8);
+    ctx.fillStyle=o.k==='bank'?'#ece6da':o.k==='lab'?'#eef3f6':'#f3ead6'; ctx.fillRect(x+4,y+h*.38,w-8,h*.62-4);
+    ctx.fillStyle='#7c5634'; ctx.fillRect(x+w/2-8,y+h-24,16,20);
+    ctx.fillStyle='#9fd3f0'; ctx.fillRect(x+10,y+h*.5,12,10); ctx.fillRect(x+w-22,y+h*.5,12,10);
+    if(o.k==='bank'){ ctx.fillStyle='#d8cfbd'; for(let i=0;i<4;i++) ctx.fillRect(x+10+i*(w-26)/3,y+h*.4,6,h*.55); ctx.fillStyle='#8a8070'; ctx.beginPath(); ctx.moveTo(x-4,y+h*.42); ctx.lineTo(x+w/2,y+4); ctx.lineTo(x+w+4,y+h*.42); ctx.fill(); }
+    else if(o.k==='tri'){ ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(x-6,y+h*.42); ctx.lineTo(x+w/2,y-14); ctx.lineTo(x+w+6,y+h*.42); ctx.fill(); ctx.strokeStyle='#2a1d12'; ctx.lineWidth=2; ctx.stroke(); }
+    else if(o.k==='shop'){ ctx.fillStyle=col; ctx.fillRect(x-2,y+h*.3,w+4,12); ctx.fillStyle='#fff'; for(let i=0;i<w;i+=16) ctx.fillRect(x+i,y+h*.3,8,12); ctx.fillStyle='#b5322a'; ctx.beginPath(); ctx.moveTo(x-4,y+h*.32); ctx.lineTo(x+w/2,y+2); ctx.lineTo(x+w+4,y+h*.32); ctx.fill(); }
+    else if(o.k==='lab'){ ctx.fillStyle='#5aa0d8'; ctx.fillRect(x-2,y+h*.26,w+4,h*.14); ctx.fillStyle='#3d6f99'; ctx.fillRect(x+w-26,y,10,h*.28); }
+    else if(o.k==='weather'){ ctx.fillStyle='#6b7f90'; ctx.fillRect(x-2,y+h*.26,w+4,h*.14); ctx.strokeStyle='#444'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(x+w/2,y+h*.26); ctx.lineTo(x+w/2,y-8); ctx.stroke(); ctx.fillStyle='#e8e8e8'; [[-8,-10],[8,-6],[0,-14]].forEach(([a,b])=>{ ctx.beginPath(); ctx.arc(x+w/2+a,y+b,4,0,7); ctx.fill(); }); }
+    else { ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(x-6,y+h*.42); ctx.lineTo(x+w*.25,y+4); ctx.lineTo(x+w*.75,y+4); ctx.lineTo(x+w+6,y+h*.42); ctx.fill(); ctx.fillStyle='rgba(0,0,0,.15)'; ctx.fillRect(x-6,y+h*.38,w+12,5); }
+    plate(ctx,x+w/2,y+h*.38+4,o.label);
+  } else if(o.k==='tower'){
+    ctx.fillStyle='#d9cdb5'; ctx.fillRect(x+12,y+10,w-24,h-10); ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(x+6,y+14); ctx.lineTo(x+w/2,y-30); ctx.lineTo(x+w-6,y+14); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.strokeStyle='#2a1d12'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(x+w/2,y+36,17,0,7); ctx.fill(); ctx.stroke();
+    ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(x+w/2,y+36); ctx.lineTo(x+w/2,y+24); ctx.moveTo(x+w/2,y+36); ctx.lineTo(x+w/2+9,y+40); ctx.stroke();
+    ctx.fillStyle='#7c5634'; ctx.fillRect(x+w/2-9,y+h-22,18,22); plate(ctx,x+w/2,y+h-28,o.label);
+  } else if(o.k==='box'){
+    const d=18; ctx.fillStyle='#c98a4a'; ctx.fillRect(x+4,y+d,w-d-4,h-d-2);
+    ctx.fillStyle='#e3a664'; ctx.beginPath(); ctx.moveTo(x+4,y+d); ctx.lineTo(x+4+d,y+2); ctx.lineTo(x+w,y+2); ctx.lineTo(x+w-d,y+d); ctx.fill();
+    ctx.fillStyle='#a86c34'; ctx.beginPath(); ctx.moveTo(x+w-d,y+d); ctx.lineTo(x+w,y+2); ctx.lineTo(x+w,y+h-d-2); ctx.lineTo(x+w-d,y+h-2); ctx.fill();
+    ctx.strokeStyle='#5c3618'; ctx.lineWidth=2; ctx.strokeRect(x+4,y+d,w-d-4,h-d-2);
+    plate(ctx,x+(w-d)/2+4,y+h*.62,o.label);
+  } else if(o.k==='volcano'){
+    ctx.fillStyle='#7a5a3c'; ctx.beginPath(); ctx.moveTo(x-10,y+h); ctx.lineTo(x+w*.38,y+8); ctx.lineTo(x+w*.62,y+8); ctx.lineTo(x+w+10,y+h); ctx.fill();
+    ctx.fillStyle='#5d4430'; ctx.beginPath(); ctx.moveTo(x+w*.5,y+h); ctx.lineTo(x+w*.6,y+8); ctx.lineTo(x+w*.62,y+8); ctx.lineTo(x+w+10,y+h); ctx.fill();
+    ctx.fillStyle='#e8541e'; ctx.beginPath(); ctx.ellipse(x+w/2,y+9,w*.13,6,0,0,7); ctx.fill();
+    ctx.fillStyle='#ff9a3c'; ctx.beginPath(); ctx.moveTo(x+w*.44,y+10); ctx.lineTo(x+w*.4,y+36); ctx.lineTo(x+w*.47,y+28); ctx.lineTo(x+w*.5,y+44); ctx.lineTo(x+w*.54,y+12); ctx.fill();
+    ctx.fillStyle='rgba(120,120,120,.55)'; [[0,-10,12],[10,-26,15],[-6,-40,13]].forEach(([a,b,r])=>{ ctx.beginPath(); ctx.arc(x+w/2+a,y+b,r,0,7); ctx.fill(); });
+    plate(ctx,x+w/2,y+h-6,o.label);
+  } else if(o.k==='glass'){
+    ctx.fillStyle='rgba(170,225,240,.75)'; ctx.beginPath(); ctx.moveTo(x+2,y+h-4); ctx.lineTo(x+2,y+h*.35); ctx.quadraticCurveTo(x+w/2,y-14,x+w-2,y+h*.35); ctx.lineTo(x+w-2,y+h-4); ctx.fill();
+    ctx.strokeStyle='#4a7b8c'; ctx.lineWidth=2; ctx.stroke(); for(let i=1;i<5;i++){ ctx.beginPath(); ctx.moveTo(x+i*w/5,y+h-4); ctx.lineTo(x+i*w/5,y+h*.12); ctx.stroke(); }
+    ctx.font='18px sans-serif'; ctx.textAlign='center'; ['🌿','🌻','🌵','🌷'].forEach((e,i)=>ctx.fillText(e,x+20+i*(w-40)/3,y+h-10));
+    plate(ctx,x+w/2,y+h*.4,o.label);
+  } else if(o.k==='dome'){
+    ctx.fillStyle='#eef0f2'; ctx.fillRect(x+6,y+h*.45,w-12,h*.55-4); ctx.fillStyle='#c9d0d8'; ctx.beginPath(); ctx.arc(x+w/2,y+h*.47,w/2-6,Math.PI,0); ctx.fill();
+    ctx.fillStyle='#2b3463'; ctx.fillRect(x+w/2-6,y+h*.47-(w/2-8),12,w/2-10);
+    ctx.strokeStyle='#555'; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(x+w/2,y+h*.3); ctx.lineTo(x+w/2+22,y+4); ctx.stroke();
+    plate(ctx,x+w/2,y+h-12,o.label);
+  } else if(o.k==='light'){
+    for(let i=0;i<5;i++){ ctx.fillStyle=i%2?'#fff':'#d8403b'; ctx.fillRect(x+12+i*1.2,y-10+i*(h+4)/5,w-24-i*2.4,(h+4)/5+1); }
+    ctx.fillStyle='#2a1d12'; ctx.fillRect(x+8,y-22,w-16,14); ctx.fillStyle='#ffe15f'; ctx.fillRect(x+12,y-19,w-24,9);
+    ctx.fillStyle='rgba(255,230,120,.35)'; ctx.beginPath(); ctx.moveTo(x+w/2,y-15); ctx.lineTo(x-50,y-40); ctx.lineTo(x-50,y+6); ctx.fill();
+    plate(ctx,x+w/2,y+h+2,o.label);
+  } else if(o.k==='wind'){
+    ctx.fillStyle='#e9eef2'; ctx.fillRect(x+w/2-4,y+10,8,h-10);
+    ctx.save(); ctx.translate(x+w/2,y+12); ctx.fillStyle='#fff'; ctx.strokeStyle='#7d8a96'; ctx.lineWidth=1.5;
+    for(let i=0;i<3;i++){ ctx.rotate(Math.PI*2/3); ctx.beginPath(); ctx.ellipse(0,-22,5,22,0,0,7); ctx.fill(); ctx.stroke(); }
+    ctx.restore(); ctx.fillStyle='#7d8a96'; ctx.beginPath(); ctx.arc(x+w/2,y+12,5,0,7); ctx.fill();
+  } else if(o.k==='mine'){
+    ctx.fillStyle='#7d7268'; ctx.beginPath(); ctx.moveTo(x-8,y+h); ctx.quadraticCurveTo(x+w/2,y-26,x+w+8,y+h); ctx.fill();
+    ctx.fillStyle='#1a1410'; ctx.beginPath(); ctx.moveTo(x+w/2-18,y+h); ctx.lineTo(x+w/2-18,y+h-20); ctx.quadraticCurveTo(x+w/2,y+h-40,x+w/2+18,y+h-20); ctx.lineTo(x+w/2+18,y+h); ctx.fill();
+    ctx.strokeStyle='#8a5a33'; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(x+w/2-20,y+h); ctx.lineTo(x+w/2-20,y+h-22); ctx.lineTo(x+w/2+20,y+h-22); ctx.lineTo(x+w/2+20,y+h); ctx.stroke();
+    plate(ctx,x+w/2,y+6,o.label);
   }
 }
 function drawRoof(ctx,r){
@@ -555,19 +698,21 @@ function drawRoof(ctx,r){
     ctx.fillStyle='#2c2219'; ctx.fillRect(x+w/2-30,y+h*.3-8,60,18); ctx.fillStyle='#f6d36b'; ctx.font='bold 13px "Gowun Dodum"'; ctx.textAlign='center'; ctx.fillText(r.label,x+w/2,y+h*.3+6);
   }
 }
-function renderMap(){
+function renderMap(W){
   const c=document.createElement('canvas'); c.width=MW*T; c.height=MH*T; const ctx=c.getContext('2d');
-  const rnd=mulberry(3);
+  const rnd=mulberry(3), map=W.g, gr=W.def.grass||['#8fc66b','#8ac166'];
   for(let y=0;y<MH;y++) for(let x=0;x<MW;x++){
     const v=map[y][x], px=x*T, py=y*T;
     if(v===WA){ ctx.fillStyle='#4f9fd0'; ctx.fillRect(px,py,T,T); ctx.strokeStyle='rgba(255,255,255,.35)'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(px+4,py+10+((x+y)%3)*6); ctx.quadraticCurveTo(px+10,py+6+((x+y)%3)*6,px+16,py+10+((x+y)%3)*6); ctx.stroke();
-      if(rnd()<.06){ ctx.fillStyle='#5d9b4a'; ctx.beginPath(); ctx.arc(px+20,py+20,6,0.3,6); ctx.fill(); ctx.fillStyle='#f4a7c0'; ctx.beginPath(); ctx.arc(px+19,py+18,2.5,0,7); ctx.fill(); }
+      if(W.id==='joseon'&&rnd()<.06){ ctx.fillStyle='#5d9b4a'; ctx.beginPath(); ctx.arc(px+20,py+20,6,0.3,6); ctx.fill(); ctx.fillStyle='#f4a7c0'; ctx.beginPath(); ctx.arc(px+19,py+18,2.5,0,7); ctx.fill(); }
       continue; }
     if(v===PA){ ctx.fillStyle='#dcc79c'; ctx.fillRect(px,py,T,T); ctx.fillStyle='rgba(140,110,60,.18)'; for(let i=0;i<3;i++) ctx.fillRect(px+rnd()*26,py+rnd()*26,4,3); continue; }
+    if(v===SD){ ctx.fillStyle=((x+y)%2)?'#efdca3':'#ecd89e'; ctx.fillRect(px,py,T,T); ctx.fillStyle='rgba(160,130,70,.25)'; for(let i=0;i<4;i++) ctx.fillRect(px+rnd()*28,py+rnd()*28,2,2); continue; }
+    if(v===MD){ ctx.fillStyle=((x+y)%2)?'#8b6f4e':'#86694a'; ctx.fillRect(px,py,T,T); ctx.fillStyle='rgba(50,35,20,.25)'; for(let i=0;i<3;i++){ ctx.beginPath(); ctx.arc(px+rnd()*28+2,py+rnd()*28+2,2,0,7); ctx.fill(); } continue; }
     if(v===CT||v===BD){ ctx.fillStyle='#d6d0c1'; ctx.fillRect(px,py,T,T); ctx.strokeStyle='rgba(110,100,80,.22)'; ctx.lineWidth=1; ctx.strokeRect(px+.5,py+.5,16,16); ctx.strokeRect(px+16.5,py+.5,15,16); ctx.strokeRect(px+.5,py+16.5,20,15); ctx.strokeRect(px+20.5,py+16.5,11,15); continue; }
     if(v===BR){ ctx.fillStyle='#4f9fd0'; ctx.fillRect(px,py,T,T); ctx.fillStyle='#a5713f'; ctx.fillRect(px,py+2,T,T-4); ctx.fillStyle='rgba(0,0,0,.18)'; for(let i=0;i<T;i+=8) ctx.fillRect(px+i,py+2,2,T-4); continue; }
-    ctx.fillStyle=((x+y)%2)?'#8fc66b':'#8ac166'; ctx.fillRect(px,py,T,T);
-    if(rnd()<.35){ ctx.fillStyle='#78ad55'; ctx.fillRect(px+rnd()*26,py+rnd()*26,3,5); }
+    ctx.fillStyle=((x+y)%2)?gr[0]:gr[1]; ctx.fillRect(px,py,T,T);
+    if(rnd()<.35){ ctx.fillStyle='rgba(60,120,50,.3)'; ctx.fillRect(px+rnd()*26,py+rnd()*26,3,5); }
     if(rnd()<.05){ ctx.fillStyle=['#fff','#f7d24a','#f08fb0'][Math.floor(rnd()*3)]; ctx.beginPath(); ctx.arc(px+6+rnd()*20,py+6+rnd()*20,2.5,0,7); ctx.fill(); }
   }
   for(let y=0;y<MH;y++) for(let x=0;x<MW;x++) if(map[y][x]===WL){
@@ -577,19 +722,21 @@ function renderMap(){
     ctx.fillStyle='#454c57'; ctx.fillRect(px-1,py+2,T+2,9);
     ctx.fillStyle='#30353d'; ctx.fillRect(px-1,py,T+2,4);
   }
-  objs.forEach(o=>drawBuilding(ctx,o));
-  for(let i=0;i<4;i++) for(let j=0;j<3;j++){ ctx.fillStyle='#8a5a33'; ctx.fillRect(5*T+8+i*40,5*T+18+j*42,7,10); }
-  trees.forEach(([x,y])=>{ const px=x*T+16, py=y*T+16; const s=.9+((x*7+y*13)%5)*.05;
+  W.objs.forEach(o=>drawBuilding(ctx,o));
+  if(W.id==='joseon') for(let i=0;i<4;i++) for(let j=0;j<3;j++){ ctx.fillStyle='#8a5a33'; ctx.fillRect(5*T+8+i*40,5*T+18+j*42,7,10); }
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  W.deco.forEach(d=>{ ctx.font=d.s+'px sans-serif'; ctx.fillText(d.e,d.x*T+16,d.y*T+16); });
+  ctx.textBaseline='alphabetic';
+  W.trees.forEach(([x,y])=>{ const px=x*T+16, py=y*T+16; const s=.9+((x*7+y*13)%5)*.05;
     ctx.fillStyle='rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(px+3,py+12,14*s,6,0,0,7); ctx.fill();
     ctx.fillStyle='#6d4a2a'; ctx.fillRect(px-3,py+2,6,12);
-    ctx.fillStyle=((x+y)%3===0)?'#3d8a45':'#2f7a3c'; ctx.beginPath(); ctx.arc(px,py-2,15*s,0,7); ctx.fill();
-    ctx.fillStyle='rgba(255,255,255,.14)'; ctx.beginPath(); ctx.arc(px-5,py-7,6*s,0,7); ctx.fill(); });
-  signs.forEach(s=>{ const px=s.x*T+16, py=s.y*T+16; ctx.font='bold 13px "Gowun Dodum"'; const w=ctx.measureText(s.t).width+14;
+    if(W.id==='science'&&(x+y)%3===0){ ctx.fillStyle='#3d8a45'; for(let i=0;i<5;i++){ const a=i*1.256-1.57; ctx.beginPath(); ctx.ellipse(px+Math.cos(a)*9,py-4+Math.sin(a)*6,10*s,4,a,0,7); ctx.fill(); } }
+    else { ctx.fillStyle=((x+y)%3===0)?'#3d8a45':'#2f7a3c'; ctx.beginPath(); ctx.arc(px,py-2,15*s,0,7); ctx.fill(); ctx.fillStyle='rgba(255,255,255,.14)'; ctx.beginPath(); ctx.arc(px-5,py-7,6*s,0,7); ctx.fill(); } });
+  W.signs.forEach(s=>{ const px=s.x*T+16, py=s.y*T+16; ctx.font='bold 13px "Gowun Dodum"'; const w=ctx.measureText(s.t).width+14;
     ctx.fillStyle='#6d4a2a'; ctx.fillRect(px-2,py,4,14); ctx.fillStyle='#e9cf98'; ctx.strokeStyle='#5a3c20'; ctx.lineWidth=2; ctx.fillRect(px-w/2,py-14,w,18); ctx.strokeRect(px-w/2,py-14,w,18); ctx.fillStyle='#3a2612'; ctx.textAlign='center'; ctx.fillText(s.t,px,py); });
   return c;
 }
-function renderRoofs(){ const c=document.createElement('canvas'); c.width=MW*T; c.height=MH*T; const ctx=c.getContext('2d'); roofs.forEach(r=>drawRoof(ctx,r)); return c; }
-function ensureMap(){ if(!WORLD0.base){ WORLD0.base=renderMap(); WORLD0.roof=renderRoofs(); } }
+function renderRoofs(W){ const c=document.createElement('canvas'); c.width=MW*T; c.height=MH*T; const ctx=c.getContext('2d'); W.roofs.forEach(r=>drawRoof(ctx,r)); return c; }
 
 /* ---- 사람 그리기 (감정 표현 포함) ---- */
 const EMOJI = {1:'💃',2:'🎉',3:'💖',4:'👋'};
@@ -705,18 +852,57 @@ const SAMPLE_QS = [
   {t:'sa',q:'조선의 나라 다스림의 기본이 된 법전의 이름은?',a:'경국대전'},
   {t:'sa',q:'세종 때 만든 우리 글자의 처음 이름은? (네 글자)',a:'훈민정음'}
 ];
-const SAMPLE_M = {
-  story:'큰일 났어요! 임금님의 옥새(나라의 도장)가 사라졌어요. 힌트를 따라 궁궐과 마을 10곳을 차례로 찾아가 문제를 풀면 비밀 포털이 열려요. 포털 너머 어두운 미로에서 진짜 옥새를 가장 먼저 찾아보세요!',
-  hints:Object.assign({},DEF_HINTS),
-  room:'e',
-  fhint:'진짜 옥새는 해가 떠오르는 쪽, 푸른 용이 지키는 방에 있어요.'
+const MATH_QS = [
+  {t:'mc',q:'12의 약수는 모두 몇 개일까요?',o:['4개','5개','6개','7개'],a:3},
+  {t:'mc',q:'4와 6의 최소공배수는?',o:['10','12','24','2'],a:2},
+  {t:'mc',q:'18과 24의 최대공약수는?',o:['3','6','9','12'],a:2},
+  {t:'mc',q:'6/8을 기약분수로 나타내면?',o:['3/4','2/3','1/2','6/8'],a:1},
+  {t:'mc',q:'1/2 + 1/3 = ?',o:['2/5','5/6','1/6','2/6'],a:2},
+  {t:'mc',q:'3/4 − 1/2 = ?',o:['1/4','2/2','1/2','3/8'],a:1},
+  {t:'mc',q:'가로 5cm, 세로 4cm인 직사각형의 넓이는?',o:['9㎠','18㎠','20㎠','25㎠'],a:3},
+  {t:'mc',q:'한 변이 6cm인 정사각형의 둘레는?',o:['12cm','24cm','36cm','18cm'],a:2},
+  {t:'mc',q:'0.4 × 3 = ?',o:['1.2','0.12','12','0.7'],a:1},
+  {t:'mc',q:'2.5 × 4 = ?',o:['1','10','100','6.5'],a:2},
+  {t:'mc',q:'직육면체의 면은 모두 몇 개일까요?',o:['4개','6개','8개','12개'],a:2},
+  {t:'ox',q:'평행사변형의 넓이는 (밑변) × (높이) ÷ 2로 구한다.',a:'X'},
+  {t:'ox',q:'서로 합동인 두 도형은 모양과 크기가 같다.',a:'O'},
+  {t:'sa',q:'직육면체의 꼭짓점은 모두 몇 개일까요? (숫자만)',a:'8, 8개'},
+  {t:'sa',q:'3, 5, 7의 평균은? (숫자만)',a:'5'}
+];
+const SCI_QS = [
+  {t:'mc',q:'고체에서 열이 온도가 높은 곳에서 낮은 곳으로 물질을 따라 이동하는 방법은?',o:['전도','대류','복사','증발'],a:1},
+  {t:'mc',q:'태양계에서 태양과 가장 가까운 행성은?',o:['수성','금성','지구','화성'],a:1},
+  {t:'mc',q:'태양계에서 가장 큰 행성은?',o:['토성','목성','천왕성','지구'],a:2},
+  {t:'mc',q:'소금이 물에 녹아 골고루 섞이는 현상을 무엇이라고 할까요?',o:['용해','응결','증발','연소'],a:1},
+  {t:'mc',q:'생태계에서 햇빛을 이용해 스스로 양분을 만드는 생물은?',o:['생산자','소비자','분해자','포식자'],a:1},
+  {t:'mc',q:'곰팡이와 세균처럼 죽은 생물을 분해하는 생물은?',o:['생산자','1차 소비자','분해자','최종 소비자'],a:3},
+  {t:'mc',q:'공기 중에 수증기가 포함된 정도를 무엇이라고 할까요?',o:['기온','습도','기압','풍속'],a:2},
+  {t:'mc',q:'물체의 속력은 이동 거리를 무엇으로 나누어 구할까요?',o:['무게','걸린 시간','부피','온도'],a:2},
+  {t:'mc',q:'북쪽 하늘에서 북극성을 찾을 때 이용하는 별자리는?',o:['오리온자리','북두칠성','전갈자리','백조자리'],a:2},
+  {t:'ox',q:'액체나 기체에서 데워진 물질이 위로 올라가며 열이 이동하는 것을 대류라고 한다.',a:'O'},
+  {t:'ox',q:'별은 스스로 빛을 내지 못하고 태양 빛을 반사해서 빛난다.',a:'X'},
+  {t:'ox',q:'같은 양의 물에 녹는 설탕의 양은 물의 온도에 따라 달라진다.',a:'O'},
+  {t:'ox',q:'이슬은 공기 중 수증기가 응결해 물방울로 맺힌 것이다.',a:'O'},
+  {t:'sa',q:'태양계에서 생물이 사는 것으로 알려진 유일한 행성은?',a:'지구'},
+  {t:'sa',q:'1초 동안 10m를 이동한 물체의 속력은 몇 m/s일까요? (숫자만)',a:'10, 10m/s'}
+];
+const SAMPLES = {
+  joseon:{ name:'사라진 옥새 (사회·조선)', qs:SAMPLE_QS, m:{ map:'joseon', maze:'hedge', room:'e',
+    story:'큰일 났어요! 임금님의 옥새(나라의 도장)가 사라졌어요. 힌트를 따라 궁궐과 마을 10곳을 차례로 찾아가 문제를 풀면 비밀 포털이 열려요. 포털 너머 어두운 미로에서 진짜 옥새를 가장 먼저 찾아보세요!',
+    fhint:'진짜 옥새는 해가 떠오르는 쪽, 푸른 용이 지키는 방에 있어요.' } },
+  math:{ name:'찢어진 보물 지도 (수학 마을)', qs:MATH_QS, m:{ map:'math', maze:'cave', room:'s',
+    story:'수학 마을의 보물 지도가 찢어졌어요! 힌트를 따라 마을 10곳을 차례로 찾아가 문제를 풀면 비밀 포털이 열려요. 포털 너머 어두운 동굴 미로에서 진짜 보물을 가장 먼저 찾아보세요!',
+    fhint:'보물은 변이 5개, 꼭짓점이 5개인 도형의 방에 있어요.' } },
+  science:{ name:'사라진 연구 노트 (과학 섬)', qs:SCI_QS, m:{ map:'science', maze:'space', room:'w',
+    story:'과학 탐험 섬의 비밀 연구 노트가 사라졌어요! 힌트를 따라 섬 10곳을 차례로 찾아가 문제를 풀면 비밀 포털이 열려요. 포털 너머 우주 정거장 미로에서 연구 노트를 가장 먼저 찾아보세요!',
+    fhint:'연구 노트는 스스로 빛을 내는 별, 우리 태양계의 중심이 있는 방에 있어요.' } }
 };
 const clone = o => JSON.parse(JSON.stringify(o));
-const fixM = m => { m=Object.assign(clone(SAMPLE_M),m||{}); m.hints=Object.assign({},DEF_HINTS,m.hints||{}); if(!ROOMS.some(r=>r.k===m.room)) m.room='e'; return m; };
+const fixM = m => { m=m||{}; const id=MAPS[m.map]?m.map:'joseon'; const out=Object.assign(clone(SAMPLES[id].m),m); out.map=id;
+  if(!MAZES[out.maze]) out.maze=SAMPLES[id].m.maze; out.hints=Object.assign({},DEF_HINTS,m.hints||{}); if(!ROOMS.some(r=>r.k===out.room)) out.room=SAMPLES[id].m.room; return out; };
 
 /* ======================= 교사 ======================= */
 function teacher(){
-  ensureMap();
   $('teacher').classList.remove('hide');
   const stuUrl = location.origin + location.pathname;
   $('tUrl').textContent = stuUrl;
@@ -751,9 +937,9 @@ function teacher(){
     if(ref){ ref.child('g').off(); ref.child('pos').off(); ref.child('st').off(); }
     P={}; S={};
     ref=db.ref(ROOT+'/'+code);
-    if(fresh) ref.set({created:firebase.database.ServerValue.TIMESTAMP, g:{state:'lobby',round:0}});
+    if(fresh) ref.set({created:firebase.database.ServerValue.TIMESTAMP, g:{state:'lobby',round:0,map:M.map}});
     $('tCode').textContent=code;
-    ref.child('g').on('value',s=>{ G=s.val()||{state:'lobby',round:0}; if(G.seed) ensureMaze(G.seed); renderCtl(); });
+    ref.child('g').on('value',s=>{ G=s.val()||{state:'lobby',round:0}; if(G.seed&&G.m) ensureMaze(G.seed,G.m.maze,G.m.map); if(G.state!=='play'&&G.map!==M.map) ref.child('g/map').set(M.map); renderCtl(); });
     ref.child('pos').on('value',s=>{ const v=s.val()||{}; Object.keys(v).forEach(k=>{ const p=v[k]; const o=P[k]; P[k]=Object.assign(o&&o.z===p.z?o:{rx:p.x,ry:p.y},p); }); Object.keys(P).forEach(k=>{ if(!v[k]) delete P[k]; }); renderRank(); });
     ref.child('st').on('value',s=>{ S=s.val()||{}; renderRank(); });
   }
@@ -780,11 +966,11 @@ function teacher(){
     const skipped = qs.length - list.length;
     const dur=Number($('tDur').value)*1000;
     const round=(G.round||0)+1;
-    const hints={}; STATIONS.forEach(s=>{ hints[s.k]=String(M.hints[s.k]||'').trim()||DEF_HINTS[s.k]; });
-    const m={story:String(M.story||'').trim(), hints, room:M.room, fhint:String(M.fhint||'').trim()||('진짜 보물은 '+roomOf(M.room).l+'의 방에 있어요.')};
+    const hints={}; MAPS[M.map].stations.forEach(s=>{ hints[s.k]=String(M.hints[s.k]||'').trim()||DEF_HINTS[s.k]; });
+    const m={map:M.map, maze:M.maze, story:String(M.story||'').trim(), hints, room:M.room, fhint:String(M.fhint||'').trim()||('진짜 보물은 '+roomName(M.map,M.room)+'의 방에 있어요.')};
     const seed=rint(1,2000000000);
     await ref.child('st').remove();
-    await ref.child('g').set({state:'play', round, qs:list, m, seed, startAt:now(), endAt:now()+dur});
+    await ref.child('g').set({state:'play', round, map:M.map, qs:list, m, seed, startAt:now(), endAt:now()+dur});
     $('tLog').textContent = `문제 ${list.length}개로 시작했어요.` + (list.length<NSTEP?` 문제가 ${NSTEP}개보다 적어서 몇 문제는 다시 나와요.`:'') + (skipped>0?` (덜 채운 문제 ${skipped}개는 뺐어요)`:'');
   };
   $('tEnd').onclick=()=>{ if(G.state==='play' && confirm('탐험을 지금 끝낼까요? 학생 화면에 진짜 보물 위치가 공개돼요.')) ref.child('g').update({state:'end', endAt:now()}); };
@@ -814,6 +1000,7 @@ function teacher(){
   const tc=$('tMap'), tx=tc.getContext('2d'), mc=$('tMaze'), mx=mc.getContext('2d');
   const SC=.5; tc.width=MW*T*SC; tc.height=MH*T*SC;
   let last=performance.now();
+  const curMap=()=>((G.state==='play'||G.state==='end')&&G.m&&G.m.map)||G.map||M.map;
   const drawPeople=(ctx,z,dt,t)=>Object.entries(P).filter(([k,p])=>(p.z||0)===z).sort((a,b)=>a[1].y-b[1].y).forEach(([k,p])=>{
     const f=1-Math.exp(-dt*10); p.rx+=(p.x-p.rx)*f; p.ry+=(p.y-p.ry)*f; const mv=Math.abs(p.x-p.rx)+Math.abs(p.y-p.ry)>1.5;
     const ea=(now()-(p.et||0))/1000, emo=p.e&&ea>=0&&ea<EMOTE_MS/1000?p.e:0;
@@ -822,14 +1009,16 @@ function teacher(){
     const dt=Math.min(.1,(tm-last)/1000); last=tm; const t=tm/1000;
     const playing = G.state==='play'||G.state==='end';
     tx.setTransform(SC,0,0,SC,0,0);
-    tx.drawImage(WORLD0.base,0,0);
-    if(playing) drawPortal(tx,PORTAL.x,PORTAL.y,t,'포털');
-    STATIONS.forEach(s=>drawStation(tx,s,t,0,0));
+    const TW=getWorld(curMap());
+    if($('tMapName').textContent!==TW.def.name) $('tMapName').textContent=TW.def.name;
+    tx.drawImage(TW.base,0,0);
+    if(playing) drawPortal(tx,TW.portal.x,TW.portal.y,t,'포털');
+    TW.stations.forEach(s=>drawStation(tx,s,t,0,0));
     drawPeople(tx,0,dt,t);
-    tx.drawImage(WORLD0.roof,0,0);
+    tx.drawImage(TW.roof,0,0);
     if(playing && MAZE){
       if(mc.width!==MAZE.w*T*SC){ mc.width=MAZE.w*T*SC; mc.height=MAZE.h*T*SC; }
-      mx.setTransform(SC,0,0,SC,0,0); mx.drawImage(MAZE.base,0,0);
+      mx.setTransform(SC,0,0,SC,0,0); mx.fillStyle=MAZE.bg; mx.fillRect(0,0,MAZE.w*T,MAZE.h*T); mx.drawImage(MAZE.base,0,0);
       MAZE.rooms.forEach(r=>{ drawChest(mx,r.x,r.y,0,t); if(G.m&&r.k===G.m.room){ mx.font='26px sans-serif'; mx.textAlign='center'; mx.fillText('⭐',r.x,r.y-28); } });
       drawPeople(mx,1,dt,t);
     }
@@ -841,16 +1030,25 @@ function teacher(){
   requestAnimationFrame(loop);
 
   /* --- 이야기·힌트·보물 편집 --- */
-  $('mRoom').innerHTML = ROOMS.map(r=>`<option value="${r.k}">${r.l}의 방 (${r.d})</option>`).join('');
+  $('mMap').innerHTML = MAP_IDS.map(id=>`<option value="${id}">${MAPS[id].name}</option>`).join('');
+  $('mMaze').innerHTML = Object.keys(MAZES).map(id=>`<option value="${id}">${MAZES[id].name}</option>`).join('');
   function renderM(){
+    $('mMap').value=M.map; $('mMaze').value=M.maze;
+    $('mRoom').innerHTML = ROOMS.map(r=>`<option value="${r.k}">${roomName(M.map,r.k)}의 방 (${r.d})</option>`).join('');
+    $('mRoomInfo').textContent = ROOMS.map(r=>roomName(M.map,r.k)+'('+r.d.slice(0,1)+')').join('·');
     $('mStory').value=M.story||'';
-    $('mHints').innerHTML = STATIONS.map(s=>`<span class="nm">${s.i} ${s.l}</span><input data-k="${s.k}" value="${esc(M.hints[s.k]||'')}" placeholder="${esc(DEF_HINTS[s.k])}">`).join('');
+    $('mHints').innerHTML = MAPS[M.map].stations.map(s=>`<span class="nm">${s.i} ${s.l}</span><input data-k="${s.k}" value="${esc(M.hints[s.k]||'')}" placeholder="${esc(DEF_HINTS[s.k])}">`).join('');
     $('mRoom').value=M.room; $('mFinal').value=M.fhint||'';
   }
   $('mStory').oninput=()=>{ M.story=$('mStory').value; saveDraft(); };
   $('mHints').oninput=e=>{ const k=e.target.dataset.k; if(k){ M.hints[k]=e.target.value; saveDraft(); } };
   $('mHintReset').onclick=()=>{ if(confirm('장소 힌트 10개를 모두 기본 힌트로 되돌릴까요?')){ M.hints=Object.assign({},DEF_HINTS); saveDraft(); renderM(); } };
   $('mRoom').onchange=()=>{ M.room=$('mRoom').value; saveDraft(); };
+  $('mMap').onchange=()=>{ const id=$('mMap').value;
+    if(confirm(MAPS[id].name+' 맵의 기본 이야기·힌트·보물·문제로 바꿀까요?\n(취소를 누르면 맵만 바꾸고 지금 문제는 그대로 둬요)')){ qs=clone(SAMPLES[id].qs); M=fixM(clone(SAMPLES[id].m)); renderQs(); }
+    else { M.map=id; M=fixM(M); }
+    saveDraft(); renderM(); if(ref && G.state!=='play') ref.child('g/map').set(M.map); };
+  $('mMaze').onchange=()=>{ M.maze=$('mMaze').value; saveDraft(); };
   $('mFinal').oninput=()=>{ M.fhint=$('mFinal').value; saveDraft(); };
 
   /* --- 문제 편집 --- */
@@ -900,10 +1098,10 @@ function teacher(){
   }
   $('bAdd').onclick=()=>bulk(false); $('bRep').onclick=()=>{ if(!qs.length||confirm('지금 문제를 모두 바꿀까요?')) bulk(true); };
   const getSets=()=>{ try{ return JSON.parse(localStorage.getItem('miroSets3'))||{}; }catch(e){ return {}; } };
-  function renderSets(){ const s=getSets(); $('sSel').innerHTML='<option value="__sample">기본: 사라진 옥새 (조선)</option>'+Object.keys(s).map(k=>`<option value="${esc(k)}">${esc(k)} (${s[k].qs.length}문제)</option>`).join(''); }
+  function renderSets(){ const s=getSets(); $('sSel').innerHTML=MAP_IDS.map(id=>`<option value="__s_${id}">기본: ${SAMPLES[id].name}</option>`).join('')+Object.keys(s).map(k=>`<option value="${esc(k)}">${esc(k)} (${s[k].qs.length}문제)</option>`).join(''); }
   $('sSave').onclick=()=>{ const n=$('sName').value.trim(); if(!n){ $('sName').focus(); return; } const s=getSets(); s[n]={qs,m:M}; try{ localStorage.setItem('miroSets3',JSON.stringify(s)); }catch(e){} renderSets(); $('sSel').value=n; $('sName').value=''; };
-  $('sLoad').onclick=()=>{ const k=$('sSel').value; if(!confirm('지금 이야기·힌트·문제 대신 불러올까요?')) return; const v = k==='__sample'?{qs:SAMPLE_QS,m:SAMPLE_M}:getSets()[k]; if(!v) return; qs=clone(v.qs); M=fixM(clone(v.m)); renderM(); renderQs(); };
-  $('sDel').onclick=()=>{ const k=$('sSel').value; if(k==='__sample') return; if(!confirm(`'${k}' 묶음을 지울까요?`)) return; const s=getSets(); delete s[k]; try{ localStorage.setItem('miroSets3',JSON.stringify(s)); }catch(e){} renderSets(); };
+  $('sLoad').onclick=()=>{ const k=$('sSel').value; if(!confirm('지금 이야기·힌트·문제 대신 불러올까요?')) return; const v = k.startsWith('__s_')?SAMPLES[k.slice(4)]:getSets()[k]; if(!v) return; qs=clone(v.qs); M=fixM(clone(v.m)); renderM(); renderQs(); if(ref && G.state!=='play') ref.child('g/map').set(M.map); };
+  $('sDel').onclick=()=>{ const k=$('sSel').value; if(k.startsWith('__s_')) return; if(!confirm(`'${k}' 묶음을 지울까요?`)) return; const s=getSets(); delete s[k]; try{ localStorage.setItem('miroSets3',JSON.stringify(s)); }catch(e){} renderSets(); };
   renderSets(); renderM(); renderQs();
 }
 
@@ -948,7 +1146,7 @@ function student(){
 }
 
 function play(code,num,color,myId,hair){
-  ensureMap();
+  let MAINW=getWorld('joseon'); WZ=MAINW;
   $('join').classList.add('hide'); $('game').classList.remove('hide');
   $('hNo').textContent=num+'번';
   const ref=db.ref(ROOT+'/'+code);
@@ -958,7 +1156,7 @@ function play(code,num,color,myId,hair){
   function resize(){ DPR=Math.min(2,window.devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*DPR; cv.height=H*DPR; ZOOM=Math.max(.8,Math.min(1.35,Math.min(W/900,H/620))); }
   resize(); addEventListener('resize',resize);
 
-  const me={x:SPAWN.x+rint(-40,40), y:SPAWN.y+rint(-10,20), d:0, m:false, e:0, et:0};
+  const me={x:MAINW.spawn.x+rint(-40,40), y:MAINW.spawn.y+rint(-10,20), d:0, m:false, e:0, et:0};
   let G={state:'lobby'}, others={}, allSt={};
   // 내 기록: ord 장소 순서, qi 문제 번호, step 찾은 장소 수, z 0 큰 지도/1 미로, win 보물 찾은 시각, wc 열어 본 가짜 상자, wr 가짜 상자 수
   let R=null;
@@ -971,12 +1169,12 @@ function play(code,num,color,myId,hair){
     return {ord,qi,step:0,z:0,win:0,wc:[],wr:0,tr:0};
   }
   R=fresh({});
-  const hintOf = idx => { const s=STATIONS[idx]; return (G.m&&G.m.hints&&G.m.hints[s.k])||DEF_HINTS[s.k]; };
+  const hintOf = idx => { const s=MAINW.stations[idx]; return (G.m&&G.m.hints&&G.m.hints[s.k])||DEF_HINTS[s.k]; };
   const target = () => R.step<NSTEP ? R.ord[R.step] : -1;
 
-  function goMain(){ WZ=WORLD0; me.x=SPAWN.x+rint(-30,30); me.y=SPAWN.y+rint(-6,16); snapCam(); }
+  function goMain(){ WZ=MAINW; me.x=MAINW.spawn.x+rint(-30,30); me.y=MAINW.spawn.y+rint(-6,16); snapCam(); }
   function goMaze(silent){
-    const Mz=ensureMaze(G.seed); if(!Mz) return;
+    const Mz=ensureMaze(G.seed,G.m&&G.m.maze,G.m&&G.m.map); if(!Mz) return;
     WZ=Mz; me.x=Mz.start.x+rint(-12,12); me.y=Mz.start.y; snapCam(); send(true);
     if(!silent){ toast('🌀 미로 입장!'); [440,554,659,880].forEach((f,i)=>setTimeout(()=>beep(f,.12),i*90)); }
   }
@@ -986,14 +1184,20 @@ function play(code,num,color,myId,hair){
     if(R.z===1 && G.state==='play' && WZ.main) goMaze(true);
     hud();
   }
+  function setMainMap(id){
+    if(MAINW.id===(MAPS[id]?id:'joseon')) return;
+    const wasMain=WZ.main; MAINW=getWorld(id); miniBase.getContext('2d').drawImage(MAINW.base,0,0,mini.width,mini.height);
+    if(wasMain){ WZ=MAINW; goMain(); send(true); } inside=null;
+  }
   ref.child('g').on('value',s=>{
     const g=s.val()||{state:'lobby'};
+    setMainMap(((g.state==='play'||g.state==='end')&&g.m&&g.m.map)||g.map||'joseon');
     if(g.round!==round){
       const first = round===null;
       round=g.round; G=g; R=fresh(g); lockUntil=0; ended=false; inside=null;
       if(!WZ.main) goMain();
       $('endModal').classList.add('hide'); closeAll();
-      if(g.seed) ensureMaze(g.seed);
+      if(g.seed&&g.m) ensureMaze(g.seed,g.m.maze,g.m.map);
       if(g.round) stRef.once('value').then(x=>{ const v=x.val(); if(v&&v.r===g.round) restore(v); });
       if(g.state==='play' && !(first && g.round && now()-(g.startAt||0)>5000)){ toast('탐험 시작!'); beep(660,.12); setTimeout(()=>beep(880,.15),130); setTimeout(()=>openNb(),700); }
     }
@@ -1077,13 +1281,13 @@ function play(code,num,color,myId,hair){
     if(!modal) return;
     const m=modal; modal=null;
     ['qModal','nbModal'].forEach(id=>$(id).classList.add('hide'));
-    if(m.k==='q'){ const s=STATIONS[m.idx]; if(s) stepAway(s.px,s.py,32); }
+    if(m.k==='q'){ const s=MAINW.stations[m.idx]; if(s) stepAway(s.px,s.py,32); }
   }
   [['qClose'],['nbClose']].forEach(([id])=>$(id).onclick=()=>closeAll());
 
   /* --- 장소에 닿았을 때 --- */
   function touchStation(idx){
-    const s=STATIONS[idx], done=R.ord.slice(0,R.step).includes(idx);
+    const s=MAINW.stations[idx], done=R.ord.slice(0,R.step).includes(idx);
     if(done){ toast('✅ 이미 푼 곳'); return; }
     if(R.step>=NSTEP){ toast('🌀 포털로 가세요!'); return; }
     if(idx!==target()){ toast('여기가 아니에요!'); beep(240,.15); return; }
@@ -1094,7 +1298,7 @@ function play(code,num,color,myId,hair){
   function openQ(idx){
     const q=G.qs[R.qi[R.step]]; if(!q) return;
     modal={k:'q',idx}; freeze(); answering=false;
-    $('qNo').textContent=`${STATIONS[idx].i} ${STATIONS[idx].l} · ${R.step+1}/${NSTEP}`;
+    $('qNo').textContent=`${MAINW.stations[idx].i} ${MAINW.stations[idx].l} · ${R.step+1}/${NSTEP}`;
     $('qTry').textContent='맞히면 다음 장소 힌트가 나와요';
     $('qText').textContent=q.q; $('qMsg').innerHTML=''; $('qMsg').style.color='';
     const A=$('qArea');
@@ -1162,10 +1366,10 @@ function play(code,num,color,myId,hair){
     closeAll(); modal={k:'nb'}; freeze();
     const m=G.m||{};
     $('nbStory').textContent=m.story||'힌트를 따라 장소를 찾아가세요!';
-    const done=R.ord.slice(0,R.step).map(i=>STATIONS[i]);
+    const done=R.ord.slice(0,R.step).map(i=>MAINW.stations[i]);
     let h='';
     if(R.win) h+=`<div class="clue" style="background:#dff3e6">👑 진짜 보물을 찾았어요! <b style="color:var(--ok)">${myRank()}등</b></div>`;
-    else if(G.state==='end') h+=`<div class="clue">진짜 보물은 <b>${esc(roomOf(m.room).l)}의 방</b>에 있었어요.</div>`;
+    else if(G.state==='end') h+=`<div class="clue">진짜 보물은 <b>${esc(roomName(m.map,m.room))}의 방</b>에 있었어요.</div>`;
     else if(R.z) h+=`<div class="clue"><b>🗝️ 보물 힌트</b>${esc(m.fhint)}</div><div class="clue empty" style="opacity:.8">미로 곳곳의 방에 상자가 있어요. 가짜 상자를 열면 처음 자리로 돌아가요.</div>`;
     else if(R.step>=NSTEP) h+=`<div class="clue" style="background:#efe3ff"><b>🌀 포털</b>출발한 곳 바로 아래 보라색 포털로 들어가세요.</div><div class="clue"><b>🗝️ 보물 힌트</b>${esc(m.fhint)}</div>`;
     else h+=`<div class="clue"><b>📍 ${R.step+1}번째 장소</b>${esc(hintOf(target()))}</div><div class="clue empty" style="opacity:.8">힌트에 맞는 장소의 파란 표시를 밟으면 문제가 열려요. 다른 장소에서는 열리지 않아요.</div>`;
@@ -1181,7 +1385,7 @@ function play(code,num,color,myId,hair){
     const m=G.m||{};
     $('eRank').textContent = R.win ? myRank()+'등' : R.z ? '미로 속' : R.step+'/'+NSTEP;
     $('eInfo').textContent = R.win ? '👑 진짜 보물을 찾았어요!' : R.z ? '포털까지 왔어요! 아쉽지만 보물은 다음 기회에' : '장소 '+R.step+'곳을 찾았어요';
-    $('eSub').innerHTML = m.room ? `진짜 보물은 <b style="color:var(--red)">${esc(roomOf(m.room).l)}의 방</b>에 있었어요.` : '';
+    $('eSub').innerHTML = m.room ? `진짜 보물은 <b style="color:var(--red)">${esc(roomName(m.map,m.room))}의 방</b>에 있었어요.` : '';
     $('endModal').classList.remove('hide');
   }
 
@@ -1190,7 +1394,7 @@ function play(code,num,color,myId,hair){
 
   /* --- 그리기 --- */
   const MS = mini.width/(MW*T);
-  const miniBase=document.createElement('canvas'); miniBase.width=mini.width; miniBase.height=mini.height; miniBase.getContext('2d').drawImage(WORLD0.base,0,0,mini.width,mini.height);
+  const miniBase=document.createElement('canvas'); miniBase.width=mini.width; miniBase.height=mini.height; miniBase.getContext('2d').drawImage(MAINW.base,0,0,mini.width,mini.height);
   let last=performance.now(), cx=me.x, cy=me.y-20;
   function snapCam(){ cx=me.x; cy=me.y-20; }
   function frame(tm){
@@ -1206,10 +1410,10 @@ function play(code,num,color,myId,hair){
     if(G.state==='play' && !modal && !ended){
       if(WZ.main){
         let near=null;
-        for(let i=0;i<STATIONS.length;i++){ const s=STATIONS[i]; const d=Math.hypot(me.x-s.px,me.y-s.py); if(d<22){ near=i; break; } }
+        for(let i=0;i<MAINW.stations.length;i++){ const s=MAINW.stations[i]; const d=Math.hypot(me.x-s.px,me.y-s.py); if(d<22){ near=i; break; } }
         if(near!==null && inside!==near){ inside=near; touchStation(near); }
-        else if(near===null){ const s=inside!==null?STATIONS[inside]:null; if(!s||Math.hypot(me.x-s.px,me.y-s.py)>30) inside=null; }
-        if(R.step>=NSTEP && !R.z && Math.hypot(me.x-PORTAL.x,me.y-PORTAL.y)<24){ R.z=1; saveSt(); goMaze(false); hud(); }
+        else if(near===null){ const s=inside!==null?MAINW.stations[inside]:null; if(!s||Math.hypot(me.x-s.px,me.y-s.py)>30) inside=null; }
+        if(R.step>=NSTEP && !R.z && Math.hypot(me.x-MAINW.portal.x,me.y-MAINW.portal.y)<24){ R.z=1; saveSt(); goMaze(false); hud(); }
       } else if(!R.win){
         for(const r of WZ.rooms){ if(!R.wc.includes(r.k) && Math.hypot(me.x-r.x,me.y-(r.y+8))<26){ touchChest(r); break; } }
       }
@@ -1222,13 +1426,13 @@ function play(code,num,color,myId,hair){
     let camX=Math.max(vw/2,Math.min(WW-vw/2,cx)), camY=Math.max(vh/2,Math.min(WH-vh/2,cy));
     if(vw>WW) camX=WW/2; if(vh>WH) camY=WH/2;
     ctx.setTransform(DPR*ZOOM,0,0,DPR*ZOOM,DPR*(W/2-camX*ZOOM),DPR*(H/2-camY*ZOOM));
-    ctx.fillStyle=WZ.main?'#2e5a2c':'#14301a'; ctx.fillRect(-2000,-2000,WW+4000,WH+4000);
+    ctx.fillStyle=WZ.main?(MAINW.id==='science'?'#3f8fc4':'#2e5a2c'):WZ.bg; ctx.fillRect(-2000,-2000,WW+4000,WH+4000);
     ctx.drawImage(WZ.base,0,0);
     const zNow=WZ.main?0:1, playing=G.state==='play'||G.state==='end';
-    if(WZ.main && playing && R.step>=NSTEP && !R.z) drawPortal(ctx,PORTAL.x,PORTAL.y,t,'미로로!');
+    if(WZ.main && playing && R.step>=NSTEP && !R.z) drawPortal(ctx,MAINW.portal.x,MAINW.portal.y,t,'미로로!');
     if(!WZ.main) WZ.rooms.forEach(r=>drawChest(ctx,r.x,r.y+8,R.wc.includes(r.k)?2:(R.win&&r.k===G.m.room)||(G.state==='end'&&r.k===G.m.room)?1:0,t));
     const tg=target(), lk=lockUntil-now();
-    if(WZ.main) STATIONS.forEach((s,i)=>drawStation(ctx,s,t,R.ord.slice(0,R.step).includes(i)?1:(i===tg&&lk>0?2:0),lk));
+    if(WZ.main) MAINW.stations.forEach((s,i)=>drawStation(ctx,s,t,R.ord.slice(0,R.step).includes(i)?1:(i===tg&&lk>0?2:0),lk));
     const list=[];
     for(const k in others){ const p=others[k]; if((p.z||0)!==zNow) continue; const f=1-Math.exp(-dt*12); p.rx+=(p.x-p.rx)*f; p.ry+=(p.y-p.ry)*f;
       const ea=(now()-(p.et||0))/1000; list.push({x:p.rx,y:p.ry,c:p.c||'#999',h:p.h,d:p.d||0,m:Math.abs(p.x-p.rx)+Math.abs(p.y-p.ry)>1.2,no:k,mine:false,e:p.e&&ea>=0&&ea<EMOTE_MS/1000?p.e:0,ea}); }
@@ -1248,8 +1452,8 @@ function play(code,num,color,myId,hair){
     // 작은 지도 (큰 지도에서만)
     if(WZ.main){
       mctx.drawImage(miniBase,0,0);
-      if(playing){ STATIONS.forEach((s,i)=>{ mctx.fillStyle=R.ord.slice(0,R.step).includes(i)?'#3aa765':'#5aa0d8'; mctx.beginPath(); mctx.arc(s.px*MS,s.py*MS,3,0,7); mctx.fill(); });
-        if(R.step>=NSTEP){ mctx.fillStyle='#a46cff'; mctx.beginPath(); mctx.arc(PORTAL.x*MS,PORTAL.y*MS,4+Math.sin(t*6),0,7); mctx.fill(); } }
+      if(playing){ MAINW.stations.forEach((s,i)=>{ mctx.fillStyle=R.ord.slice(0,R.step).includes(i)?'#3aa765':'#5aa0d8'; mctx.beginPath(); mctx.arc(s.px*MS,s.py*MS,3,0,7); mctx.fill(); });
+        if(R.step>=NSTEP){ mctx.fillStyle='#a46cff'; mctx.beginPath(); mctx.arc(MAINW.portal.x*MS,MAINW.portal.y*MS,4+Math.sin(t*6),0,7); mctx.fill(); } }
       mctx.strokeStyle='rgba(255,255,255,.8)'; mctx.lineWidth=1; mctx.strokeRect((camX-vw/2)*MS,(camY-vh/2)*MS,vw*MS,vh*MS);
       mctx.fillStyle='#e63946'; mctx.beginPath(); mctx.arc(me.x*MS,me.y*MS,3.5+Math.sin(t*6)*.8,0,7); mctx.fill(); mctx.strokeStyle='#fff'; mctx.stroke();
     }
