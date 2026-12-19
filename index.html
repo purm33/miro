@@ -1178,7 +1178,7 @@ function teacher(){
   const tc=$('tMap'), tx=tc.getContext('2d'), mc=$('tMaze'), mx=mc.getContext('2d');
   const SC=.5; tc.width=MW*T*SC; tc.height=MH*T*SC;
   let last=performance.now();
-  const curMap=()=>((G.state==='play'||G.state==='end')&&G.m&&G.m.map)||G.map||M.map;
+  const curMap=()=>(G.state==='play'&&G.m&&G.m.map)||M.map;
   const drawPeople=(ctx,z,dt,t)=>Object.entries(P).filter(([k,p])=>(p.z||0)===z).sort((a,b)=>a[1].y-b[1].y).forEach(([k,p])=>{
     const f=1-Math.exp(-dt*10); p.rx+=(p.x-p.rx)*f; p.ry+=(p.y-p.ry)*f; const mv=Math.abs(p.x-p.rx)+Math.abs(p.y-p.ry)>1.5;
     const ea=(now()-(p.et||0))/1000, emo=p.e&&ea>=0&&ea<EMOTE_MS/1000?p.e:0;
