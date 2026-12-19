@@ -293,7 +293,7 @@ textarea{width:100%;min-height:140px;border:3px solid var(--line);border-radius:
       <textarea id="mFinal" style="min-height:60px;font-family:inherit;font-size:16px"></textarea>
     </div>
 
-    <h3 style="font-size:24px;margin:4px 0 10px">④ 문제 <span class="mut" style="font-size:16px;font-family:inherit">— 학생마다 이 중에서 10문제를 섞어 장소마다 하나씩 내요 (최대 40개). 틀리면 8초 뒤 다시 도전</span></h3>
+    <h3 style="font-size:24px;margin:4px 0 10px">④ 문제 <span class="mut" style="font-size:16px;font-family:inherit">— 학생마다 이 중에서 10문제를 섞어 장소마다 하나씩 내요 (최대 40개). 틀리면 3초 뒤 다시 도전</span></h3>
     <p class="mut" style="margin:-4px 0 10px;font-size:15px" id="qCheck"></p>
     <div class="qlist" id="qList"></div>
     <div class="row" style="margin:14px 0">
@@ -329,7 +329,7 @@ const firebaseConfig = {
 };
 /* ▲▲▲ */
 const ROOT = 'miroRooms';
-const MAX_Q = 40, NSTEP = 10, LOCK_MS = 8000;
+const MAX_Q = 40, NSTEP = 10, LOCK_MS = 3000;
 const COLORS = ['#e8638f','#ff9fc4','#d8403b','#f0843a','#f0bf2a','#6fba3c','#2bb3a3','#3f9be0','#36489c','#9466d6','#8a5a33','#f2efe6'];
 const HAIRS = ['상투','댕기머리','단발','갓','족두리','꽃핀'];
 const EMOTE_MS = 2400;
