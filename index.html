@@ -605,7 +605,12 @@ const roomName = (mapId,k) => ((MAPS[mapId]||MAPS.joseon).rooms[k]||'');
 const MAZES = {
   hedge:{name:'🌳 수풀 미로', bg:'#14301a'},
   cave: {name:'🪨 동굴 미로', bg:'#120d0a'},
-  space:{name:'🚀 우주 정거장 미로', bg:'#05061a'}
+  space:{name:'🚀 우주 정거장 미로', bg:'#05061a'},
+  palace:{name:'🏯 궁궐 담장 미로', bg:'#1a1614'},
+  ice:  {name:'❄️ 얼음 미로', bg:'#0b1a2a', fog:'4,12,28'},
+  ocean:{name:'🌊 바닷속 미로', bg:'#03213a', fog:'2,18,40'},
+  candy:{name:'🍭 과자 나라 미로', bg:'#2a1020', fog:'30,8,22'},
+  flower:{name:'🌸 꽃 정원 미로', bg:'#1b2a14'}
 };
 function buildMaze(seed){
   const CW=12, CH=8, w=CW*3+1, h=CH*3+1;
@@ -642,7 +647,29 @@ function renderMaze(M,style,mapId){
   const inBlock=(x,y)=>Object.values(M.blocks).some(([i0,i1,j0,j1])=>x>=3*i0+1&&x<=3*i1+2&&y>=3*j0+1&&y<=3*j1+2);
   for(let y=0;y<M.h;y++) for(let x=0;x<M.w;x++){
     const px=x*T, py=y*T, floor=M.g[y][x]===PA, room=floor&&inBlock(x,y);
-    if(style==='cave'){
+    if(style==='palace'){
+      if(floor){ ctx.fillStyle=room?'#e2dccd':'#d6d0c1'; ctx.fillRect(px,py,T,T); ctx.strokeStyle='rgba(110,100,80,.25)'; ctx.lineWidth=1; ctx.strokeRect(px+.5,py+.5,16,16); ctx.strokeRect(px+16.5,py+.5,15,16); ctx.strokeRect(px+.5,py+16.5,20,15); ctx.strokeRect(px+20.5,py+16.5,11,15); }
+      else { ctx.fillStyle='#c9b48d'; ctx.fillRect(px,py+8,T,T-8); ctx.fillStyle='#a5443a'; ctx.fillRect(px,py+18,T,6); ctx.fillStyle='#454c57'; ctx.fillRect(px-1,py+2,T+2,9); ctx.fillStyle='#30353d'; ctx.fillRect(px-1,py,T+2,4);
+        if(rnd()<.06){ ctx.fillStyle='#e8d8a8'; ctx.beginPath(); ctx.arc(px+16,py+26,3,0,7); ctx.fill(); } }
+    } else if(style==='ice'){
+      if(floor){ ctx.fillStyle=room?'#f2fbff':((x+y)%2?'#dff1fb':'#d9eef9'); ctx.fillRect(px,py,T,T); ctx.strokeStyle='rgba(120,170,210,.45)'; ctx.lineWidth=1; if(rnd()<.3){ ctx.beginPath(); ctx.moveTo(px+rnd()*T,py+rnd()*T); ctx.lineTo(px+rnd()*T,py+rnd()*T); ctx.lineTo(px+rnd()*T,py+rnd()*T); ctx.stroke(); } }
+      else { ctx.fillStyle='#7fb8de'; ctx.fillRect(px,py,T,T); ctx.fillStyle='#b8e2f8'; ctx.beginPath(); ctx.moveTo(px+2,py+T-6); ctx.lineTo(px+8,py+3); ctx.lineTo(px+T-6,py+2); ctx.lineTo(px+T-2,py+T-10); ctx.fill(); ctx.fillStyle='rgba(255,255,255,.7)'; ctx.fillRect(px+9,py+6,4,10); ctx.fillStyle='rgba(30,70,110,.3)'; ctx.fillRect(px,py+T-6,T,6);
+        if(rnd()<.06){ ctx.font='14px sans-serif'; ctx.textAlign='center'; ctx.fillStyle='#000'; ctx.fillText('❄️',px+16,py+20); } }
+    } else if(style==='ocean'){
+      if(floor){ ctx.fillStyle=room?'#f0e2b6':((x+y)%2?'#e3d29f':'#dfcd99'); ctx.fillRect(px,py,T,T); ctx.fillStyle='rgba(40,120,170,.18)'; ctx.fillRect(px,py,T,T); ctx.fillStyle='rgba(120,90,40,.25)'; for(let i=0;i<3;i++) ctx.fillRect(px+rnd()*28,py+rnd()*28,2,2);
+        if(rnd()<.03){ ctx.font='14px sans-serif'; ctx.textAlign='center'; ctx.fillStyle='#000'; ctx.fillText(['🐚','⭐','🦀'][Math.floor(rnd()*3)],px+16,py+22); } }
+      else { ctx.fillStyle='#0f4c6e'; ctx.fillRect(px,py,T,T); ctx.fillStyle=['#e86a7a','#f29a5a','#2bb3a3','#9466d6'][Math.floor(rnd()*4)]; for(let i=0;i<3;i++){ ctx.beginPath(); ctx.ellipse(px+6+i*10,py+T-8-rnd()*10,4,10+rnd()*6,0,0,7); ctx.fill(); }
+        ctx.fillStyle='rgba(255,255,255,.35)'; if(rnd()<.25){ ctx.beginPath(); ctx.arc(px+8+rnd()*16,py+6+rnd()*8,2.5,0,7); ctx.fill(); } }
+    } else if(style==='candy'){
+      if(floor){ ctx.fillStyle=room?'#fff3f8':(((x>>0)+(y>>0))%2?'#ffd6e7':'#ffe4ef'); ctx.fillRect(px,py,T,T); if(rnd()<.2){ ctx.fillStyle=['#ff6fa8','#6fd3ff','#ffd34d','#7fe07f'][Math.floor(rnd()*4)]; ctx.fillRect(px+rnd()*26,py+rnd()*26,5,2); } }
+      else { ctx.fillStyle='#6b3a22'; ctx.fillRect(px,py,T,T); ctx.fillStyle='#8a4e2e'; ctx.fillRect(px+2,py+2,T/2-3,T/2-3); ctx.fillRect(px+T/2+1,py+2,T/2-3,T/2-3); ctx.fillRect(px+2,py+T/2+1,T/2-3,T/2-5); ctx.fillRect(px+T/2+1,py+T/2+1,T/2-3,T/2-5);
+        if(rnd()<.1){ ctx.font='15px sans-serif'; ctx.textAlign='center'; ctx.fillStyle='#000'; ctx.fillText(['🍬','🍭','🍩','🧁'][Math.floor(rnd()*4)],px+16,py+21); } }
+    } else if(style==='flower'){
+      if(floor){ ctx.fillStyle=room?'#e9dcb4':((x+y)%2?'#d9c895':'#d5c391'); ctx.fillRect(px,py,T,T); ctx.fillStyle='rgba(110,85,40,.16)'; for(let i=0;i<3;i++) ctx.fillRect(px+rnd()*26,py+rnd()*26,3,3); }
+      else { ctx.fillStyle='#3f7a35'; ctx.fillRect(px,py,T,T); ctx.fillStyle='#4f9142'; ctx.beginPath(); ctx.roundRect(px+1,py+1,T-2,T-6,10); ctx.fill();
+        for(let i=0;i<3;i++){ const fx=px+5+rnd()*22, fy=py+5+rnd()*16, c=['#ff7eb0','#ffd34d','#ffffff','#c48bff','#ff8a5c'][Math.floor(rnd()*5)]; ctx.fillStyle=c; for(let k=0;k<5;k++){ const a=k*1.2566; ctx.beginPath(); ctx.arc(fx+Math.cos(a)*2.6,fy+Math.sin(a)*2.6,2,0,7); ctx.fill(); } ctx.fillStyle='#ffcf33'; ctx.beginPath(); ctx.arc(fx,fy,1.4,0,7); ctx.fill(); }
+        ctx.fillStyle='rgba(0,0,0,.18)'; ctx.fillRect(px,py+T-6,T,6); }
+    } else if(style==='cave'){
       if(floor){ ctx.fillStyle=room?'#8a7558':((x+y)%2?'#6e5c47':'#6a5843'); ctx.fillRect(px,py,T,T); ctx.fillStyle='rgba(0,0,0,.18)'; for(let i=0;i<3;i++){ ctx.beginPath(); ctx.arc(px+rnd()*28+2,py+rnd()*28+2,1.5+rnd()*2,0,7); ctx.fill(); } }
       else { ctx.fillStyle='#2c241f'; ctx.fillRect(px,py,T,T); ctx.fillStyle='#4a3f37'; ctx.beginPath(); ctx.moveTo(px,py+T-6); ctx.lineTo(px+6+rnd()*6,py+4); ctx.lineTo(px+18+rnd()*6,py+2+rnd()*6); ctx.lineTo(px+T,py+T-8); ctx.fill();
         if(rnd()<.07){ ctx.fillStyle=['#e8467c','#46b6e8','#5fd37a','#f2c437'][Math.floor(rnd()*4)]; ctx.beginPath(); ctx.moveTo(px+16,py+8); ctx.lineTo(px+21,py+15); ctx.lineTo(px+16,py+22); ctx.lineTo(px+11,py+15); ctx.fill(); } }
@@ -656,7 +683,7 @@ function renderMaze(M,style,mapId){
     }
   }
   ctx.fillStyle='rgba(120,70,200,.25)'; ctx.beginPath(); ctx.ellipse(M.start.x,M.start.y-6,40,18,0,0,7); ctx.fill();
-  ctx.font='bold 14px "Gowun Dodum"'; ctx.textAlign='center'; ctx.fillStyle=style==='hedge'?'#5b2aa8':'#3b1a78'; ctx.fillText('출발',M.start.x,M.start.y+28);
+  ctx.font='bold 14px "Gowun Dodum"'; ctx.textAlign='center'; ctx.fillStyle=(style==='hedge'||style==='flower'||style==='palace')?'#5b2aa8':style==='ocean'||style==='space'?'#1b2a6b':'#3b1a78'; ctx.fillText('출발',M.start.x,M.start.y+28);
   M.rooms.forEach(r=>{ const x=r.x, y=r.y-40, name=roomName(mapId,r.k); ctx.fillStyle='#6d4a2a'; ctx.fillRect(x-2,y-6,4,26);
     ctx.font='bold 15px "Black Han Sans","Gowun Dodum"'; const w=ctx.measureText(name).width+16;
     ctx.fillStyle='#e9cf98'; ctx.strokeStyle='#5a3c20'; ctx.lineWidth=2; ctx.fillRect(x-w/2,y-24,w,22); ctx.strokeRect(x-w/2,y-24,w,22);
@@ -667,7 +694,7 @@ let MAZE=null;
 function ensureMaze(seed,style,mapId){
   if(!seed) return null; style=MAZES[style]?style:'hedge'; mapId=MAPS[mapId]?mapId:'joseon';
   const key=seed+'|'+style+'|'+mapId;
-  if(!MAZE||MAZE.key!==key){ MAZE=buildMaze(seed); MAZE.key=key; MAZE.style=style; MAZE.mapId=mapId; MAZE.bg=MAZES[style].bg; MAZE.base=renderMaze(MAZE,style,mapId); }
+  if(!MAZE||MAZE.key!==key){ MAZE=buildMaze(seed); MAZE.key=key; MAZE.style=style; MAZE.mapId=mapId; MAZE.bg=MAZES[style].bg; MAZE.fog=MAZES[style].fog||'8,5,2'; MAZE.base=renderMaze(MAZE,style,mapId); }
   return MAZE;
 }
 
@@ -1619,7 +1646,7 @@ function play(code,num,color,myId,hair){
       ctx.setTransform(DPR,0,0,DPR,0,0);
       const sx=W/2+(me.x-camX)*ZOOM, sy=H/2+(me.y-20-camY)*ZOOM, rr=150*ZOOM;
       const gr=ctx.createRadialGradient(sx,sy,rr*.45,sx,sy,rr);
-      gr.addColorStop(0,'rgba(8,5,2,0)'); gr.addColorStop(1,'rgba(8,5,2,.96)');
+      const fc=WZ.fog||'8,5,2'; gr.addColorStop(0,'rgba('+fc+',0)'); gr.addColorStop(1,'rgba('+fc+',.96)');
       ctx.fillStyle=gr; ctx.fillRect(0,0,W,H);
     }
     // 작은 지도 (큰 지도에서만)
