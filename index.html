@@ -643,6 +643,7 @@ function drawPerson(ctx,x,y,col,dir,walk,t,num,mine,emo,eAge,hair){
     ctx.fillStyle='rgba(240,120,120,.45)'; ctx.beginPath(); ctx.arc(x-6+ex,hy+5,2.5,0,7); ctx.arc(x+7+ex,hy+5,2.5,0,7); ctx.fill(); }
   ctx.restore();
   x=X0+ox; const hyw=Y0+oy+hy;
+  if(num===''){ return; }
   const tag=String(num); ctx.font='bold 13px "Black Han Sans","Gowun Dodum"'; const tw=Math.max(24,ctx.measureText(tag).width+12);
   ctx.fillStyle=mine?'#f6c933':'rgba(255,255,255,.95)'; ctx.strokeStyle='#2a1d12'; ctx.lineWidth=2;
   const ty0 = hair===3||hair===4 ? hyw-44 : hyw-36;
@@ -915,7 +916,7 @@ function student(){
   try{ const h=Number(localStorage.getItem('pqHair')); if(localStorage.getItem('pqHair')!==null && h>=0 && h<HAIRS.length) hair=h; }catch(e){}
   $('jColors').innerHTML = COLORS.map(c=>`<button style="background:${c}" data-c="${c}" aria-label="옷 색깔"></button>`).join('');
   $('jHairs').innerHTML = HAIRS.map((n,i)=>`<button data-h="${i}" aria-label="${n}"><canvas width="96" height="104"></canvas>${n}</button>`).join('');
-  const drawLook=(cv,h,big)=>{ const c=cv.getContext('2d'); c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,cv.width,cv.height); const s=big?3.4:1.85; c.setTransform(s,0,0,s,cv.width/2,cv.height-(big?26:12)); drawPerson(c,0,0,color,0,false,0,big?'나':'',false,0,0,h); };
+  const drawLook=(cv,h,big)=>{ const c=cv.getContext('2d'); c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,cv.width,cv.height); const s=big?2.25:1.3; c.setTransform(s,0,0,s,cv.width/2,cv.height-(big?18:10)); drawPerson(c,0,0,color,0,false,0,big?'나':'',false,0,0,h); };
   const markColor=()=>{
     $('jColors').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c===color));
     $('jHairs').querySelectorAll('button').forEach(b=>{ b.classList.toggle('on',Number(b.dataset.h)===hair); drawLook(b.querySelector('canvas'),Number(b.dataset.h),false); });
