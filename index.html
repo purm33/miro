@@ -34,7 +34,13 @@ input,select{border:3px solid var(--line);border-radius:12px;background:#fff;pad
 #join h1{font-size:clamp(36px,8vw,52px);color:var(--red);text-shadow:3px 3px 0 #fff}
 #join label{display:block;text-align:left;font-weight:700;margin:14px 0 4px}
 #join input{width:100%;font-size:26px;text-align:center;letter-spacing:.08em}
-.colors{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.colors{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.hairs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.hairs button{min-height:0;padding:2px;border-radius:12px;background:#fff;display:grid;place-items:center;font-size:12px;line-height:1.2}
+.hairs button canvas{width:100%;height:auto;display:block}
+.hairs button.on{background:#ffe7a6;outline:3px solid var(--ink);outline-offset:1px}
+.look{display:flex;gap:12px;align-items:center}
+#jPrev{width:96px;height:112px;flex:none;background:radial-gradient(circle at 50% 70%,#e7f3d8 0,#cfe6b8 60%,#b9d99d 100%);border:3px solid var(--line);border-radius:16px}
 .colors button{min-height:40px;padding:0;border-radius:50%;aspect-ratio:1}
 .colors button.on{outline:4px solid var(--ink);outline-offset:2px}
 #jMsg{min-height:26px;color:var(--red);font-weight:700;margin-top:10px}
@@ -132,8 +138,15 @@ textarea{width:100%;min-height:140px;border:3px solid var(--line);border-radius:
     <input id="jCode" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off">
     <label for="jNum">내 번호</label>
     <input id="jNum" inputmode="numeric" maxlength="2" placeholder="번호" autocomplete="off">
-    <label>옷 색깔</label>
-    <div class="colors" id="jColors"></div>
+    <label>내 모습</label>
+    <div class="look"><canvas id="jPrev" width="192" height="224"></canvas>
+      <div style="flex:1">
+        <div class="mut" style="text-align:left;font-size:14px;margin-bottom:4px">옷 색깔</div>
+        <div class="colors" id="jColors"></div>
+      </div>
+    </div>
+    <div class="mut" style="text-align:left;font-size:14px;margin:10px 0 4px">머리 모양</div>
+    <div class="hairs" id="jHairs"></div>
     <button id="jGo" class="pri" style="width:100%;margin-top:18px;font-size:22px">들어가기</button>
     <div id="jMsg"></div>
   </div>
@@ -323,7 +336,8 @@ const firebaseConfig = {
 /* ▲▲▲ */
 const ROOT = 'miroRooms';
 const MAX_Q = 40, NSTEP = 10, LOCK_MS = 8000;
-const COLORS = ['#e8638f','#3f9be0','#6fba3c','#f0bf2a','#9466d6','#f0843a','#36489c','#d8403b'];
+const COLORS = ['#e8638f','#ff9fc4','#d8403b','#f0843a','#f0bf2a','#6fba3c','#2bb3a3','#3f9be0','#36489c','#9466d6','#8a5a33','#f2efe6'];
+const HAIRS = ['상투','댕기머리','단발','갓','족두리','꽃핀'];
 const EMOTE_MS = 2400;
 
 const $ = id => document.getElementById(id);
@@ -359,6 +373,8 @@ function bld(k,x,y,w,h,label){ objs.push({k,x,y,w,h,label}); fill(x,y,x+w-1,y+h-
   fill(2,2,12,11,WA); fill(5,5,9,8,CT); fill(10,6,12,7,BR);
   roofs.push({k:'pav',x:5,y:5,w:5,h:4,label:'경회루'});
   bld('pav2',41,6,3,2,'정자');
+  fill(39,8,43,9,PA); fill(39,10,40,16,PA);              // 후원 가는 길
+  fill(13,6,14,16,PA);                                    // 경회루 다리에서 큰길로 가는 길
   fill(2,24,22,24,PA); fill(11,19,11,MH-2,PA); fill(17,19,17,30,PA);
   [[3,20],[7,20],[13,20],[19,20],[3,26],[7,27],[13,26],[19,26],[3,30],[13,30]].forEach(([x,y])=>bld('choga',x,y,3,2));
   bld('well',8,24,1,1);
@@ -388,7 +404,7 @@ function nearestReach(x,y){ let best=null, bd=1e9; reach.forEach(k=>{ const [a,b
 /* ---- 장소 10곳 ---- */
 const STATIONS = [
   {k:'geunjeong',l:'근정전',  i:'🏯',x:25,y:9,  h:'왕이 신하들과 나라의 큰 행사를 치르던, 경복궁에서 가장 으뜸가는 건물로 가세요.'},
-  {k:'gyeonghoe',l:'경회루',  i:'🌊',x:7, y:6,  h:'연못 위에 세워져 외국 사신을 맞이하고 잔치를 열던 누각으로 가세요.'},
+  {k:'gyeonghoe',l:'경회루',  i:'🌊',x:7, y:8,  h:'연못 위에 세워져 외국 사신을 맞이하고 잔치를 열던 누각으로 가세요.'},
   {k:'gate',     l:'광화문',  i:'🚪',x:22,y:16, h:'경복궁으로 들어가는 남쪽의 큰 정문으로 가세요.'},
   {k:'angbu',    l:'앙부일구',i:'☀️',x:21,y:12, h:'솥처럼 오목한 그릇에 비친 그림자로 시각을 알려 주던 해시계를 찾아가세요.'},
   {k:'chugu',    l:'측우기',  i:'🌧️',x:29,y:12, h:'비가 얼마나 내렸는지 재던 과학 기구를 찾아가세요.'},
@@ -578,7 +594,8 @@ function ensureMap(){ if(!WORLD0.base){ WORLD0.base=renderMap(); WORLD0.roof=ren
 /* ---- 사람 그리기 (감정 표현 포함) ---- */
 const EMOJI = {1:'💃',2:'🎉',3:'💖',4:'👋'};
 function shade(hex,f){ const n=parseInt(hex.slice(1),16); let r=n>>16,g=n>>8&255,b=n&255; r=Math.round(r*f); g=Math.round(g*f); b=Math.round(b*f); return `rgb(${Math.min(255,r)},${Math.min(255,g)},${Math.min(255,b)})`; }
-function drawPerson(ctx,x,y,col,dir,walk,t,num,mine,emo,eAge){
+function drawPerson(ctx,x,y,col,dir,walk,t,num,mine,emo,eAge,hair){
+  hair=hair|0;
   // emo: 1 춤, 2 점프, 3 하트, 4 손 흔들기 / eAge: 시작 뒤 지난 시간(초)
   let ox=0, oy=0, rot=0, arm=0;
   if(emo===1){ ox=Math.sin(eAge*10)*5; rot=Math.sin(eAge*10)*.22; dir=Math.floor(eAge*4)%2?1:2; }
@@ -600,9 +617,26 @@ function drawPerson(ctx,x,y,col,dir,walk,t,num,mine,emo,eAge){
   const hy=by-34;
   ctx.fillStyle='#f6d2b0'; ctx.beginPath(); ctx.arc(x,hy,11,0,7); ctx.fill();
   ctx.fillStyle='#1f1a17';
-  if(dir===3){ ctx.beginPath(); ctx.arc(x,hy-1,11.5,0,7); ctx.fill(); }
-  else { ctx.beginPath(); ctx.arc(x,hy-3,11.5,Math.PI,0); ctx.fill(); ctx.fillRect(x-11.5,hy-3,4,6); ctx.fillRect(x+7.5,hy-3,4,6); }
-  ctx.beginPath(); ctx.arc(x,hy-14,4.5,0,7); ctx.fill();
+  const side = hair===2||hair===5 ? 11 : 6;           // 단발은 옆머리가 길어요
+  if(dir===3){ ctx.beginPath(); ctx.arc(x,hy-1,11.5,0,7); ctx.fill(); if(side>6) ctx.fillRect(x-11.5,hy,23,8); }
+  else { ctx.beginPath(); ctx.arc(x,hy-3,11.5,Math.PI,0); ctx.fill(); ctx.fillRect(x-11.5,hy-3,4,side); ctx.fillRect(x+7.5,hy-3,4,side); }
+  if(hair===0){ ctx.beginPath(); ctx.arc(x,hy-14,4.5,0,7); ctx.fill(); }                       // 상투
+  if(hair===1){ // 댕기머리: 뒤로 땋은 머리 + 빨간 댕기
+    const bx = dir===1?x+9:dir===2?x-9:x;
+    for(let i=0;i<4;i++){ ctx.beginPath(); ctx.arc(bx,hy+6+i*5,3.6-i*.3,0,7); ctx.fill(); }
+    ctx.fillStyle='#d8403b'; ctx.beginPath(); ctx.moveTo(bx-5,hy+25); ctx.lineTo(bx+5,hy+25); ctx.lineTo(bx+3,hy+33); ctx.lineTo(bx-3,hy+33); ctx.fill(); }
+  if(hair===3){ // 갓
+    ctx.fillStyle='rgba(20,16,14,.92)'; ctx.beginPath(); ctx.ellipse(x,hy-9,19,4.5,0,0,7); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(x-7,hy-23,14,15,[5,5,1,1]); ctx.fill();
+    ctx.strokeStyle='#1f1a17'; ctx.lineWidth=1; if(dir!==3){ ctx.beginPath(); ctx.moveTo(x-9,hy-8); ctx.lineTo(x-6,hy+9); ctx.moveTo(x+9,hy-8); ctx.lineTo(x+6,hy+9); ctx.stroke(); } }
+  if(hair===4){ // 족두리
+    ctx.fillStyle='#1f1a17'; ctx.beginPath(); ctx.moveTo(x-8,hy-10); ctx.lineTo(x+8,hy-10); ctx.lineTo(x+5,hy-21); ctx.lineTo(x-5,hy-21); ctx.fill();
+    ['#f0bf2a','#d8403b','#3f9be0'].forEach((c,i)=>{ ctx.fillStyle=c; ctx.beginPath(); ctx.arc(x-4+i*4,hy-16+(i===1?-3:0),2,0,7); ctx.fill(); });
+    ctx.fillStyle='#f0bf2a'; ctx.beginPath(); ctx.arc(x,hy-23,2.2,0,7); ctx.fill(); }
+  if(hair===5){ // 꽃핀
+    const fx = dir===2?x-8:x+8;
+    for(let i=0;i<5;i++){ const a=i*1.2566; ctx.fillStyle='#ff7eb0'; ctx.beginPath(); ctx.arc(fx+Math.cos(a)*3.4,hy-8+Math.sin(a)*3.4,2.6,0,7); ctx.fill(); }
+    ctx.fillStyle='#ffd34d'; ctx.beginPath(); ctx.arc(fx,hy-8,2,0,7); ctx.fill(); }
   if(dir!==3){ const ex = dir===1?-3:dir===2?3:0; ctx.fillStyle='#1f1a17';
     if(emo){ ctx.strokeStyle='#1f1a17'; ctx.lineWidth=1.8; ctx.beginPath(); ctx.arc(x-4+ex,hy+2.5,2.2,Math.PI*1.1,Math.PI*1.9); ctx.stroke(); ctx.beginPath(); ctx.arc(x+4+ex,hy+2.5,2.2,Math.PI*1.1,Math.PI*1.9); ctx.stroke(); }
     else { ctx.fillRect(x-5+ex,hy,2.6,3.2); ctx.fillRect(x+3+ex,hy,2.6,3.2); }
@@ -611,8 +645,9 @@ function drawPerson(ctx,x,y,col,dir,walk,t,num,mine,emo,eAge){
   x=X0+ox; const hyw=Y0+oy+hy;
   const tag=String(num); ctx.font='bold 13px "Black Han Sans","Gowun Dodum"'; const tw=Math.max(24,ctx.measureText(tag).width+12);
   ctx.fillStyle=mine?'#f6c933':'rgba(255,255,255,.95)'; ctx.strokeStyle='#2a1d12'; ctx.lineWidth=2;
-  ctx.beginPath(); ctx.roundRect(x-tw/2,hyw-36,tw,17,8); ctx.fill(); ctx.stroke();
-  ctx.fillStyle='#2a1d12'; ctx.textAlign='center'; ctx.fillText(tag,x,hyw-23);
+  const ty0 = hair===3||hair===4 ? hyw-44 : hyw-36;
+  ctx.beginPath(); ctx.roundRect(x-tw/2,ty0,tw,17,8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#2a1d12'; ctx.textAlign='center'; ctx.fillText(tag,x,ty0+13);
   if(mine&&!emo){ ctx.fillStyle='#f6c933'; ctx.beginPath(); ctx.moveTo(x-6,hyw-46-Math.sin(t*5)*3); ctx.lineTo(x+6,hyw-46-Math.sin(t*5)*3); ctx.lineTo(x,hyw-39-Math.sin(t*5)*3); ctx.fill(); }
   if(emo){
     const k=Math.min(1,eAge*5), fl=hyw-52-eAge*6;
@@ -682,7 +717,7 @@ const fixM = m => { m=Object.assign(clone(SAMPLE_M),m||{}); m.hints=Object.assig
 function teacher(){
   ensureMap();
   $('teacher').classList.remove('hide');
-  const stuUrl = location.href.replace(/#.*$/,'');
+  const stuUrl = location.origin + location.pathname;
   $('tUrl').textContent = stuUrl;
   try{ new QRCode($('qr'),{text:stuUrl,width:96,height:96,correctLevel:QRCode.CorrectLevel.M}); }catch(e){ $('qr').classList.add('hide'); }
 
@@ -781,16 +816,16 @@ function teacher(){
   const drawPeople=(ctx,z,dt,t)=>Object.entries(P).filter(([k,p])=>(p.z||0)===z).sort((a,b)=>a[1].y-b[1].y).forEach(([k,p])=>{
     const f=1-Math.exp(-dt*10); p.rx+=(p.x-p.rx)*f; p.ry+=(p.y-p.ry)*f; const mv=Math.abs(p.x-p.rx)+Math.abs(p.y-p.ry)>1.5;
     const ea=(now()-(p.et||0))/1000, emo=p.e&&ea>=0&&ea<EMOTE_MS/1000?p.e:0;
-    drawPerson(ctx,p.rx,p.ry,p.c||'#999',p.d||0,mv,t,k,!!(S[k]&&S[k].r===G.round&&S[k].win),emo,ea); });
+    drawPerson(ctx,p.rx,p.ry,p.c||'#999',p.d||0,mv,t,k,!!(S[k]&&S[k].r===G.round&&S[k].win),emo,ea,p.h); });
   function loop(tm){
     const dt=Math.min(.1,(tm-last)/1000); last=tm; const t=tm/1000;
     const playing = G.state==='play'||G.state==='end';
     tx.setTransform(SC,0,0,SC,0,0);
     tx.drawImage(WORLD0.base,0,0);
     if(playing) drawPortal(tx,PORTAL.x,PORTAL.y,t,'포털');
+    STATIONS.forEach(s=>drawStation(tx,s,t,0,0));
     drawPeople(tx,0,dt,t);
     tx.drawImage(WORLD0.roof,0,0);
-    STATIONS.forEach(s=>drawStation(tx,s,t,0,0));
     if(playing && MAZE){
       if(mc.width!==MAZE.w*T*SC){ mc.width=MAZE.w*T*SC; mc.height=MAZE.h*T*SC; }
       mx.setTransform(SC,0,0,SC,0,0); mx.drawImage(MAZE.base,0,0);
@@ -876,9 +911,19 @@ function student(){
   $('join').classList.remove('hide');
   let color = COLORS[rint(0,COLORS.length-1)];
   try{ const c=localStorage.getItem('pqColor'); if(COLORS.includes(c)) color=c; }catch(e){}
-  $('jColors').innerHTML = COLORS.map(c=>`<button style="background:${c}" data-c="${c}" aria-label="색깔"></button>`).join('');
-  const markColor=()=>$('jColors').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c===color));
-  $('jColors').onclick=e=>{ if(e.target.dataset.c){ color=e.target.dataset.c; markColor(); } }; markColor();
+  let hair = rint(0,HAIRS.length-1);
+  try{ const h=Number(localStorage.getItem('pqHair')); if(localStorage.getItem('pqHair')!==null && h>=0 && h<HAIRS.length) hair=h; }catch(e){}
+  $('jColors').innerHTML = COLORS.map(c=>`<button style="background:${c}" data-c="${c}" aria-label="옷 색깔"></button>`).join('');
+  $('jHairs').innerHTML = HAIRS.map((n,i)=>`<button data-h="${i}" aria-label="${n}"><canvas width="96" height="104"></canvas>${n}</button>`).join('');
+  const drawLook=(cv,h,big)=>{ const c=cv.getContext('2d'); c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,cv.width,cv.height); const s=big?3.4:1.85; c.setTransform(s,0,0,s,cv.width/2,cv.height-(big?26:12)); drawPerson(c,0,0,color,0,false,0,big?'나':'',false,0,0,h); };
+  const markColor=()=>{
+    $('jColors').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c===color));
+    $('jHairs').querySelectorAll('button').forEach(b=>{ b.classList.toggle('on',Number(b.dataset.h)===hair); drawLook(b.querySelector('canvas'),Number(b.dataset.h),false); });
+    drawLook($('jPrev'),hair,true);
+  };
+  $('jColors').onclick=e=>{ if(e.target.dataset.c){ color=e.target.dataset.c; markColor(); } };
+  $('jHairs').onclick=e=>{ const b=e.target.closest('button'); if(b&&b.dataset.h!=null){ hair=Number(b.dataset.h); markColor(); } };
+  markColor(); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(markColor);
   try{ const r=JSON.parse(sessionStorage.getItem('pqMe')); if(r){ $('jCode').value=r.code; $('jNum').value=r.num; } }catch(e){}
   ['jCode','jNum'].forEach(id=>$(id).addEventListener('input',e=>e.target.value=e.target.value.replace(/\D/g,'')));
   $('jNum').addEventListener('keydown',e=>{ if(e.key==='Enter') $('jGo').click(); });
@@ -896,12 +941,12 @@ function student(){
       const p=(await db.ref(ROOT+'/'+code+'/pos/'+num).once('value')).val();
       if(p && p.id!==myId && now()-(p.t||0)<15000){ $('jMsg').textContent=num+'번은 이미 들어와 있어요. 번호를 확인해 주세요.'; $('jGo').disabled=false; return; }
     }catch(e){ $('jMsg').textContent='연결이 안 돼요. 다시 눌러 주세요.'; $('jGo').disabled=false; return; }
-    try{ localStorage.setItem('pqColor',color); sessionStorage.setItem('pqMe',JSON.stringify({code,num})); }catch(e){}
-    play(code,num,color,myId);
+    try{ localStorage.setItem('pqColor',color); localStorage.setItem('pqHair',hair); sessionStorage.setItem('pqMe',JSON.stringify({code,num})); }catch(e){}
+    play(code,num,color,myId,hair);
   };
 }
 
-function play(code,num,color,myId){
+function play(code,num,color,myId,hair){
   ensureMap();
   $('join').classList.add('hide'); $('game').classList.remove('hide');
   $('hNo').textContent=num+'번';
@@ -965,7 +1010,7 @@ function play(code,num,color,myId){
     if(!force && t-lastSent<200) return;
     if(!force && Math.round(me.x)===lastX && Math.round(me.y)===lastY && t-lastBeat<4000) return;
     lastSent=t; lastBeat=t; lastX=Math.round(me.x); lastY=Math.round(me.y);
-    const p={x:lastX,y:lastY,c:color,d:me.d,id:myId,z:WZ.main?0:1,t:firebase.database.ServerValue.TIMESTAMP};
+    const p={x:lastX,y:lastY,c:color,h:hair,d:me.d,id:myId,z:WZ.main?0:1,t:firebase.database.ServerValue.TIMESTAMP};
     if(me.e && now()-me.et<EMOTE_MS){ p.e=me.e; p.et=me.et; }
     posRef.set(p);
   }
@@ -1181,16 +1226,16 @@ function play(code,num,color,myId){
     const zNow=WZ.main?0:1, playing=G.state==='play'||G.state==='end';
     if(WZ.main && playing && R.step>=NSTEP && !R.z) drawPortal(ctx,PORTAL.x,PORTAL.y,t,'미로로!');
     if(!WZ.main) WZ.rooms.forEach(r=>drawChest(ctx,r.x,r.y+8,R.wc.includes(r.k)?2:(R.win&&r.k===G.m.room)||(G.state==='end'&&r.k===G.m.room)?1:0,t));
+    const tg=target(), lk=lockUntil-now();
+    if(WZ.main) STATIONS.forEach((s,i)=>drawStation(ctx,s,t,R.ord.slice(0,R.step).includes(i)?1:(i===tg&&lk>0?2:0),lk));
     const list=[];
     for(const k in others){ const p=others[k]; if((p.z||0)!==zNow) continue; const f=1-Math.exp(-dt*12); p.rx+=(p.x-p.rx)*f; p.ry+=(p.y-p.ry)*f;
-      const ea=(now()-(p.et||0))/1000; list.push({x:p.rx,y:p.ry,c:p.c||'#999',d:p.d||0,m:Math.abs(p.x-p.rx)+Math.abs(p.y-p.ry)>1.2,no:k,mine:false,e:p.e&&ea>=0&&ea<EMOTE_MS/1000?p.e:0,ea}); }
+      const ea=(now()-(p.et||0))/1000; list.push({x:p.rx,y:p.ry,c:p.c||'#999',h:p.h,d:p.d||0,m:Math.abs(p.x-p.rx)+Math.abs(p.y-p.ry)>1.2,no:k,mine:false,e:p.e&&ea>=0&&ea<EMOTE_MS/1000?p.e:0,ea}); }
     const mea=(now()-me.et)/1000;
-    list.push({x:me.x,y:me.y,c:color,d:me.d,m:me.m,no:num,mine:true,e:me.e&&mea<EMOTE_MS/1000?me.e:0,ea:mea});
-    list.sort((a,b)=>a.y-b.y).forEach(p=>drawPerson(ctx,p.x,p.y,p.c,p.d,p.m,t,p.no,p.mine,p.e,p.ea));
+    list.push({x:me.x,y:me.y,c:color,h:hair,d:me.d,m:me.m,no:num,mine:true,e:me.e&&mea<EMOTE_MS/1000?me.e:0,ea:mea});
+    list.sort((a,b)=>a.y-b.y).forEach(p=>drawPerson(ctx,p.x,p.y,p.c,p.d,p.m,t,p.no,p.mine,p.e,p.ea,p.h));
     if(WZ.main){
       ctx.drawImage(WZ.roof,0,0);
-      const tg=target(), lk=lockUntil-now();
-      STATIONS.forEach((s,i)=>drawStation(ctx,s,t,R.ord.slice(0,R.step).includes(i)?1:(i===tg&&lk>0?2:0),lk));
     } else if(!R.win && G.state==='play'){
       // 어두운 미로: 내 주변만 보여요
       ctx.setTransform(DPR,0,0,DPR,0,0);
