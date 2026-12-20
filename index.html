@@ -309,7 +309,7 @@ textarea{width:100%;min-height:140px;border:3px solid var(--line);border-radius:
     <div class="card" style="margin-bottom:14px">
       <h3 style="font-size:24px">③ 보물섬과 보물</h3>
       <p class="mut" style="margin:4px 0 8px;font-size:15px">학생이 10곳을 모두 풀면 <b>보물 힌트 카드</b> 한 장을 얻어요. 힌트는 자기 화면에만 보여서 모둠원끼리 말로 나눠야 해요. 힌트는 모둠원 수에 맞춰 자동으로 만들어지고, <b>모둠 힌트를 모두 합쳐야</b> 보물섬의 후보 장소 8곳(정자·큰 소나무·돌탑·꽃밭·대나무 숲·장승·큰 바위·초가집) 중 한 곳만 남아요. 모둠마다 보물 자리가 달라요.<br>
-      모둠원 모두 카드를 얻으면 포털이 열려요. 보물섬에서 장소를 파 보고, 틀리면 10초 뒤에 다시 팔 수 있어요. 보물을 찾으면 모둠 전체가 시상대로 올라가요.</p>
+      모둠원 모두 카드를 얻으면 포털이 열려요. 보물섬에서는 <b>모둠원 모두 한 장소에 모여야</b> 파 볼 수 있고, 틀리면 모둠 전체가 20초 동안 다시 팔 수 없어요. 보물을 찾으면 모둠 전체가 시상대로 올라가요.</p>
       <div class="row"><label class="lbl" for="mItem">찾을 보물</label><input id="mItem" style="flex:1;max-width:320px" placeholder="예: 👑 옥새"></div>
     </div>
 
@@ -695,7 +695,7 @@ function ensureMaze(seed,style,mapId,GN){
 }
 /* 보물섬 후보 장소 8곳 */
 const MARKS=[{k:'pav',n:'정자',kind:'roof'},{k:'pine',n:'큰 소나무',kind:'tree'},{k:'tower',n:'돌탑',kind:'stone'},{k:'flower',n:'꽃밭',kind:'none'},{k:'bamboo',n:'대나무 숲',kind:'tree'},{k:'jang',n:'장승',kind:'none'},{k:'rock',n:'큰 바위',kind:'stone'},{k:'hut',n:'초가집',kind:'roof'}];
-const DIG_LOCK = 10000;
+const DIG_LOCK = 20000, GATHER_R = 46;
 function buildIsland(seed,GN){
   const w=44, h=30, sx=22, sy=17;
   const inPodium=(x,y)=>x>=15&&x<=29&&y<=9;
@@ -1527,7 +1527,7 @@ function play(code,num,color,myId,hair,grp){
   let G={state:'lobby'}, others={}, allSt={}, GRP={};
   // 내 기록: ord 장소 순서, qi 문제 번호, hi 힌트 번호, op 보기 순서, step 찾은 장소 수, z 0 큰 지도/1 보물섬, tr 틀린 횟수
   let R=null, FRC={};
-  let lockUntil=0, digUntil=0, round=null, modal=null, ended=false, inside=null, insideMark=null, help=0, wasDone=false, wasWin=false, onPodium=false, cardAsked=false;
+  let lockUntil=0, round=null, modal=null, ended=false, inside=null, insideMark=null, help=0, wasDone=false, wasWin=false, onPodium=false, cardAsked=false;
   function fresh(g,n){
     const rnd=mulberry(((g.seed||1)^Math.imul(n,2654435761))>>>0);
     const ord=shuffle([...Array(NSTEP).keys()],rnd);
@@ -1593,7 +1593,7 @@ function play(code,num,color,myId,hair,grp){
     setMainMap(((g.state==='play'||g.state==='end')&&g.m&&g.m.map)||g.map||'joseon');
     if(g.round!==round){
       const first = round===null;
-      round=g.round; G=g; R=fresh(g,num); FRC={}; lockUntil=0; digUntil=0; ended=false; inside=null; insideMark=null; help=0; wasDone=false; wasWin=false; cardAsked=false;
+      round=g.round; G=g; R=fresh(g,num); FRC={}; lockUntil=0; ended=false; inside=null; insideMark=null; help=0; wasDone=false; wasWin=false; cardAsked=false;
       if(!WZ.main) goMain();
       $('endModal').classList.add('hide'); closeAll();
       if(g.seed&&g.m) ensureMaze(g.seed,g.m.maze,g.m.map,g.groups);
@@ -1656,9 +1656,9 @@ function play(code,num,color,myId,hair,grp){
     const bn=$('banner');
     if(G.state==='play'){
       bn.classList.remove('hide');
-      const dl=digUntil-now();
+      const dl=(myG().lock||0)-now();
       if(won()) bn.innerHTML=`🏆 ${esc(item())}을(를) 찾았어요! <b>${grpRank(grp)}등</b> · 시상대에서 춤추며 기다려요 (1~4)`;
-      else if(R.z) bn.innerHTML = dl>0 ? `⏳ ${Math.ceil(dl/1000)}초 뒤에 다시 팔 수 있어요` : `🔎 모둠 친구들과 <b>힌트를 말로 나누고</b> 보물이 묻힌 곳을 추리해서 파 보세요! (Tab: 내 힌트)`;
+      else if(R.z) bn.innerHTML = dl>0 ? `⏳ 틀렸어요! 모둠 모두 <b>${Math.ceil(dl/1000)}초</b> 뒤에 다시 팔 수 있어요 — 힌트를 다시 맞춰 봐요` : `🔎 <b>힌트를 말로 나누고</b> 추리한 곳에 <b>모둠원 모두 모여서</b> 파 보세요! (Tab: 내 힌트)`;
       else if(R.step>=NSTEP && groupDone()) bn.innerHTML='🃏 <b>모둠 힌트 완성!</b> 출발한 곳 바로 아래 보라색 포털로 들어가세요';
       else if(R.step>=NSTEP){
         if(help){ const FR=frOf(help), fs=stepOf(help); bn.innerHTML=`🤝 <b>${help}번 친구의 ${fs+1}번째 장소</b> ${esc(hintOf(FR.ord[fs],FR))}`; }
@@ -1787,33 +1787,55 @@ function play(code,num,color,myId,hair,grp){
     saveSt(); hud();
   }
 
-  /* --- 보물섬: 장소 파 보기 --- */
+  /* --- 보물섬: 장소 파 보기 (모둠원 모두 모여야 해요) --- */
+  function gatherAt(mk){
+    const fx=mk.x, fy=mk.y+16, need=[], here=[];
+    members().forEach(n=>{
+      if(n===num){ need.push(n); if(!WZ.main && Math.hypot(me.x-fx,me.y-fy)<GATHER_R) here.push(n); return; }
+      const p=others[n]; if(!p) return; // 접속하지 않은 친구는 빼요
+      need.push(n); if((p.z||0)===1 && Math.hypot(p.x-fx,p.y-fy)<GATHER_R) here.push(n);
+    });
+    return {need,here};
+  }
   function openDig(mk){
-    const miss=myG().miss||{};
     modal={k:'dig',mk}; freeze();
     $('qNo').textContent='🔎 '+mk.n; $('qTry').textContent=grp+'모둠';
     $('qMsg').innerHTML=''; $('qMsg').style.color='';
-    const dl=digUntil-now();
-    if(miss[mk.i]){ $('qText').textContent=`'${mk.n}'은(는) 우리 모둠이 이미 파 봤는데 아무것도 없었어요.`; $('qArea').innerHTML=''; }
-    else if(dl>0){ $('qText').textContent=`${Math.ceil(dl/1000)}초 뒤에 다시 팔 수 있어요. 그동안 힌트를 다시 생각해 봐요!`; $('qArea').innerHTML=''; }
-    else { $('qText').textContent=`'${mk.n}'에 보물이 묻혀 있을까요? 모둠 친구들과 힌트를 맞춰 보고 파 보세요.`;
-      $('qArea').innerHTML='<div class="row" style="justify-content:center"><button class="pri" id="digGo" style="font-size:24px;min-width:180px">⛏️ 파 보기</button></div>';
-      $('digGo').onclick=()=>dig(mk); }
+    $('qText').textContent=`'${mk.n}'에 보물이 묻혀 있을까요?`;
+    $('qArea').innerHTML='<div id="digSt" class="clue" style="font-size:18px;margin-bottom:10px"></div><div class="row" style="justify-content:center"><button class="pri" id="digGo" style="font-size:24px;min-width:180px">⛏️ 파 보기</button></div>';
+    $('digGo').onclick=()=>dig(mk);
     $('qClose').textContent='닫기 (Esc)';
     $('qModal').classList.remove('hide');
+    updDig();
+  }
+  let digBusy=false;
+  function updDig(){
+    if(!modal||modal.k!=='dig'||digBusy) return;
+    const mk=modal.mk, miss=myG().miss||{}, dl=(myG().lock||0)-now(), st=$('digSt'), b=$('digGo'); if(!st||!b) return;
+    if(won()){ st.textContent='우리 모둠은 이미 보물을 찾았어요!'; b.disabled=true; return; }
+    if(miss[mk.i]){ st.innerHTML=`✖ '${esc(mk.n)}'은(는) 우리 모둠이 이미 파 봤는데 아무것도 없었어요.`; b.disabled=true; return; }
+    const {need,here}=gatherAt(mk), away=need.filter(n=>!here.includes(n));
+    let h=`👥 모인 모둠원 <b>${here.length}/${need.length}명</b>`+(away.length?` · 아직 안 온 친구: <b>${away.map(n=>n+'번').join(', ')}</b>`:' · 모두 모였어요!');
+    if(dl>0) h+=`<br>⏳ 틀린 곳을 파서 모둠 모두 <b>${Math.ceil(dl/1000)}초</b> 뒤에 다시 팔 수 있어요.`;
+    else if(away.length) h+='<br>모둠원 모두 이 동그라미 안에 모여야 팔 수 있어요. 어디를 팔지 먼저 의논해요!';
+    if(st.innerHTML!==h) st.innerHTML=h;
+    b.disabled = dl>0 || away.length>0;
   }
   function dig(mk){
     if(!modal||modal.k!=='dig'||won()) return;
-    $('digGo').disabled=true;
+    const {need,here}=gatherAt(mk); if(here.length<need.length||(myG().lock||0)>now()) { updDig(); return; }
+    digBusy=true; $('digGo').disabled=true;
     const I=isle(), right = I && treasureOf(I,grp,G.seed)===mk.i;
     if(right){
       $('qMsg').style.color='var(--ok)'; $('qMsg').innerHTML=`⛏️ 툭! <b>${esc(item())}</b>을(를) 찾았어요! 🎉`;
       ref.child('grp/'+grp+'/win').transaction(w=>w||now());
+      setTimeout(()=>{ digBusy=false; },1500);
     } else {
-      digUntil=now()+DIG_LOCK; R.tr++; saveSt(); beep(170,.35);
+      R.tr++; saveSt(); beep(170,.35);
       ref.child('grp/'+grp+'/miss/'+mk.i).set(num);
-      $('qMsg').style.color='var(--red)'; $('qMsg').textContent='⛏️ 텅… 여기는 아니에요. 10초 뒤에 다시 팔 수 있어요.';
-      setTimeout(()=>{ if(modal&&modal.k==='dig') closeAll(); hud(); },1600);
+      ref.child('grp/'+grp+'/lock').set(now()+DIG_LOCK);
+      $('qMsg').style.color='var(--red)'; $('qMsg').textContent=`⛏️ 텅… 여기는 아니에요. 모둠 모두 ${DIG_LOCK/1000}초 뒤에 다시 팔 수 있어요.`;
+      setTimeout(()=>{ digBusy=false; if(modal&&modal.k==='dig') closeAll(); hud(); },1800);
     }
   }
 
@@ -1895,7 +1917,8 @@ function play(code,num,color,myId,hair,grp){
         else if(!near && insideMark!==null){ const mk=WZ.marks[insideMark]; if(!mk||Math.hypot(me.x-mk.x,me.y-(mk.y+16))>40) insideMark=null; }
       }
     }
-    const dl=Math.ceil((digUntil-now())/1000); if(dl!==lastDl){ lastDl=dl; hud(); }
+    const dl=Math.ceil(((myG().lock||0)-now())/1000); if(dl!==lastDl){ lastDl=dl; hud(); }
+    if(modal&&modal.k==='dig'&&tm-(frame._u||0)>250){ frame._u=tm; updDig(); }
     if(G.state==='play'){ const left=G.endAt-now(); $('hTime').textContent=fmt(left); $('hTime').classList.toggle('low',left<60000); if(left<=0 && !ended) showEnd(); }
 
     const WW=WZ.w*T, WH=WZ.h*T;
