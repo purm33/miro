@@ -308,7 +308,7 @@ textarea{width:100%;min-height:140px;border:3px solid var(--line);border-radius:
 
     <div class="card" style="margin-bottom:14px">
       <h3 style="font-size:24px">③ 보물섬과 보물</h3>
-      <p class="mut" style="margin:4px 0 8px;font-size:15px">학생이 10곳을 모두 풀면 <b>보물 힌트 카드</b> 한 장을 얻어요. 힌트는 자기 화면에만 보여서 모둠원끼리 말로 나눠야 해요. 힌트는 모둠원 수에 맞춰 자동으로 만들어지고, <b>모둠 힌트를 모두 합쳐야</b> 보물섬의 후보 장소 8곳(정자·큰 소나무·돌탑·꽃밭·대나무 숲·장승·큰 바위·초가집) 중 한 곳만 남아요. 모둠마다 보물 자리가 달라요.<br>
+      <p class="mut" style="margin:4px 0 8px;font-size:15px">학생이 10곳을 모두 풀면 <b>보물 힌트 카드</b> 한 장을 얻어요. 힌트는 자기 화면에만 보여서 모둠원끼리 말로 나눠야 해요. 힌트는 모둠원 수에 맞춰 자동으로 만들어지고, <b>모둠 힌트를 모두 합쳐야</b> 보물섬의 후보 장소 <b>12곳</b> 중 한 곳만 남아요. 힌트에는 "보물은 돌탑보다 북쪽에 있어요"처럼 장소끼리 비교하는 것도 섞여서 지도를 보며 추리해야 해요. 모둠마다 보물 자리가 달라요.<br>
       모둠원 모두 카드를 얻으면 포털이 열려요. 보물섬에서는 <b>모둠원 모두 한 장소에 모여야</b> 파 볼 수 있고, 틀리면 모둠 전체가 20초 동안 다시 팔 수 없어요. 보물을 찾으면 모둠 전체가 시상대로 올라가요.</p>
       <div class="row"><label class="lbl" for="mItem">찾을 보물</label><input id="mItem" style="flex:1;max-width:320px" placeholder="예: 👑 옥새"></div>
     </div>
@@ -694,7 +694,8 @@ function ensureMaze(seed,style,mapId,GN){
   return MAZE;
 }
 /* 보물섬 후보 장소 8곳 */
-const MARKS=[{k:'pav',n:'정자',kind:'roof'},{k:'pine',n:'큰 소나무',kind:'tree'},{k:'tower',n:'돌탑',kind:'stone'},{k:'flower',n:'꽃밭',kind:'none'},{k:'bamboo',n:'대나무 숲',kind:'tree'},{k:'jang',n:'장승',kind:'none'},{k:'rock',n:'큰 바위',kind:'stone'},{k:'hut',n:'초가집',kind:'roof'}];
+const MARKS=[{k:'pav',n:'정자',kind:'roof'},{k:'pine',n:'큰 소나무',kind:'tree'},{k:'tower',n:'돌탑',kind:'stone'},{k:'flower',n:'꽃밭',kind:'none'},{k:'bamboo',n:'대나무 숲',kind:'tree'},{k:'jang',n:'장승',kind:'none'},{k:'rock',n:'큰 바위',kind:'stone'},{k:'hut',n:'초가집',kind:'roof'},{k:'zelkova',n:'느티나무',kind:'tree'},{k:'well',n:'우물',kind:'stone'},{k:'lookout',n:'원두막',kind:'roof'},{k:'scare',n:'허수아비',kind:'none'}];
+const josa=(w,a,b)=>{ const c=w.charCodeAt(w.length-1); return w+((c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b); };
 const DIG_LOCK = 20000, GATHER_R = 46;
 function buildIsland(seed,GN){
   const w=44, h=30, sx=22, sy=17;
@@ -705,18 +706,18 @@ function buildIsland(seed,GN){
     g=[]; for(let y=0;y<h;y++) g.push(new Array(w).fill(PA));
     for(let x=0;x<w;x++){ g[0][x]=TR; g[h-1][x]=TR; if(rnd()<.5) g[1][x]=TR; if(rnd()<.5) g[h-2][x]=TR; }
     for(let y=0;y<h;y++){ g[y][0]=TR; g[y][w-1]=TR; if(rnd()<.5) g[y][1]=TR; if(rnd()<.5) g[y][w-2]=TR; }
-    for(let k=0;k<46;k++){ const cw=1+Math.floor(rnd()*3), ch=1+Math.floor(rnd()*2), x=2+Math.floor(rnd()*(w-4-cw)), y=2+Math.floor(rnd()*(h-4-ch)); if(Math.abs(x-sx)<5&&Math.abs(y-sy)<4) continue; if(inPodium(x,y)||inPodium(x+cw,y)) continue; fillG(g,x,y,x+cw-1,y+ch-1,TR); }
+    for(let k=0;k<38;k++){ const cw=1+Math.floor(rnd()*3), ch=1+Math.floor(rnd()*2), x=2+Math.floor(rnd()*(w-4-cw)), y=2+Math.floor(rnd()*(h-4-ch)); if(Math.abs(x-sx)<5&&Math.abs(y-sy)<4) continue; if(inPodium(x,y)||inPodium(x+cw,y)) continue; fillG(g,x,y,x+cw-1,y+ch-1,TR); }
     fillG(g,15,1,29,9,PA); for(let x=15;x<=29;x++) g[0][x]=TR;
-    const types=shuffle([...Array(8).keys()],rnd), Q=[[-1,-1],[1,-1],[-1,1],[1,1]];
+    const types=shuffle([...Array(MARKS.length).keys()],rnd), Q=[[-1,-1],[1,-1],[-1,1],[1,1]], RING=[[5,10],[11,15],[16,40]];
     marks=[]; let fail=false;
-    for(let i=0;i<8;i++){
-      const [qx,qy]=Q[i%4], far=i>=4; let placed=null;
-      for(let a=0;a<80&&!placed;a++){
+    for(let i=0;i<MARKS.length;i++){
+      const [qx,qy]=Q[i%4], [r0,r1]=RING[Math.floor(i/4)]; let placed=null;
+      for(let a=0;a<160&&!placed;a++){
         const x=3+Math.floor(rnd()*(w-6)), y=3+Math.floor(rnd()*(h-6)), d=Math.abs(x-sx)+Math.abs(y-sy);
-        if(Math.sign(x-sx)!==qx||Math.sign(y-sy)!==qy||Math.abs(x-sx)<3||Math.abs(y-sy)<2) continue;
+        if(Math.sign(x-sx)!==qx||Math.sign(y-sy)!==qy||Math.abs(x-sx)<2||Math.abs(y-sy)<2) continue;
         if(inPodium(x,y)||inPodium(x,y-2)) continue;
-        if(far ? d<14 : (d<6||d>12)) continue;
-        if(marks.some(m=>Math.abs(m.tx-x)+Math.abs(m.ty-y)<7)) continue;
+        if(d<r0||d>r1) continue;
+        if(marks.some(m=>Math.abs(m.tx-x)+Math.abs(m.ty-y)<6||(Math.abs(m.tx-x)<2&&Math.abs(m.ty-y)<4))) continue;
         placed={tx:x,ty:y};
       }
       if(!placed){ fail=true; break; }
@@ -724,7 +725,7 @@ function buildIsland(seed,GN){
     }
     if(fail) continue;
     marks.forEach(m=>fillG(g,m.tx-1,m.ty-1,m.tx+1,m.ty+1,PA));
-    shuffle(marks.map((_,i)=>i),rnd).slice(0,3).forEach(i=>{ const m=marks[i], sd=rnd()<.5?-1:1, x0=sd>0?m.tx+2:m.tx-4;
+    shuffle(marks.map((_,i)=>i),rnd).slice(0,4).forEach(i=>{ const m=marks[i], sd=rnd()<.5?-1:1, x0=sd>0?m.tx+2:m.tx-4;
       for(let y=m.ty-1;y<=m.ty;y++) for(let x=x0;x<x0+3;x++) if(x>1&&x<w-2&&y>1&&y<h-2&&!inPodium(x,y)&&Math.abs(x-sx)+Math.abs(y-sy)>4) g[y][x]=WA; });
     const dist=new Map(), q=[[sx,sy]]; dist.set(sx+','+sy,0);
     while(q.length){ const [x,y]=q.shift(), d=dist.get(x+','+y); [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{ const nx=x+dx, ny=y+dy, k=nx+','+ny; if(!dist.has(k)&&g[ny]&&g[ny][nx]===PA){ dist.set(k,d+1); q.push([nx,ny]); } }); }
@@ -732,7 +733,7 @@ function buildIsland(seed,GN){
     for(let y=0;y<h;y++) for(let x=0;x<w;x++) if(g[y][x]===PA && !dist.has(x+','+y)) g[y][x]=TR;
     break;
   }
-  const ds=marks.map(m=>Math.abs(m.tx-sx)+Math.abs(m.ty-sy)), med=ds.slice().sort((a,b)=>a-b)[3];
+  const ds=marks.map(m=>Math.abs(m.tx-sx)+Math.abs(m.ty-sy)), med=ds.slice().sort((a,b)=>a-b)[Math.floor(marks.length/2)-1];
   marks.forEach((m,i)=>{ m.i=i; m.x=m.tx*T+16; m.y=m.ty*T+18; m.east=m.tx>sx; m.north=m.ty<sy; m.far=ds[i]>med;
     m.water=false; for(let y=m.ty-3;y<=m.ty+3;y++) for(let x=m.tx-4;x<=m.tx+4;x++) if(g[y]&&g[y][x]===WA) m.water=true; });
   const cx=22*T+16;
@@ -757,28 +758,43 @@ const HPRED=[
   {t:'보물이 있는 곳에는 지붕이 없어요.', f:m=>m.kind!=='roof'}
 ];
 /* 모둠원 수(N)만큼 힌트를 만들어요: 모두 합쳐야 한 곳만 남게 */
+/* 힌트 후보: 특징 + 장소끼리 비교 + "○○에는 없어요" */
+function hintPool(I,L){
+  const M=I.marks, P=HPRED.map(p=>({t:p.t,f:p.f,w:0}));
+  const clearX=X=>M.every(m=>m===X||Math.abs(m.tx-X.tx)>=2), clearY=X=>M.every(m=>m===X||Math.abs(m.ty-X.ty)>=2);
+  M.forEach(X=>{ if(X===L) return;
+    if(clearX(X)){ P.push({t:`보물은 ${josa(X.n,'보다','보다')} 동쪽(오른쪽)에 있어요.`,f:m=>m!==X&&m.tx>X.tx,w:-1}); P.push({t:`보물은 ${josa(X.n,'보다','보다')} 서쪽(왼쪽)에 있어요.`,f:m=>m!==X&&m.tx<X.tx,w:-1}); }
+    if(clearY(X)){ P.push({t:`보물은 ${josa(X.n,'보다','보다')} 북쪽(위쪽)에 있어요.`,f:m=>m!==X&&m.ty<X.ty,w:-1}); P.push({t:`보물은 ${josa(X.n,'보다','보다')} 남쪽(아래쪽)에 있어요.`,f:m=>m!==X&&m.ty>X.ty,w:-1}); }
+    P.push({t:`보물은 ${josa(X.n,'에는','에는')} 없어요.`,f:m=>m!==X,w:3}); });
+  // 가장 가까운 장소 (헷갈리지 않을 때만)
+  const dist=(a,b)=>Math.hypot(a.tx-b.tx,a.ty-b.ty), near=m=>{ const o=M.filter(x=>x!==m).sort((a,b)=>dist(m,a)-dist(m,b)); return {n:o[0],ok:dist(m,o[1])>=dist(m,o[0])*1.3}; };
+  if(M.every(m=>near(m).ok)){ const nl=near(L).n; P.push({t:`보물에서 가장 가까운 장소는 ${josa(nl.n,'이에요','예요')}.`,f:m=>m!==nl&&near(m).n===nl,w:-1}); }
+  return P;
+}
 function makeHints(I,g,N,seed){
   const marks=I.marks, L=marks[treasureOf(I,g,seed)], rnd=mulberry((((seed|0)^Math.imul(g,7919))>>>0));
   N=Math.max(1,Math.min(6,N|0||1));
-  // 특징 힌트 + "○○에는 없어요" 힌트 (모둠원이 많을 때 모든 힌트가 꼭 필요하도록)
-  const P=HPRED.map(p=>({t:p.t,f:p.f,e:0})).concat(marks.filter(m=>m!==L).map(m=>({t:`보물은 ${m.n}에는 없어요.`,f:x=>x.i!==m.i,e:1})));
+  const P=hintPool(I,L);
   const tr=shuffle(P.map((_,i)=>i).filter(i=>P[i].f(L)),rnd);
-  const left=set=>marks.filter(m=>set.every(i=>P[i].f(m))).length;
-  const combos=(arr,n)=>{ const out=[]; const rec=(s,c)=>{ if(c.length===n){ out.push(c.slice()); return; } for(let i=s;i<arr.length;i++){ c.push(arr[i]); rec(i+1,c); c.pop(); } }; rec(0,[]); return out; };
-  let pick=null;
-  for(let n=Math.min(N,tr.length);n>=1&&!pick;n--){
-    let best=null, be=99;
-    for(const c of combos(tr,n)){ const e=c.reduce((a,i)=>a+P[i].e,0); if(e>=be) continue;
-      if(left(c)===1 && (n===1 || c.every((_,k)=>left(c.filter((_,j)=>j!==k))>1))){ best=c; be=e; if(e===0) break; } }
-    pick=best;
+  const masks=tr.map(i=>marks.reduce((a,m,k)=>a|(P[i].f(m)?1<<k:0),0)), Lb=1<<marks.indexOf(L);
+  const pc=x=>{ let c=0; while(x){ x&=x-1; c++; } return c; };
+  let best=null, bs=1e9, tries=0;
+  for(let n=Math.min(N,tr.length);n>=1&&!best;n--){
+    const c=[], rec=(s,acc)=>{ if(tries>250000) return;
+      if(c.length===n){ tries++; if(acc!==Lb) return;
+        for(let k=0;k<n;k++){ let a=(1<<marks.length)-1; for(let j=0;j<n;j++) if(j!==k) a&=masks[c[j]]; if(a===Lb) return; }
+        // 어렵게: 힌트 하나하나가 약할수록, 비교 힌트가 많을수록, "없어요"가 적을수록 좋아요
+        let sc=0; c.forEach(q=>{ sc+=P[tr[q]].w*2 - pc(masks[q]); }); if(sc<bs){ bs=sc; best=c.slice(); } return; }
+      for(let i=s;i<tr.length;i++){ const na=acc&masks[i]; if(pc(na)<1) continue; c.push(i); rec(i+1,na); c.pop(); } };
+    rec(0,(1<<marks.length)-1);
   }
   let cards;
-  if(pick){ cards=shuffle(pick.slice(),rnd).map(i=>P[i].t); }
+  if(best){ cards=shuffle(best.map(q=>P[tr[q]].t),rnd); }
   else { // 모둠원이 1명이면 힌트를 합쳐서 줘요
-    let base=null; for(let n=2;n<=tr.length&&!base;n++) for(const c of combos(tr.filter(i=>!P[i].e),n)){ if(left(c)===1){ base=c; break; } }
-    base=base||tr; cards=[...Array(N)].map(()=>[]); base.forEach((i,k)=>cards[k%N].push(P[i].t)); cards=cards.map(a=>a.join(' 그리고 '));
+    let acc=(1<<marks.length)-1; const base=[]; for(const q of tr.map((_,k)=>k).sort((a,b)=>pc(masks[a])-pc(masks[b]))){ if(acc===Lb) break; if((acc&masks[q])!==acc){ acc&=masks[q]; base.push(q); } }
+    cards=[...Array(N)].map(()=>[]); base.forEach((q,k)=>cards[k%N].push(P[tr[q]].t)); cards=cards.map(a=>a.join(' 그리고 '));
   }
-  const extra=tr.filter(i=>!(pick||[]).includes(i)&&!P[i].e).map(i=>P[i].t);
+  const used=new Set((best||[]).map(q=>P[tr[q]].t)), extra=tr.map(i=>P[i]).filter(p=>p.w<3&&!used.has(p.t)).map(p=>p.t);
   while(cards.length<6) cards.push(extra.length?extra[cards.length%extra.length]:cards[cards.length%cards.length]);
   return cards;
 }
@@ -792,6 +808,10 @@ function drawMark(ctx,m){
   else if(m.k==='bamboo'){ for(let i=-3;i<=3;i++){ const bx=x+i*7, bh=36+((i*13)&7)*3; ctx.fillStyle=i%2?'#6fae3c':'#5a9a30'; ctx.fillRect(bx-2,y+6-bh,5,bh); ctx.fillStyle='rgba(0,0,0,.2)'; for(let k=8;k<bh;k+=10) ctx.fillRect(bx-2,y+6-k,5,2); ctx.fillStyle='#7cc24a'; ctx.beginPath(); ctx.ellipse(bx+6,y+4-bh,7,3,.5,0,7); ctx.fill(); } }
   else if(m.k==='jang'){ [[-10,'#c8372d'],[10,'#2b4a7a']].forEach(([a,c])=>{ ctx.fillStyle='#9a6a3e'; ctx.fillRect(x+a-6,y-30,12,40); ctx.fillStyle=c; ctx.fillRect(x+a-7,y-36,14,9); ctx.fillStyle='#2a1d12'; ctx.fillRect(x+a-4,y-22,3,3); ctx.fillRect(x+a+1,y-22,3,3); ctx.fillStyle='#fff'; ctx.fillRect(x+a-4,y-13,8,3); }); }
   else if(m.k==='rock'){ ctx.fillStyle='#8b8a86'; ctx.beginPath(); ctx.moveTo(x-26,y+8); ctx.lineTo(x-20,y-16); ctx.lineTo(x-4,y-26); ctx.lineTo(x+16,y-20); ctx.lineTo(x+26,y+8); ctx.closePath(); ctx.fill(); ctx.fillStyle='rgba(255,255,255,.2)'; ctx.beginPath(); ctx.moveTo(x-16,y-12); ctx.lineTo(x-4,y-22); ctx.lineTo(x+4,y-12); ctx.fill(); }
+  else if(m.k==='zelkova'){ ctx.fillStyle='#6d4a2a'; ctx.fillRect(x-5,y-10,10,20); ctx.fillStyle='#3f8a3c'; [[0,-34,22],[-14,-24,14],[14,-24,14]].forEach(([a,b,r])=>{ ctx.beginPath(); ctx.arc(x+a,y+b,r,0,7); ctx.fill(); }); ctx.fillStyle='rgba(255,255,255,.15)'; ctx.beginPath(); ctx.arc(x-6,y-40,8,0,7); ctx.fill(); }
+  else if(m.k==='well'){ ctx.fillStyle='#8f8a80'; ctx.beginPath(); ctx.ellipse(x,y,20,10,0,0,7); ctx.fill(); ctx.fillStyle='#24486a'; ctx.beginPath(); ctx.ellipse(x,y-2,13,6,0,0,7); ctx.fill(); ctx.fillStyle='#6d4a2a'; ctx.fillRect(x-18,y-30,4,28); ctx.fillRect(x+14,y-30,4,28); ctx.fillRect(x-18,y-32,36,5); ctx.fillStyle='#a5713f'; ctx.fillRect(x-3,y-26,6,8); }
+  else if(m.k==='lookout'){ ctx.fillStyle='#8a5a33'; [-16,12].forEach(a=>ctx.fillRect(x+a,y-22,4,32)); ctx.fillStyle='#a5713f'; ctx.fillRect(x-20,y-24,40,6); ctx.fillStyle='#d9b45c'; ctx.beginPath(); ctx.moveTo(x-26,y-26); ctx.lineTo(x,y-46); ctx.lineTo(x+26,y-26); ctx.fill(); ctx.strokeStyle='#6d4a2a'; ctx.lineWidth=2; for(let k=0;k<4;k++){ ctx.beginPath(); ctx.moveTo(x+18,y+6-k*7); ctx.lineTo(x+26,y+6-k*7); ctx.stroke(); } }
+  else if(m.k==='scare'){ ctx.fillStyle='#8a5a33'; ctx.fillRect(x-2,y-30,4,40); ctx.fillRect(x-18,y-22,36,4); ctx.fillStyle='#c8372d'; ctx.fillRect(x-10,y-20,20,16); ctx.fillStyle='#f2d9a6'; ctx.beginPath(); ctx.arc(x,y-34,8,0,7); ctx.fill(); ctx.fillStyle='#d9b45c'; ctx.beginPath(); ctx.ellipse(x,y-41,13,4,0,0,7); ctx.fill(); ctx.fillStyle='#2a1d12'; ctx.fillRect(x-4,y-36,2,2); ctx.fillRect(x+2,y-36,2,2); }
   else if(m.k==='hut'){ ctx.fillStyle='#c9a77a'; ctx.fillRect(x-20,y-14,40,22); ctx.fillStyle='#7c5634'; ctx.fillRect(x-6,y-6,12,14); ctx.fillStyle='#d9b45c'; ctx.beginPath(); ctx.ellipse(x,y-16,27,16,0,Math.PI,0); ctx.lineTo(x+27,y-10); ctx.lineTo(x-27,y-10); ctx.fill(); }
   plate(ctx,x,y+30,m.n);
 }
@@ -811,6 +831,7 @@ function drawIsleMap(cv,I,dug,col){
   c.clearRect(0,0,W,H); c.drawImage(I.base,0,0,W,H);
   c.fillStyle='#7b3fd0'; c.beginPath(); c.arc(I.start.x*k,I.start.y*k,6,0,7); c.fill();
   c.font='bold 12px "Gowun Dodum"'; c.textAlign='center'; c.lineWidth=3; c.strokeStyle='#3a1a6a'; c.fillStyle='#fff'; c.strokeText('출발',I.start.x*k,I.start.y*k+18); c.fillText('출발',I.start.x*k,I.start.y*k+18);
+  I.marks.forEach(m=>{ const x=m.x*k, y=m.y*k; c.font='bold 11px "Gowun Dodum"'; c.textAlign='center'; const tw=c.measureText(m.n).width+8; c.fillStyle='rgba(42,29,18,.82)'; c.beginPath(); c.roundRect(x-tw/2,y+4,tw,15,5); c.fill(); c.fillStyle='#fff'; c.fillText(m.n,x,y+15); c.fillStyle='#f2c437'; c.beginPath(); c.arc(x,y,3.5,0,7); c.fill(); });
   (dug||[]).forEach(i=>{ const m=I.marks[i]; if(!m) return; const x=m.x*k, y=m.y*k; c.strokeStyle='#fff'; c.lineWidth=7; c.lineCap='round'; c.beginPath(); c.moveTo(x-8,y-8); c.lineTo(x+8,y+8); c.moveTo(x+8,y-8); c.lineTo(x-8,y+8); c.stroke(); c.strokeStyle='#555'; c.lineWidth=4; c.stroke(); });
   if(col){ c.strokeStyle=col; c.lineWidth=6; c.strokeRect(3,3,W-6,H-6); }
 }
@@ -1849,7 +1870,7 @@ function play(code,num,color,myId,hair,grp){
     let h='';
     if(won()) h+=`<div class="clue" style="background:#dff3e6">🏆 우리 모둠이 <b>${esc(item())}</b>을(를) 찾았어요! <b style="color:var(--ok)">${grpRank(grp)}등</b> · 시상대에 올라왔어요</div>`;
     else if(G.state==='end') h+=`<div class="clue">탐험이 끝났어요.</div>`;
-    else if(R.z) h+=`<div class="clue"><b>🏝️ 보물섬</b>후보 장소 8곳 중 한 곳에 <b>${esc(item())}</b>이(가) 묻혀 있어요. 모둠 친구들의 힌트를 모두 들어 보고 추리해서 그 장소에 가서 파 보세요!</div>`;
+    else if(R.z) h+=`<div class="clue"><b>🏝️ 보물섬</b>후보 장소 12곳 중 한 곳에 <b>${esc(item())}</b>이(가) 묻혀 있어요. 모둠 친구들의 힌트를 모두 들어 보고 추리해서 그 장소에 가서 파 보세요!</div>`;
     else if(R.step>=NSTEP && groupDone()) h+=`<div class="clue" style="background:#efe3ff"><b>🌀 포털이 열렸어요</b>출발한 곳 바로 아래 보라색 포털로 들어가면 보물섬이에요.</div>`;
     else if(R.step<NSTEP) h+=`<div class="clue"><b>📍 ${R.step+1}번째 장소</b>${esc(hintOf(target()))}</div>`;
     // 내 힌트 카드
