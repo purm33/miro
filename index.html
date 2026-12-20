@@ -149,7 +149,7 @@ textarea{width:100%;min-height:140px;border:3px solid var(--line);border-radius:
 <section id="join" class="hide">
   <div class="card">
     <h1>미로찾기</h1>
-    <p class="mut" style="margin:6px 0 0">장소 <b>10곳</b>을 찾아 <b>보물 지도 조각</b>을 얻고<br>모둠 지도를 완성해 보물섬의 적을 물리치세요!</p>
+    <p class="mut" style="margin:6px 0 0">장소 <b>10곳</b>을 찾아 <b>보물 힌트</b>를 얻고<br>모둠 힌트를 모아 추리해 보물을 찾아보세요!</p>
     <label for="jCode">방 번호</label>
     <input id="jCode" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off">
     <label for="jNum">내 번호</label>
@@ -253,7 +253,7 @@ textarea{width:100%;min-height:140px;border:3px solid var(--line);border-radius:
         </div>
       </div>
       <div class="card hide" style="padding:12px" id="tMazeCard">
-        <div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="font-size:22px">🏝️ 보물섬</h3><span class="mut" style="font-size:14px">모둠마다 보물 자리와 지키는 적이 달라요</span></div>
+        <div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="font-size:22px">🏝️ 보물섬</h3><span class="mut" style="font-size:14px">모둠 색 깃발 = 그 모둠의 보물 자리 · ✖ = 모둠이 헛판 곳</span></div>
         <canvas id="tMaze"></canvas>
       </div>
     </div>
@@ -268,7 +268,6 @@ textarea{width:100%;min-height:140px;border:3px solid var(--line);border-radius:
         </div>
         <div class="row" style="margin-top:10px">
           <label class="lbl" for="tGroups">모둠 수</label><select id="tGroups"><option>2</option><option>3</option><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option></select>
-          <label class="lbl" for="tHp" style="margin-left:6px">적 체력</label><select id="tHp"><option value="1">모둠원 1명당 1</option><option value="2" selected>모둠원 1명당 2</option><option value="3">모둠원 1명당 3</option><option value="4">모둠원 1명당 4</option></select>
         </div>
         <div class="row" style="margin-top:12px">
           <button id="tStart" class="pri" style="flex:1;font-size:21px">탐험 시작</button>
@@ -277,7 +276,7 @@ textarea{width:100%;min-height:140px;border:3px solid var(--line);border-radius:
         <div class="mut" id="tLog" style="margin-top:8px;min-height:24px"></div>
       </div>
       <div class="card">
-        <div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="font-size:24px">모둠 현황</h3><span class="mut" style="font-size:14px">🧩 지도 조각 · ⚔️ 적 체력</span></div>
+        <div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="font-size:24px">모둠 현황</h3><span class="mut" style="font-size:14px">🃏 힌트 카드 · 🏆 보물 찾은 순서</span></div>
         <ul class="rank" id="tRank"></ul>
       </div>
     </div>
@@ -308,11 +307,10 @@ textarea{width:100%;min-height:140px;border:3px solid var(--line);border-radius:
     </div>
 
     <div class="card" style="margin-bottom:14px">
-      <h3 style="font-size:24px">③ 보물섬의 적 — 어려운 문제</h3>
-      <p class="mut" style="margin:4px 0 8px;font-size:15px">모둠원 모두가 10곳을 풀면 지도 조각이 모여 보물 자리(✕)가 보이고 포털이 열려요. 보물섬에서 적에게 다가가면 아래 <b>어려운 문제</b>가 나오고, 맞히면 적 체력이 1씩 줄어요. 틀리면 4초 동안 기절해요. 적을 먼저 물리친 모둠부터 등수가 매겨져요.<br>
-      한 줄에 한 문제씩 — 객관식: 문제 / 보기1 / 보기2 / 보기3 / 보기4 / 정답번호 · O/X: 문제 / O · 단답형: 문제 / 정답</p>
-      <textarea id="mBoss" style="min-height:170px"></textarea>
-      <div class="row" style="margin-top:8px"><span id="mBossMsg" class="mut"></span><button id="mBossReset" class="sm" style="margin-left:auto">이 맵의 기본 어려운 문제로 되돌리기</button></div>
+      <h3 style="font-size:24px">③ 보물섬과 보물</h3>
+      <p class="mut" style="margin:4px 0 8px;font-size:15px">학생이 10곳을 모두 풀면 <b>보물 힌트 카드</b> 한 장을 얻어요. 힌트는 자기 화면에만 보여서 모둠원끼리 말로 나눠야 해요. 힌트는 모둠원 수에 맞춰 자동으로 만들어지고, <b>모둠 힌트를 모두 합쳐야</b> 보물섬의 후보 장소 8곳(정자·큰 소나무·돌탑·꽃밭·대나무 숲·장승·큰 바위·초가집) 중 한 곳만 남아요. 모둠마다 보물 자리가 달라요.<br>
+      모둠원 모두 카드를 얻으면 포털이 열려요. 보물섬에서 장소를 파 보고, 틀리면 10초 뒤에 다시 팔 수 있어요. 보물을 찾으면 모둠 전체가 시상대로 올라가요.</p>
+      <div class="row"><label class="lbl" for="mItem">찾을 보물</label><input id="mItem" style="flex:1;max-width:320px" placeholder="예: 👑 옥새"></div>
     </div>
 
     <h3 style="font-size:24px;margin:4px 0 10px">④ 문제 <span class="mut" style="font-size:16px;font-family:inherit">— 학생마다 이 중에서 10문제를 섞어 장소마다 하나씩 내요 (최대 40개). 틀리면 3초 뒤 다시 도전</span></h3>
@@ -636,29 +634,6 @@ const MAZES = {
 };
 /* ======================= 보물섬 ======================= */
 const GCOL = ['#e8463c','#3f8be0','#e8a91e','#3fa046','#9466d6','#f0843a','#22a596','#e8638f'];
-function buildIsland(seed,GN){
-  const w=44, h=30, sx=22, sy=15; let g=null, spots=[];
-  for(let tries=0;tries<60;tries++){
-    const rnd=mulberry(((seed|0)+tries*991)>>>0);
-    g=[]; for(let y=0;y<h;y++) g.push(new Array(w).fill(PA));
-    for(let x=0;x<w;x++){ g[0][x]=TR; g[h-1][x]=TR; if(rnd()<.5) g[1][x]=TR; if(rnd()<.5) g[h-2][x]=TR; }
-    for(let y=0;y<h;y++){ g[y][0]=TR; g[y][w-1]=TR; if(rnd()<.5) g[y][1]=TR; if(rnd()<.5) g[y][w-2]=TR; }
-    for(let k=0;k<2;k++){ const pw=3+Math.floor(rnd()*2), ph=2+Math.floor(rnd()*2); let x=3+Math.floor(rnd()*(w-6-pw)), y=3+Math.floor(rnd()*(h-6-ph)); if(Math.abs(x-sx)<7&&Math.abs(y-sy)<5) x=(x+15)%(w-6-pw)+3; fillG(g,x,y,x+pw-1,y+ph-1,WA); }
-    for(let k=0;k<55;k++){ const cw=1+Math.floor(rnd()*3), ch=1+Math.floor(rnd()*2), x=2+Math.floor(rnd()*(w-4-cw)), y=2+Math.floor(rnd()*(h-4-ch)); if(Math.abs(x-sx)<5&&Math.abs(y-sy)<4) continue; fillG(g,x,y,x+cw-1,y+ch-1,TR); }
-    const dist=new Map(), q=[[sx,sy]]; dist.set(sx+','+sy,0);
-    while(q.length){ const [x,y]=q.shift(), d=dist.get(x+','+y); [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{ const nx=x+dx, ny=y+dy, k=nx+','+ny; if(!dist.has(k)&&g[ny]&&g[ny][nx]===PA){ dist.set(k,d+1); q.push([nx,ny]); } }); }
-    for(let y=0;y<h;y++) for(let x=0;x<w;x++) if(g[y][x]===PA && !dist.has(x+','+y)) g[y][x]=TR;
-    const cand=[];
-    dist.forEach((d,k)=>{ if(d<13) return; const [x,y]=k.split(',').map(Number); for(let dy=-2;dy<=2;dy++) for(let dx=-2;dx<=2;dx++) if(!g[y+dy]||g[y+dy][x+dx]!==PA) return; cand.push([x,y]); });
-    shuffle(cand,rnd);
-    for(const md of [13,11,9,7,5]){ spots=[]; for(const c of cand){ if(spots.every(s=>Math.abs(s[0]-c[0])+Math.abs(s[1]-c[1])>=md)) spots.push(c); if(spots.length>=GN) break; } if(spots.length>=GN) break; }
-    if(spots.length>=GN) break;
-  }
-  if(!spots.length) spots=[[sx+8,sy]];
-  while(spots.length<GN) spots.push(spots[spots.length%Math.max(1,spots.length)]);
-  return {main:false, island:true, seed, g, w, h, start:{x:sx*T+16, y:sy*T+22}, blocks:{}, rooms:[],
-    spots:spots.slice(0,GN).map(([x,y])=>({tx:x,ty:y,x:x*T+16,y:y*T+22}))};
-}
 function renderMaze(M,style,mapId){
   const c=document.createElement('canvas'); c.width=M.w*T; c.height=M.h*T; const ctx=c.getContext('2d');
   const rnd=mulberry(11);
@@ -707,6 +682,8 @@ function renderMaze(M,style,mapId){
     ctx.font='bold 15px "Black Han Sans","Gowun Dodum"'; const w=ctx.measureText(name).width+16;
     ctx.fillStyle='#e9cf98'; ctx.strokeStyle='#5a3c20'; ctx.lineWidth=2; ctx.fillRect(x-w/2,y-24,w,22); ctx.strokeRect(x-w/2,y-24,w,22);
     ctx.fillStyle='#3a2612'; ctx.fillText(name,x,y-7); });
+  if(M.podium) drawPodium(ctx,M.podium);
+  if(M.marks) M.marks.forEach(m=>drawMark(ctx,m));
   return c;
 }
 let MAZE=null;
@@ -716,87 +693,127 @@ function ensureMaze(seed,style,mapId,GN){
   if(!MAZE||MAZE.key!==key){ MAZE=buildIsland(seed,GN); MAZE.key=key; MAZE.style=style; MAZE.mapId=mapId; MAZE.bg=MAZES[style].bg; MAZE.base=renderMaze(MAZE,style,mapId); }
   return MAZE;
 }
-/* 보물을 지키는 적 (도깨비) */
-function drawEnemy(ctx,x,y,t,hp,max,hitAge,label,col,stunTxt){
-  const b=Math.sin(t*2.4)*3, sh=hitAge<.45?Math.sin(hitAge*70)*6:0, X=x+sh, Y=y-34+b, white=hitAge<.18;
-  ctx.fillStyle='rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(x,y+4,36,11,0,0,7); ctx.fill();
-  // 방망이
-  ctx.save(); ctx.translate(X+30,Y+4); ctx.rotate(-.5+Math.sin(t*3)*.15);
-  ctx.fillStyle='#8a5a33'; ctx.beginPath(); ctx.roundRect(-5,-34,12,40,5); ctx.fill(); ctx.fillStyle='#a5713f'; ctx.beginPath(); ctx.roundRect(-8,-44,18,22,8); ctx.fill();
-  ctx.fillStyle='#f2efe6'; [[-6,-38],[8,-36],[1,-28],[-5,-26],[7,-26]].forEach(([a,c])=>{ ctx.beginPath(); ctx.arc(a,c,2.2,0,7); ctx.fill(); }); ctx.restore();
-  // 몸
-  ctx.fillStyle=white?'#fff':'#5a8fd6'; ctx.beginPath(); ctx.ellipse(X,Y,30,34,0,0,7); ctx.fill();
-  ctx.fillStyle=white?'#fff':'#89b4ea'; ctx.beginPath(); ctx.ellipse(X,Y+10,18,18,0,0,7); ctx.fill();
-  ctx.fillStyle='#f2c437'; ctx.fillRect(X-28,Y+14,56,9); ctx.fillStyle='#2a1d12'; for(let i=-24;i<24;i+=10) ctx.fillRect(X+i,Y+14,4,9);
-  // 뿔
-  ctx.fillStyle='#f6e7b0'; ctx.beginPath(); ctx.moveTo(X-18,Y-26); ctx.lineTo(X-12,Y-48); ctx.lineTo(X-6,Y-30); ctx.fill(); ctx.beginPath(); ctx.moveTo(X+6,Y-30); ctx.lineTo(X+12,Y-48); ctx.lineTo(X+18,Y-26); ctx.fill();
-  // 얼굴
-  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(X-11,Y-12,7,0,7); ctx.arc(X+11,Y-12,7,0,7); ctx.fill();
-  ctx.fillStyle='#2a1d12'; ctx.beginPath(); ctx.arc(X-10,Y-11,3.2,0,7); ctx.arc(X+10,Y-11,3.2,0,7); ctx.fill();
-  ctx.strokeStyle='#2a1d12'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(X-19,Y-24); ctx.lineTo(X-5,Y-19); ctx.moveTo(X+19,Y-24); ctx.lineTo(X+5,Y-19); ctx.stroke();
-  ctx.fillStyle='#7a1f1f'; ctx.beginPath(); ctx.ellipse(X,Y+2,10,6,0,0,Math.PI); ctx.fill();
-  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.moveTo(X-8,Y+2); ctx.lineTo(X-5,Y+8); ctx.lineTo(X-2,Y+2); ctx.moveTo(X+2,Y+2); ctx.lineTo(X+5,Y+8); ctx.lineTo(X+8,Y+2); ctx.fill();
-  // 체력
-  const bw=76, by=Y-64; ctx.fillStyle='#2a1d12'; ctx.beginPath(); ctx.roundRect(X-bw/2-2,by-2,bw+4,14,7); ctx.fill();
-  ctx.fillStyle='#4a3a30'; ctx.beginPath(); ctx.roundRect(X-bw/2,by,bw,10,5); ctx.fill();
-  if(max>0&&hp>0){ ctx.fillStyle='#e8463c'; ctx.beginPath(); ctx.roundRect(X-bw/2,by,bw*Math.max(0,hp)/max,10,5); ctx.fill(); }
-  ctx.font='bold 13px "Black Han Sans",sans-serif'; ctx.textAlign='center'; ctx.fillStyle='#fff'; ctx.strokeStyle='#2a1d12'; ctx.lineWidth=3; ctx.strokeText('❤ '+hp+'/'+max,X,by-5); ctx.fillText('❤ '+hp+'/'+max,X,by-5);
-  if(label){ ctx.font='bold 13px "Black Han Sans",sans-serif'; const w=ctx.measureText(label).width+14; ctx.fillStyle=col||'#2a1d12'; ctx.beginPath(); ctx.roundRect(X-w/2,y+10,w,19,8); ctx.fill(); ctx.fillStyle='#fff'; ctx.fillText(label,X,y+24); }
+/* 보물섬 후보 장소 8곳 */
+const MARKS=[{k:'pav',n:'정자',kind:'roof'},{k:'pine',n:'큰 소나무',kind:'tree'},{k:'tower',n:'돌탑',kind:'stone'},{k:'flower',n:'꽃밭',kind:'none'},{k:'bamboo',n:'대나무 숲',kind:'tree'},{k:'jang',n:'장승',kind:'none'},{k:'rock',n:'큰 바위',kind:'stone'},{k:'hut',n:'초가집',kind:'roof'}];
+const DIG_LOCK = 10000;
+function buildIsland(seed,GN){
+  const w=44, h=30, sx=22, sy=17;
+  const inPodium=(x,y)=>x>=15&&x<=29&&y<=9;
+  let g=null, marks=null;
+  for(let tries=0;tries<120;tries++){
+    const rnd=mulberry(((seed|0)+tries*991)>>>0);
+    g=[]; for(let y=0;y<h;y++) g.push(new Array(w).fill(PA));
+    for(let x=0;x<w;x++){ g[0][x]=TR; g[h-1][x]=TR; if(rnd()<.5) g[1][x]=TR; if(rnd()<.5) g[h-2][x]=TR; }
+    for(let y=0;y<h;y++){ g[y][0]=TR; g[y][w-1]=TR; if(rnd()<.5) g[y][1]=TR; if(rnd()<.5) g[y][w-2]=TR; }
+    for(let k=0;k<46;k++){ const cw=1+Math.floor(rnd()*3), ch=1+Math.floor(rnd()*2), x=2+Math.floor(rnd()*(w-4-cw)), y=2+Math.floor(rnd()*(h-4-ch)); if(Math.abs(x-sx)<5&&Math.abs(y-sy)<4) continue; if(inPodium(x,y)||inPodium(x+cw,y)) continue; fillG(g,x,y,x+cw-1,y+ch-1,TR); }
+    fillG(g,15,1,29,9,PA); for(let x=15;x<=29;x++) g[0][x]=TR;
+    const types=shuffle([...Array(8).keys()],rnd), Q=[[-1,-1],[1,-1],[-1,1],[1,1]];
+    marks=[]; let fail=false;
+    for(let i=0;i<8;i++){
+      const [qx,qy]=Q[i%4], far=i>=4; let placed=null;
+      for(let a=0;a<80&&!placed;a++){
+        const x=3+Math.floor(rnd()*(w-6)), y=3+Math.floor(rnd()*(h-6)), d=Math.abs(x-sx)+Math.abs(y-sy);
+        if(Math.sign(x-sx)!==qx||Math.sign(y-sy)!==qy||Math.abs(x-sx)<3||Math.abs(y-sy)<2) continue;
+        if(inPodium(x,y)||inPodium(x,y-2)) continue;
+        if(far ? d<14 : (d<6||d>12)) continue;
+        if(marks.some(m=>Math.abs(m.tx-x)+Math.abs(m.ty-y)<7)) continue;
+        placed={tx:x,ty:y};
+      }
+      if(!placed){ fail=true; break; }
+      marks.push(Object.assign({},MARKS[types[i]],placed));
+    }
+    if(fail) continue;
+    marks.forEach(m=>fillG(g,m.tx-1,m.ty-1,m.tx+1,m.ty+1,PA));
+    shuffle(marks.map((_,i)=>i),rnd).slice(0,3).forEach(i=>{ const m=marks[i], sd=rnd()<.5?-1:1, x0=sd>0?m.tx+2:m.tx-4;
+      for(let y=m.ty-1;y<=m.ty;y++) for(let x=x0;x<x0+3;x++) if(x>1&&x<w-2&&y>1&&y<h-2&&!inPodium(x,y)&&Math.abs(x-sx)+Math.abs(y-sy)>4) g[y][x]=WA; });
+    const dist=new Map(), q=[[sx,sy]]; dist.set(sx+','+sy,0);
+    while(q.length){ const [x,y]=q.shift(), d=dist.get(x+','+y); [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{ const nx=x+dx, ny=y+dy, k=nx+','+ny; if(!dist.has(k)&&g[ny]&&g[ny][nx]===PA){ dist.set(k,d+1); q.push([nx,ny]); } }); }
+    if(!marks.every(m=>dist.has(m.tx+','+(m.ty+1)))||!dist.has('22,7')) continue;
+    for(let y=0;y<h;y++) for(let x=0;x<w;x++) if(g[y][x]===PA && !dist.has(x+','+y)) g[y][x]=TR;
+    break;
+  }
+  const ds=marks.map(m=>Math.abs(m.tx-sx)+Math.abs(m.ty-sy)), med=ds.slice().sort((a,b)=>a-b)[3];
+  marks.forEach((m,i)=>{ m.i=i; m.x=m.tx*T+16; m.y=m.ty*T+18; m.east=m.tx>sx; m.north=m.ty<sy; m.far=ds[i]>med;
+    m.water=false; for(let y=m.ty-3;y<=m.ty+3;y++) for(let x=m.tx-4;x<=m.tx+4;x++) if(g[y]&&g[y][x]===WA) m.water=true; });
+  const cx=22*T+16;
+  return {main:false, island:true, seed, g, w, h, start:{x:sx*T+16, y:sy*T+22}, blocks:{}, rooms:[], marks,
+    podium:{x:cx, slots:[{x:cx,y:6*T+4},{x:cx-96,y:6*T+16},{x:cx+96,y:6*T+24}], rest:{x:cx,y:8*T+24}}};
 }
-/* 수첩 속 보물 지도 (모둠원 수만큼 조각) */
-function drawTMap(cv,I,spotIdx,revealed,showX,col){
-  const c=cv.getContext('2d'), W=cv.width, H=cv.height, N=Math.max(1,revealed.length), sw=W/N;
+const treasureOf=(I,g,seed)=>shuffle([...Array(I.marks.length).keys()],mulberry(((seed|0)^0x5bd1e995)>>>0))[(g-1)%I.marks.length];
+const HPRED=[
+  {t:'보물은 섬의 동쪽(오른쪽)에 있어요.', f:m=>m.east},
+  {t:'보물은 섬의 서쪽(왼쪽)에 있어요.', f:m=>!m.east},
+  {t:'보물은 섬의 북쪽(위쪽)에 있어요.', f:m=>m.north},
+  {t:'보물은 섬의 남쪽(아래쪽)에 있어요.', f:m=>!m.north},
+  {t:'보물은 출발점에서 먼 곳에 있어요.', f:m=>m.far},
+  {t:'보물은 출발점에서 가까운 곳에 있어요.', f:m=>!m.far},
+  {t:'보물 가까이에 연못이 있어요.', f:m=>m.water},
+  {t:'보물 가까이에는 연못이 없어요.', f:m=>!m.water},
+  {t:'보물은 나무가 있는 곳에 있어요.', f:m=>m.kind==='tree'},
+  {t:'보물이 있는 곳에는 나무가 없어요.', f:m=>m.kind!=='tree'},
+  {t:'보물은 돌로 된 것 옆에 있어요.', f:m=>m.kind==='stone'},
+  {t:'보물 옆에는 돌로 된 것이 없어요.', f:m=>m.kind!=='stone'},
+  {t:'보물은 지붕이 있는 곳에 있어요.', f:m=>m.kind==='roof'},
+  {t:'보물이 있는 곳에는 지붕이 없어요.', f:m=>m.kind!=='roof'}
+];
+/* 모둠원 수(N)만큼 힌트를 만들어요: 모두 합쳐야 한 곳만 남게 */
+function makeHints(I,g,N,seed){
+  const marks=I.marks, L=marks[treasureOf(I,g,seed)], rnd=mulberry((((seed|0)^Math.imul(g,7919))>>>0));
+  N=Math.max(1,Math.min(6,N|0||1));
+  // 특징 힌트 + "○○에는 없어요" 힌트 (모둠원이 많을 때 모든 힌트가 꼭 필요하도록)
+  const P=HPRED.map(p=>({t:p.t,f:p.f,e:0})).concat(marks.filter(m=>m!==L).map(m=>({t:`보물은 ${m.n}에는 없어요.`,f:x=>x.i!==m.i,e:1})));
+  const tr=shuffle(P.map((_,i)=>i).filter(i=>P[i].f(L)),rnd);
+  const left=set=>marks.filter(m=>set.every(i=>P[i].f(m))).length;
+  const combos=(arr,n)=>{ const out=[]; const rec=(s,c)=>{ if(c.length===n){ out.push(c.slice()); return; } for(let i=s;i<arr.length;i++){ c.push(arr[i]); rec(i+1,c); c.pop(); } }; rec(0,[]); return out; };
+  let pick=null;
+  for(let n=Math.min(N,tr.length);n>=1&&!pick;n--){
+    let best=null, be=99;
+    for(const c of combos(tr,n)){ const e=c.reduce((a,i)=>a+P[i].e,0); if(e>=be) continue;
+      if(left(c)===1 && (n===1 || c.every((_,k)=>left(c.filter((_,j)=>j!==k))>1))){ best=c; be=e; if(e===0) break; } }
+    pick=best;
+  }
+  let cards;
+  if(pick){ cards=shuffle(pick.slice(),rnd).map(i=>P[i].t); }
+  else { // 모둠원이 1명이면 힌트를 합쳐서 줘요
+    let base=null; for(let n=2;n<=tr.length&&!base;n++) for(const c of combos(tr.filter(i=>!P[i].e),n)){ if(left(c)===1){ base=c; break; } }
+    base=base||tr; cards=[...Array(N)].map(()=>[]); base.forEach((i,k)=>cards[k%N].push(P[i].t)); cards=cards.map(a=>a.join(' 그리고 '));
+  }
+  const extra=tr.filter(i=>!(pick||[]).includes(i)&&!P[i].e).map(i=>P[i].t);
+  while(cards.length<6) cards.push(extra.length?extra[cards.length%extra.length]:cards[cards.length%cards.length]);
+  return cards;
+}
+function drawMark(ctx,m){
+  const x=m.x, y=m.y;
+  ctx.fillStyle='rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(x,y+10,26,8,0,0,7); ctx.fill();
+  if(m.k==='pav'){ ctx.fillStyle='#b9b3a5'; ctx.fillRect(x-24,y+2,48,8); ctx.fillStyle='#b5322a'; [-20,-7,6,17].forEach(a=>ctx.fillRect(x+a,y-16,4,18)); roofShape(ctx,x-30,y-34,60,22,'#3b4350','#252b34'); }
+  else if(m.k==='pine'){ ctx.fillStyle='#6d4a2a'; ctx.fillRect(x-4,y-6,8,16); ctx.fillStyle='#24603a'; [[0,-44,14],[0,-32,20],[0,-18,26]].forEach(([a,b,r])=>{ ctx.beginPath(); ctx.moveTo(x-r,y+b+14); ctx.lineTo(x,y+b-8); ctx.lineTo(x+r,y+b+14); ctx.fill(); }); }
+  else if(m.k==='tower'){ ctx.fillStyle='#8f8a80'; [[0,4,22,8],[0,-6,18,7],[0,-15,14,6],[0,-23,10,5],[0,-30,6,4]].forEach(([a,b,rw,rh],i)=>{ ctx.fillStyle=i%2?'#a39e93':'#8a857b'; ctx.beginPath(); ctx.ellipse(x+a,y+b,rw,rh,0,0,7); ctx.fill(); }); }
+  else if(m.k==='flower'){ ctx.fillStyle='#6fb24f'; ctx.beginPath(); ctx.ellipse(x,y,30,13,0,0,7); ctx.fill(); const cs=['#ff6fa8','#ffd34d','#fff','#c48bff','#ff8a5c']; for(let i=0;i<16;i++){ const a=i*2.4, r=6+(i%4)*5; ctx.fillStyle=cs[i%5]; ctx.beginPath(); ctx.arc(x+Math.cos(a)*r*1.9,y+Math.sin(a)*r*.7,3.2,0,7); ctx.fill(); } }
+  else if(m.k==='bamboo'){ for(let i=-3;i<=3;i++){ const bx=x+i*7, bh=36+((i*13)&7)*3; ctx.fillStyle=i%2?'#6fae3c':'#5a9a30'; ctx.fillRect(bx-2,y+6-bh,5,bh); ctx.fillStyle='rgba(0,0,0,.2)'; for(let k=8;k<bh;k+=10) ctx.fillRect(bx-2,y+6-k,5,2); ctx.fillStyle='#7cc24a'; ctx.beginPath(); ctx.ellipse(bx+6,y+4-bh,7,3,.5,0,7); ctx.fill(); } }
+  else if(m.k==='jang'){ [[-10,'#c8372d'],[10,'#2b4a7a']].forEach(([a,c])=>{ ctx.fillStyle='#9a6a3e'; ctx.fillRect(x+a-6,y-30,12,40); ctx.fillStyle=c; ctx.fillRect(x+a-7,y-36,14,9); ctx.fillStyle='#2a1d12'; ctx.fillRect(x+a-4,y-22,3,3); ctx.fillRect(x+a+1,y-22,3,3); ctx.fillStyle='#fff'; ctx.fillRect(x+a-4,y-13,8,3); }); }
+  else if(m.k==='rock'){ ctx.fillStyle='#8b8a86'; ctx.beginPath(); ctx.moveTo(x-26,y+8); ctx.lineTo(x-20,y-16); ctx.lineTo(x-4,y-26); ctx.lineTo(x+16,y-20); ctx.lineTo(x+26,y+8); ctx.closePath(); ctx.fill(); ctx.fillStyle='rgba(255,255,255,.2)'; ctx.beginPath(); ctx.moveTo(x-16,y-12); ctx.lineTo(x-4,y-22); ctx.lineTo(x+4,y-12); ctx.fill(); }
+  else if(m.k==='hut'){ ctx.fillStyle='#c9a77a'; ctx.fillRect(x-20,y-14,40,22); ctx.fillStyle='#7c5634'; ctx.fillRect(x-6,y-6,12,14); ctx.fillStyle='#d9b45c'; ctx.beginPath(); ctx.ellipse(x,y-16,27,16,0,Math.PI,0); ctx.lineTo(x+27,y-10); ctx.lineTo(x-27,y-10); ctx.fill(); }
+  plate(ctx,x,y+30,m.n);
+}
+function drawPodium(ctx,P){
+  const blocks=[[0,'#f2c437',28],[1,'#cfd5dc',18],[2,'#d99a5b',10]];
+  blocks.forEach(([r,c,h2])=>{ const s=P.slots[r]; const top=s.y+6, bw=74, bh=h2+16;
+    ctx.fillStyle='rgba(0,0,0,.18)'; ctx.fillRect(s.x-bw/2+4,top+4,bw,bh);
+    ctx.fillStyle=c; ctx.fillRect(s.x-bw/2,top,bw,bh); ctx.fillStyle='rgba(255,255,255,.35)'; ctx.fillRect(s.x-bw/2,top,bw,5);
+    ctx.font='bold 18px "Black Han Sans",sans-serif'; ctx.textAlign='center'; ctx.fillStyle='#2a1d12'; ctx.fillText(String(r+1),s.x,top+bh-4); });
+  ctx.fillStyle='rgba(255,215,90,.25)'; ctx.beginPath(); ctx.ellipse(P.rest.x,P.rest.y,130,20,0,0,7); ctx.fill();
+  ctx.font='bold 13px "Gowun Dodum"'; ctx.textAlign='center'; ctx.fillStyle='#6b4a12'; ctx.fillText('명예의 자리',P.rest.x,P.rest.y+30);
+  plate(ctx,P.x,P.slots[0].y-58,'🏆 시상대');
+}
+/* 수첩 속 보물섬 지도 */
+function drawIsleMap(cv,I,dug,col){
+  const c=cv.getContext('2d'), W=cv.width, H=cv.height, k=W/(I.w*T);
   c.clearRect(0,0,W,H); c.drawImage(I.base,0,0,W,H);
-  const k=W/(I.w*T);
-  c.fillStyle='#7b3fd0'; c.beginPath(); c.arc(I.start.x*k,I.start.y*k,6,0,7); c.fill(); c.font='bold 12px "Gowun Dodum"'; c.textAlign='center'; c.fillStyle='#fff'; c.strokeStyle='#3a1a6a'; c.lineWidth=3; c.strokeText('출발',I.start.x*k,I.start.y*k+18); c.fillText('출발',I.start.x*k,I.start.y*k+18);
-  if(showX){ const s=I.spots[spotIdx]; if(s){ const x=s.x*k, y=s.y*k; c.strokeStyle='#fff'; c.lineWidth=9; c.lineCap='round'; c.beginPath(); c.moveTo(x-10,y-10); c.lineTo(x+10,y+10); c.moveTo(x+10,y-10); c.lineTo(x-10,y+10); c.stroke(); c.strokeStyle='#d62828'; c.lineWidth=5; c.stroke(); } }
-  for(let i=0;i<N;i++){ if(revealed[i]) continue; const x0=Math.floor(i*sw);
-    c.fillStyle='#e6d2a2'; c.fillRect(x0,0,Math.ceil(sw),H); c.fillStyle='rgba(140,100,50,.18)'; for(let y=6;y<H;y+=12) c.fillRect(x0+4,y,Math.ceil(sw)-8,2);
-    c.font='bold 22px "Black Han Sans",sans-serif'; c.fillStyle='#8a6a3a'; c.textAlign='center'; c.fillText('?',x0+sw/2,H/2+8); }
-  c.strokeStyle='rgba(60,40,20,.55)'; c.lineWidth=2; c.setLineDash([6,5]); for(let i=1;i<N;i++){ c.beginPath(); c.moveTo(Math.round(i*sw),0); c.lineTo(Math.round(i*sw),H); c.stroke(); } c.setLineDash([]);
+  c.fillStyle='#7b3fd0'; c.beginPath(); c.arc(I.start.x*k,I.start.y*k,6,0,7); c.fill();
+  c.font='bold 12px "Gowun Dodum"'; c.textAlign='center'; c.lineWidth=3; c.strokeStyle='#3a1a6a'; c.fillStyle='#fff'; c.strokeText('출발',I.start.x*k,I.start.y*k+18); c.fillText('출발',I.start.x*k,I.start.y*k+18);
+  (dug||[]).forEach(i=>{ const m=I.marks[i]; if(!m) return; const x=m.x*k, y=m.y*k; c.strokeStyle='#fff'; c.lineWidth=7; c.lineCap='round'; c.beginPath(); c.moveTo(x-8,y-8); c.lineTo(x+8,y+8); c.moveTo(x+8,y-8); c.lineTo(x-8,y+8); c.stroke(); c.strokeStyle='#555'; c.lineWidth=4; c.stroke(); });
   if(col){ c.strokeStyle=col; c.lineWidth=6; c.strokeRect(3,3,W-6,H-6); }
 }
-/* 기본 어려운 문제 (맵별) */
-const BOSS_TXT = {
-history:`장수왕이 아버지 광개토 대왕의 업적을 기리려고 세운 비석은? / 광개토 대왕릉비 / 진흥왕 순수비 / 단양 적성비 / 척화비 / 1
-고조선의 8조법으로 알 수 있는 사실이 아닌 것은? / 사람의 생명을 중요하게 여겼다 / 개인의 재산을 인정했다 / 신분의 차이가 있었다 / 모든 사람이 평등했다 / 4
-백제의 뛰어난 금속 공예 기술을 보여 주는 문화유산은? / 백제 금동 대향로 / 첨성대 / 석굴암 / 팔만대장경 / 1
-통일 신라 때 만들어진 불교 문화유산은? / 불국사와 석굴암 / 장군총 / 무령왕릉 / 팔만대장경 / 1
-몽골의 침입을 부처의 힘으로 물리치고자 고려가 만든 것은? / 팔만대장경 / 직지심체요절 / 고려청자 / 삼국사기 / 1
-현재 남아 있는 세계에서 가장 오래된 금속 활자본인 고려의 책은? / 직지심체요절 / 팔만대장경 / 삼국유사 / 훈민정음 / 1
-발해가 고구려를 이은 나라라는 것을 보여 주는 사실은? / 일본에 보낸 문서에 고려(고구려) 왕이라고 썼다 / 수도를 경주로 정했다 / 불교를 받아들이지 않았다 / 당의 왕을 섬겼다 / 1`,
-joseon:`세종 때 만든, 물의 흐름을 이용해 스스로 시각을 알려 주는 시계는? / 자격루 / 앙부일구 / 측우기 / 혼천의 / 1
-우리 땅에 맞는 농사법을 정리하여 세종 때 펴낸 책은? / 농사직설 / 삼강행실도 / 동의보감 / 경국대전 / 1
-유교의 가르침을 백성에게 알리려고 그림과 함께 펴낸 책은? / 삼강행실도 / 농사직설 / 칠정산 / 동의보감 / 1
-세종 때 김종서와 최윤덕이 북쪽 국경을 넓혀 개척한 곳은? / 4군 6진 / 쓰시마섬 / 강화도 / 제주도 / 1
-임진왜란 때 권율이 이끈 군사와 백성이 일본군을 크게 물리친 전투는? / 행주 대첩 / 한산도 대첩 / 살수 대첩 / 귀주 대첩 / 1
-병자호란 뒤 인조가 청에 항복한 곳은? / 삼전도 / 한산도 / 명량 / 강화도 / 1`,
-late:`정약용이 수원 화성을 쌓을 때 만든 기구는? / 거중기 / 측우기 / 자격루 / 혼천의 / 1
-조선 후기 한글 소설이 아닌 것은? / 홍길동전 / 춘향전 / 흥부전 / 삼국사기 / 4
-흥선 대원군이 서양과 교류하지 않겠다는 뜻으로 전국에 세운 비석은? / 척화비 / 순수비 / 광개토 대왕릉비 / 독립문 / 1
-강화도 조약에 대한 설명으로 알맞은 것은? / 조선에 불리한 불평등 조약이었다 / 조선과 청이 맺은 조약이다 / 일본의 외교권을 빼앗았다 / 조선이 서양 나라와 맺은 첫 조약이다 / 1
-동학 농민 운동 때 농민군의 주장으로 알맞은 것은? / 탐관오리를 벌하고 외세를 몰아내자 / 신분 차별을 더 엄격하게 하자 / 일본과 손잡자 / 과거 시험을 더 늘리자 / 1
-서재필이 중심이 되어 펴낸 우리나라 최초의 민간 한글 신문은? / 독립신문 / 한성순보 / 대한매일신보 / 황성신문 / 1`,
-modern:`3·1 운동을 계기로 세워진 것은? / 대한민국 임시 정부 / 조선 총독부 / 독립 협회 / 대한 제국 / 1
-한인 애국단 단원으로 상하이 훙커우 공원에서 의거를 일으킨 사람은? / 윤봉길 / 안중근 / 김좌진 / 유관순 / 1
-홍범도가 이끈 독립군이 일본군을 크게 물리친 1920년의 전투는? / 봉오동 전투 / 행주 대첩 / 귀주 대첩 / 인천 상륙 작전 / 1
-대한민국 임시 정부가 1940년에 만든 군대는? / 한국광복군 / 별기군 / 의병 / 독립 협회 / 1
-1948년 8월 15일에 있었던 일은? / 대한민국 정부 수립 / 광복 / 6·25 전쟁 정전 / 3·1 운동 / 1
-6·25 전쟁 때 중국군이 들어오자 국군과 유엔군이 서울을 다시 내주고 물러난 일은? / 1·4 후퇴 / 인천 상륙 작전 / 낙동강 방어선 / 정전 협정 / 1`,
-math:`2.4 × 3.5 는? / 8.4 / 7.4 / 8.2 / 84 / 1
-가로 4.5 m, 세로 3 m인 직사각형의 넓이는? / 13.5 m² / 15 m² / 7.5 m² / 12.5 m² / 1
-3/4 × 2/5 는? / 3/10 / 5/9 / 6/9 / 3/20 / 1
-어떤 수를 4로 나누었더니 2.5가 되었어요. 어떤 수는? / 10 / 6.5 / 0.625 / 1.5 / 1
-점수가 80점, 90점, 70점, 100점일 때 평균은? / 85점 / 80점 / 90점 / 340점 / 1
-직육면체에서 서로 마주 보는 면은 모두 몇 쌍일까요? / 3쌍 / 2쌍 / 4쌍 / 6쌍 / 1
-정육면체의 모서리는 모두 몇 개일까요? / 12개 / 8개 / 6개 / 24개 / 1`,
-science:`생태계에서 햇빛을 받아 스스로 양분을 만드는 생물은? / 생산자 / 소비자 / 분해자 / 포식자 / 1
-이슬과 안개는 공기 중의 무엇이 응결하여 생길까요? / 수증기 / 산소 / 이산화 탄소 / 질소 / 1
-100 m를 20초 동안 달린 사람의 속력은? / 5 m/s / 20 m/s / 2 m/s / 80 m/s / 1
-페놀프탈레인 용액을 떨어뜨리면 붉은색으로 변하는 용액은? / 염기성 용액 / 산성 용액 / 모든 용액 / 증류수 / 1
-태양계 행성 가운데 크기가 가장 큰 행성은? / 목성 / 토성 / 지구 / 해왕성 / 1
-온도가 다른 두 물체가 맞닿아 있을 때 열은 어떻게 이동할까요? / 온도가 높은 물체에서 낮은 물체로 / 온도가 낮은 물체에서 높은 물체로 / 이동하지 않는다 / 번갈아 가며 이동한다 / 1`
-};
 function parseQLines(txt){
   const out=[];
   String(txt||'').split(/\r?\n/).forEach(line=>{
@@ -1163,7 +1180,7 @@ const SAMPLES = {
     {t:'ox',q:'고려 시대에는 가족 제도에서 남성과 여성의 관계가 비교적 동등하였다.',a:'O'},
     {t:'ox',q:'팔만대장경은 삼국 시대 고구려에서 만들었다.',a:'X'}],
     m:{ map:'history', maze:'cave', room:'w',
-    story:'역사 마을의 보물 상자 열쇠가 사라졌어요! 힌트를 따라 구석기 시대부터 고려까지 10곳을 차례로 찾아가 문제를 풀어 보물 지도 조각을 얻으세요. 모둠 친구들의 지도 조각을 모두 모으면 비밀 포털이 열려요. 보물섬에서 보물을 지키는 도깨비를 물리치고 가장 먼저 보물을 차지하세요!',
+    story:'역사 마을의 보물 상자 열쇠가 사라졌어요! 힌트를 따라 구석기 시대부터 고려까지 10곳을 차례로 찾아가 문제를 풀면 보물 힌트 카드를 한 장 얻어요. 모둠 친구들이 모두 힌트 카드를 얻으면 비밀 포털이 열려요. 보물섬에서 힌트를 모아 추리하고, 보물이 묻힌 곳을 가장 먼저 찾아 파 보세요!',
     fhint:'보물은 금관가야를 비롯한 여러 나라가 연맹을 이룬 나라의 방에 있어요.' } },
   late:{ name:'조선 후기·개항 (사회 2단원)', qs:[
     {t:'mc',q:'조선 후기에 널리 퍼진, 모를 따로 길러 논에 옮겨 심는 농사 방법은?',o:['모내기법','돌려짓기','불 놓아 짓기','밭갈이법'],a:1},
@@ -1182,7 +1199,7 @@ const SAMPLES = {
     {t:'ox',q:'개항 이후 전신, 전화, 전차 같은 근대 문물이 들어왔다.',a:'O'},
     {t:'ox',q:'판소리와 탈놀이는 양반만 즐기던 문화였다.',a:'X'}],
     m:{ map:'late', maze:'hedge', room:'s',
-    story:'조선 후기 거리에서 귀한 보물이 사라졌어요! 힌트를 따라 장시와 놀이 마당, 개항의 현장까지 10곳을 차례로 찾아가 문제를 풀어 보물 지도 조각을 얻으세요. 모둠 친구들의 지도 조각을 모두 모으면 비밀 포털이 열려요. 보물섬에서 보물을 지키는 도깨비를 물리치고 가장 먼저 보물을 차지하세요!',
+    story:'조선 후기 거리에서 귀한 보물이 사라졌어요! 힌트를 따라 장시와 놀이 마당, 개항의 현장까지 10곳을 차례로 찾아가 문제를 풀면 보물 힌트 카드를 한 장 얻어요. 모둠 친구들이 모두 힌트 카드를 얻으면 비밀 포털이 열려요. 보물섬에서 힌트를 모아 추리하고, 보물이 묻힌 곳을 가장 먼저 찾아 파 보세요!',
     fhint:'보물은 김홍도와 신윤복이 백성의 생활 모습을 그린 그림의 방에 있어요.' } },
   modern:{ name:'독립운동·광복 (사회 3단원)', qs:[
     {t:'mc',q:'일제가 대한 제국의 외교권을 빼앗은 조약은?',o:['을사늑약','강화도 조약','정전 협정','모스크바 협정'],a:1},
@@ -1201,25 +1218,26 @@ const SAMPLES = {
     {t:'ox',q:'6·25 전쟁으로 이산가족과 전쟁고아가 생겨났다.',a:'O'},
     {t:'ox',q:'광복 뒤 미군과 소련군이 한반도를 남북으로 나누어 점령하였다.',a:'O'}],
     m:{ map:'modern', maze:'space', room:'e',
-    story:'독립운동가들이 남긴 비밀 편지가 사라졌어요! 힌트를 따라 의병 진지부터 6·25 전쟁 피란민 마을까지 10곳을 차례로 찾아가 문제를 풀어 보물 지도 조각을 얻으세요. 모둠 친구들의 지도 조각을 모두 모으면 비밀 포털이 열려요. 보물섬에서 보물을 지키는 도깨비를 물리치고 가장 먼저 보물을 차지하세요!',
+    story:'독립운동가들이 남긴 비밀 편지가 사라졌어요! 힌트를 따라 의병 진지부터 6·25 전쟁 피란민 마을까지 10곳을 차례로 찾아가 문제를 풀면 보물 힌트 카드를 한 장 얻어요. 모둠 친구들이 모두 힌트 카드를 얻으면 비밀 포털이 열려요. 보물섬에서 힌트를 모아 추리하고, 보물이 묻힌 곳을 가장 먼저 찾아 파 보세요!',
     fhint:'비밀 편지는 우리나라가 일제로부터 광복을 맞이한 해의 방에 있어요.' } },
   joseon:{ name:'사라진 옥새 (사회 2단원 조선 전기)', qs:SAMPLE_QS, m:{ map:'joseon', maze:'hedge', room:'e',
-    story:'큰일 났어요! 임금님의 옥새(나라의 도장)가 사라졌어요. 힌트를 따라 궁궐과 마을 10곳을 차례로 찾아가 문제를 풀어 보물 지도 조각을 얻으세요. 모둠 친구들의 지도 조각을 모두 모으면 비밀 포털이 열려요. 보물섬에서 보물을 지키는 도깨비를 물리치고 가장 먼저 보물을 차지하세요!',
+    story:'큰일 났어요! 임금님의 옥새(나라의 도장)가 사라졌어요. 힌트를 따라 궁궐과 마을 10곳을 차례로 찾아가 문제를 풀면 보물 힌트 카드를 한 장 얻어요. 모둠 친구들이 모두 힌트 카드를 얻으면 비밀 포털이 열려요. 보물섬에서 힌트를 모아 추리하고, 보물이 묻힌 곳을 가장 먼저 찾아 파 보세요!',
     fhint:'진짜 옥새는 해가 떠오르는 쪽, 푸른 용이 지키는 방에 있어요.' } },
   math:{ name:'찢어진 보물 지도 (수학 마을)', qs:MATH_QS, m:{ map:'math', maze:'cave', room:'s',
-    story:'수학 마을의 보물 지도가 찢어졌어요! 힌트를 따라 마을 10곳을 차례로 찾아가 문제를 풀어 보물 지도 조각을 얻으세요. 모둠 친구들의 지도 조각을 모두 모으면 비밀 포털이 열려요. 보물섬에서 보물을 지키는 도깨비를 물리치고 가장 먼저 보물을 차지하세요!',
+    story:'수학 마을의 보물 지도가 찢어졌어요! 힌트를 따라 마을 10곳을 차례로 찾아가 문제를 풀면 보물 힌트 카드를 한 장 얻어요. 모둠 친구들이 모두 힌트 카드를 얻으면 비밀 포털이 열려요. 보물섬에서 힌트를 모아 추리하고, 보물이 묻힌 곳을 가장 먼저 찾아 파 보세요!',
     fhint:'보물은 변이 5개, 꼭짓점이 5개인 도형의 방에 있어요.' } },
   science:{ name:'사라진 연구 노트 (과학 섬)', qs:SCI_QS, m:{ map:'science', maze:'space', room:'w',
-    story:'과학 탐험 섬의 비밀 연구 노트가 사라졌어요! 힌트를 따라 섬 10곳을 차례로 찾아가 문제를 풀어 보물 지도 조각을 얻으세요. 모둠 친구들의 지도 조각을 모두 모으면 비밀 포털이 열려요. 보물섬에서 보물을 지키는 도깨비를 물리치고 가장 먼저 보물을 차지하세요!',
+    story:'과학 탐험 섬의 비밀 연구 노트가 사라졌어요! 힌트를 따라 섬 10곳을 차례로 찾아가 문제를 풀면 보물 힌트 카드를 한 장 얻어요. 모둠 친구들이 모두 힌트 카드를 얻으면 비밀 포털이 열려요. 보물섬에서 힌트를 모아 추리하고, 보물이 묻힌 곳을 가장 먼저 찾아 파 보세요!',
     fhint:'연구 노트는 스스로 빛을 내는 별, 우리 태양계의 중심이 있는 방에 있어요.' } }
 };
+const ITEMS = {history:'🗝️ 보물 상자 열쇠', late:'💎 귀한 보물', modern:'✉️ 비밀 편지', joseon:'👑 옥새', math:'💰 보물 상자', science:'📘 비밀 연구 노트'};
 const clone = o => JSON.parse(JSON.stringify(o));
 const hintArr = v => (Array.isArray(v)?v:String(v==null?'':v).split(/\r?\n/)).map(x=>String(x).trim()).filter(Boolean);
 const fixM = m => { m=m||{}; const id=MAPS[m.map]?m.map:'joseon'; const out=Object.assign(clone(SAMPLES[id].m),m); out.map=id;
   if(!MAZES[out.maze]) out.maze=SAMPLES[id].m.maze; if(!ROOMS.some(r=>r.k===out.room)) out.room=SAMPLES[id].m.room;
   out.hints={}; Object.keys(DEF_HINTS).forEach(k=>{ const v=m.hints&&m.hints[k]; const a=(typeof v==='string')?(v.trim()===DEF_HINTS[k][0]||!v.trim()?DEF_HINTS[k]:hintArr(v)):(Array.isArray(v)&&v.length?v:DEF_HINTS[k]); out.hints[k]=a.slice(); });
   out.fhints=Object.assign({},MAPS[id].fh,m.fhints||{}); if(m.fhint&&!m.fhints) out.fhints[out.room]=m.fhint; delete out.fhint;
-  if(out.roomMode!=='fixed') out.roomMode='random'; if(typeof out.boss!=='string'||!out.boss.trim()) out.boss=BOSS_TXT[id]||''; return out; };
+  if(out.roomMode!=='fixed') out.roomMode='random'; if(typeof out.item!=='string'||!out.item.trim()) out.item=ITEMS[id]||'👑 보물'; delete out.boss; return out; };
 
 /* ======================= 교사 ======================= */
 function teacher(){
@@ -1233,7 +1251,7 @@ function teacher(){
   let qs = draft ? draft.qs : clone(SAMPLE_QS);
   let M  = fixM(draft ? draft.m : null);
   const ROOM_STALE = 12*60*60*1000;
-  try{ const v=localStorage.getItem('miroGroups'); if(v) $('tGroups').value=v; const h=localStorage.getItem('miroHp'); if(h) $('tHp').value=h; }catch(e){}
+  try{ const v=localStorage.getItem('miroGroups'); if(v) $('tGroups').value=v; }catch(e){}
   const GN = () => Number($('tGroups').value)||6;
 
   $('tabPlay').onclick=()=>{ $('tabPlay').classList.add('on'); $('tabQs').classList.remove('on'); $('pPlay').classList.remove('hide'); $('pQs').classList.add('hide'); };
@@ -1267,14 +1285,13 @@ function teacher(){
       renderCtl(); });
     ref.child('pos').on('value',s=>{ const v=s.val()||{}; Object.keys(v).forEach(k=>{ const p=v[k]; const o=P[k]; P[k]=Object.assign(o&&o.z===p.z?o:{rx:p.x,ry:p.y},p); }); Object.keys(P).forEach(k=>{ if(!v[k]) delete P[k]; }); renderRank(); });
     ref.child('st').on('value',s=>{ S=s.val()||{}; renderRank(); });
-    ref.child('grp').on('value',s=>{ const v=s.val()||{}; Object.keys(v).forEach(k=>{ if(GR[k]&&v[k].hp<GR[k].hp) v[k].hit=performance.now(); else if(GR[k]) v[k].hit=GR[k].hit; }); GR=v; renderRank(); });
+    ref.child('grp').on('value',s=>{ GR=s.val()||{}; renderRank(); });
   }
   $('tNew').onclick=()=>{ if(G.state==='play' && !confirm('탐험 중이에요. 새 방을 만들까요?')) return; newRoom(); };
   let saved=null; try{ saved=sessionStorage.getItem('pqRoom'); }catch(e){}
   if(saved){ db.ref(ROOT+'/'+saved+'/created').once('value').then(s=>{ const v=s.val(); if(s.exists()&&typeof v==='number'&&now()-v<ROOM_STALE){ code=saved; openRoom(false); } else newRoom(); }).catch(()=>newRoom()); }
   else newRoom();
   $('tGroups').onchange=()=>{ try{ localStorage.setItem('miroGroups',$('tGroups').value); }catch(e){} if(ref&&G.state!=='play') ref.child('g/groups').set(GN()); renderRank(); };
-  $('tHp').onchange=()=>{ try{ localStorage.setItem('miroHp',$('tHp').value); }catch(e){} };
 
   /* --- 진행 --- */
   function cleanList(list){
@@ -1288,18 +1305,18 @@ function teacher(){
   }
   $('tStart').onclick=async()=>{
     if(!code) return;
-    const list=cleanList(qs).slice(0,MAX_Q), bq=cleanList(parseQLines(M.boss)).slice(0,MAX_Q);
+    const list=cleanList(qs).slice(0,MAX_Q);
     if(!list.length){ $('tLog').textContent='문제가 없어요. 문제·장소 만들기에서 문제를 넣어 주세요.'; return; }
-    if(G.state==='play' && !confirm('처음부터 다시 시작할까요? 학생들이 찾은 장소와 지도 조각이 모두 지워져요.')) return;
+    if(G.state==='play' && !confirm('처음부터 다시 시작할까요? 학생들이 찾은 장소와 힌트가 모두 지워져요.')) return;
     const skipped = qs.length - list.length;
     const dur=Number($('tDur').value)*1000;
     const round=(G.round||0)+1;
     const hints={}; MAPS[M.map].stations.forEach(s=>{ const a=hintArr(M.hints[s.k]); hints[s.k]=a.length?a:DEF_HINTS[s.k]; });
-    const m={map:M.map, maze:M.maze, story:String(M.story||'').trim(), hints};
+    const m={map:M.map, maze:M.maze, story:String(M.story||'').trim(), hints, item:String(M.item||'').trim()||'👑 보물'};
     const seed=rint(1,2000000000);
     await ref.child('st').remove(); await ref.child('grp').remove();
-    await ref.child('g').set({state:'play', round, map:M.map, groups:GN(), hpPer:Number($('tHp').value)||2, qs:list, bq, m, seed, startAt:now(), endAt:now()+dur});
-    $('tLog').textContent = `문제 ${list.length}개, 어려운 문제 ${bq.length||list.length}개, ${GN()}모둠으로 시작했어요.` + (bq.length?'':' (어려운 문제가 없어서 보통 문제로 싸워요)') + (list.length<NSTEP?` 문제가 ${NSTEP}개보다 적어서 몇 문제는 다시 나와요.`:'') + (skipped>0?` (덜 채운 문제 ${skipped}개는 뺐어요)`:'');
+    await ref.child('g').set({state:'play', round, map:M.map, groups:GN(), qs:list, m, seed, startAt:now(), endAt:now()+dur});
+    $('tLog').textContent = `문제 ${list.length}개, ${GN()}모둠으로 시작했어요.` + (list.length<NSTEP?` 문제가 ${NSTEP}개보다 적어서 몇 문제는 다시 나와요.`:'') + (skipped>0?` (덜 채운 문제 ${skipped}개는 뺐어요)`:'');
   };
   $('tEnd').onclick=()=>{ if(G.state==='play' && confirm('탐험을 지금 끝낼까요?')) ref.child('g').update({state:'end', endAt:now()}); };
   function renderCtl(){
@@ -1307,14 +1324,14 @@ function teacher(){
     $('tState').textContent = st==='play'?'탐험 중':st==='end'?'탐험 끝':'대기 중 (학생들은 모둠을 골라 미리 돌아다닐 수 있어요)';
     $('tStart').textContent = st==='lobby'?'탐험 시작':'다시 시작';
     $('tEnd').disabled = st!=='play';
-    $('tDur').disabled = st==='play'; $('tGroups').disabled = st==='play'; $('tHp').disabled = st==='play';
+    $('tDur').disabled = st==='play'; $('tGroups').disabled = st==='play';
     $('tMazeCard').classList.toggle('hide', !(MAZE && (st==='play'||st==='end')));
     renderRank();
   }
   const stOf = k => (S[k]&&S[k].r===G.round)?S[k]:null;
   function groupInfo(){
     const n = (G.state==='play'||G.state==='end') ? (G.groups||GN()) : GN();
-    const out=[]; for(let g=1;g<=n;g++) out.push({g, mem:[], win:(GR[g]&&GR[g].win)||0, hp:GR[g]?GR[g].hp:null, max:GR[g]?GR[g].max:0});
+    const out=[]; for(let g=1;g<=n;g++) out.push({g, mem:[], win:(GR[g]&&GR[g].win)||0, miss:Object.keys((GR[g]&&GR[g].miss)||{}).length});
     const ids=new Set([...Object.keys(S),...Object.keys(P)]);
     ids.forEach(k=>{ const s=stOf(k), p=P[k]; const g=Number((s&&s.gr)||(p&&p.gr))||0; if(!g||g>n) return;
       out[g-1].mem.push({no:Number(k), step:(s&&s.step)||0, z:(s&&s.z)||0, on:!!p, c:(p&&p.c)||(s&&s.c)||'#999'}); });
@@ -1331,14 +1348,15 @@ function teacher(){
       let st='';
       if(!playing) st=`<span class="mut">${N}명</span>`;
       else if(o.win) st=`<span class="win">🏆 ${wins.indexOf(o.g)+1}등 · ${fmt(o.win-(G.startAt||o.win))}</span>`;
-      else if(o.hp!=null) st=`<span>⚔️ 적 체력 ${o.hp}/${o.max}</span><span class="hpbar"><i style="width:${o.max?100*o.hp/o.max:0}%"></i></span>`;
-      else st=`<span>🧩 지도 조각 <b>${pieces}/${N}</b></span>`;
-      const mem = N ? o.mem.map(m=>`<span class="${m.step>=NSTEP?'ok':''}" style="${m.on?'':'opacity:.5'}"><span class="dot" style="background:${m.c}"></span>${m.no}번 ${!playing?'':m.z?'🏝️':m.step>=NSTEP?'🧩':'📍'+m.step+'/'+NSTEP}${playing&&G.state==='play'&&m.step<NSTEP?`<button data-give="${m.no}" title="이 학생 대신 지도 조각 주기">조각 주기</button>`:''}</span>`).join('') : '<span class="mut" style="border:0;background:none">아직 없어요</span>';
+      else if(o.mem.some(m=>m.z)) st=`<span>🏝️ 추리하며 찾는 중${o.miss?' · 헛판 곳 '+o.miss:''}</span>`;
+      else st=`<span>🃏 힌트 카드 <b>${pieces}/${N}</b></span>`;
+      const mem = N ? o.mem.map(m=>`<span class="${m.step>=NSTEP?'ok':''}" style="${m.on?'':'opacity:.5'}"><span class="dot" style="background:${m.c}"></span>${m.no}번 ${!playing?'':m.z?'🏝️':m.step>=NSTEP?'🃏':'📍'+m.step+'/'+NSTEP}${playing&&G.state==='play'&&m.step<NSTEP?`<button data-give="${m.no}" title="이 학생 대신 힌트 카드 주기">카드 주기</button>`:''}</span>`).join('') : '<span class="mut" style="border:0;background:none">아직 없어요</span>';
       return `<li style="display:block;border:0;padding:0"><div class="gcard"><div class="gh"><span class="gn" style="background:${GCOL[o.g-1]}">${o.g}모둠</span>${st}</div><div class="mem">${mem}</div></div></li>`;
     }).join('');
   }
   $('tRank').onclick=e=>{ const n=e.target.dataset.give; if(!n) return;
-    if(confirm(n+'번 학생이 10곳을 모두 푼 것으로 하고 지도 조각을 줄까요?\n(결석했거나 오래 멈춘 학생이 있을 때 쓰세요)')) ref.child('st/'+n+'/step').set(NSTEP); };
+    if(!confirm(n+'번 학생이 10곳을 모두 푼 것으로 하고 힌트 카드를 줄까요?\n이 카드는 모둠원 모두의 수첩에 보여요. (결석했거나 오래 멈춘 학생이 있을 때 쓰세요)')) return;
+    const g=grOf(n); ref.child('st/'+n+'/step').set(NSTEP); if(g) ref.child('grp/'+g+'/gv/'+n).set(true); };
 
   /* --- 실시간 지도 --- */
   const tc=$('tMap'), tx=tc.getContext('2d'), mc=$('tMaze'), mx=mc.getContext('2d');
@@ -1365,9 +1383,10 @@ function teacher(){
     if(playing && MAZE){
       if(mc.width!==MAZE.w*T*SC){ mc.width=MAZE.w*T*SC; mc.height=MAZE.h*T*SC; }
       mx.setTransform(SC,0,0,SC,0,0); mx.fillStyle=MAZE.bg; mx.fillRect(0,0,MAZE.w*T,MAZE.h*T); mx.drawImage(MAZE.base,0,0);
-      MAZE.spots.forEach((sp,i)=>{ const g=i+1, d=GR[g]||{};
-        if(d.win){ drawChest(mx,sp.x,sp.y,1,t); plateG(mx,sp.x,sp.y+14,g+'모둠 🏆',GCOL[i]); }
-        else { drawChest(mx,sp.x+34,sp.y+2,0,t); drawEnemy(mx,sp.x,sp.y,t,d.hp!=null?d.hp:'?',d.max||0,d.hit?(performance.now()-d.hit)/1000:9,g+'모둠',GCOL[i]); } });
+      const ng=G.groups||GN();
+      for(let g=1;g<=ng;g++){ const m=MAZE.marks[treasureOf(MAZE,g,G.seed)], d=GR[g]||{}, off=((g-1)%4)*14-21;
+        Object.keys(d.miss||{}).forEach(i=>{ const mm=MAZE.marks[i]; if(mm){ mx.font='bold 18px sans-serif'; mx.textAlign='center'; mx.fillStyle=GCOL[g-1]; mx.fillText('✖',mm.x+off,mm.y-40); } });
+        flagG(mx,m.x+off,m.y-6,g,!!d.win,t); }
       drawPeople(mx,1,dt,t);
     }
     if(G.state==='play'){ const left=G.endAt-now(); $('tTime').textContent=fmt(left); if(left<=0) ref.child('g').update({state:'end'}); }
@@ -1380,20 +1399,18 @@ function teacher(){
   /* --- 이야기·힌트·어려운 문제 편집 --- */
   $('mMap').innerHTML = MAP_IDS.map(id=>`<option value="${id}">${MAPS[id].name}</option>`).join('');
   $('mMaze').innerHTML = Object.keys(MAZES).map(id=>`<option value="${id}">${MAZES[id].name}</option>`).join('');
-  function bossMsg(){ const n=parseQLines(M.boss).length, lines=String(M.boss||'').split(/\r?\n/).filter(x=>x.trim()).length; $('mBossMsg').textContent = `어려운 문제 ${n}개를 읽었어요.` + (lines>n?` (형식이 안 맞는 줄 ${lines-n}개는 빠져요)`:'') + (n?'':' 비워 두면 보통 문제로 싸워요.'); $('mBossMsg').style.color=lines>n?'var(--red)':''; }
   function renderM(){
     $('mMap').value=M.map; $('mMaze').value=M.maze;
     $('mStory').value=M.story||'';
     $('mHints').innerHTML = MAPS[M.map].stations.map(s=>`<span class="nm">${s.i} ${s.l}</span><textarea data-k="${s.k}" rows="3" placeholder="${esc(DEF_HINTS[s.k].join('\n'))}">${esc(hintArr(M.hints[s.k]).join('\n'))}</textarea>`).join('');
-    $('mBoss').value=M.boss||''; bossMsg();
+    $('mItem').value=M.item||'';
   }
   $('mStory').oninput=()=>{ M.story=$('mStory').value; saveDraft(); };
   $('mHints').oninput=e=>{ const k=e.target.dataset.k; if(k){ M.hints[k]=e.target.value.split(/\r?\n/); saveDraft(); } };
-  $('mBoss').oninput=()=>{ M.boss=$('mBoss').value; saveDraft(); bossMsg(); };
-  $('mBossReset').onclick=()=>{ if(confirm('어려운 문제를 이 맵의 기본 문제로 되돌릴까요?')){ M.boss=BOSS_TXT[M.map]||''; saveDraft(); renderM(); } };
+  $('mItem').oninput=()=>{ M.item=$('mItem').value; saveDraft(); };
   $('mHintReset').onclick=()=>{ if(confirm('장소 힌트를 모두 기본 힌트로 되돌릴까요?')){ M.hints=clone(DEF_HINTS); saveDraft(); renderM(); } };
   $('mMap').onchange=()=>{ const id=$('mMap').value;
-    if(confirm(MAPS[id].name+' 맵의 기본 이야기·힌트·문제·어려운 문제로 바꿀까요?\n(취소를 누르면 맵만 바꾸고 지금 문제는 그대로 둬요)')){ qs=clone(SAMPLES[id].qs); M=fixM(clone(SAMPLES[id].m)); renderQs(); }
+    if(confirm(MAPS[id].name+' 맵의 기본 이야기·힌트·문제·보물로 바꿀까요?\n(취소를 누르면 맵만 바꾸고 지금 문제는 그대로 둬요)')){ qs=clone(SAMPLES[id].qs); M=fixM(clone(SAMPLES[id].m)); renderQs(); }
     else { M.map=id; M=fixM(M); }
     saveDraft(); renderM(); if(ref && G.state!=='play') ref.child('g/map').set(M.map); };
   $('mMaze').onchange=()=>{ M.maze=$('mMaze').value; saveDraft(); };
@@ -1433,6 +1450,7 @@ function teacher(){
   $('bAdd').onclick=()=>bulk(false); $('bRep').onclick=()=>{ if(!qs.length||confirm('지금 문제를 모두 바꿀까요?')) bulk(true); };
   renderM(); renderQs();
 }
+function flagG(ctx,x,y,g,won,t){ ctx.fillStyle='#5a3c20'; ctx.fillRect(x-1,y-34,3,34); ctx.fillStyle=GCOL[(g-1)%GCOL.length]; ctx.beginPath(); ctx.moveTo(x+2,y-34); ctx.lineTo(x+22+Math.sin(t*4+g)*2,y-28); ctx.lineTo(x+2,y-21); ctx.fill(); ctx.font='bold 11px "Black Han Sans",sans-serif'; ctx.textAlign='center'; ctx.fillStyle='#fff'; ctx.fillText(won?'🏆':String(g),x+10,y-24); }
 function groupRing(ctx,x,y,g){ ctx.strokeStyle=GCOL[(g-1)%GCOL.length]; ctx.lineWidth=3.5; ctx.beginPath(); ctx.ellipse(x,y+2,15,6.5,0,0,7); ctx.stroke(); }
 function plateG(ctx,x,y,label,col){ ctx.font='bold 13px "Black Han Sans",sans-serif'; ctx.textAlign='center'; const w=ctx.measureText(label).width+14; ctx.fillStyle=col; ctx.beginPath(); ctx.roundRect(x-w/2,y,w,19,8); ctx.fill(); ctx.fillStyle='#fff'; ctx.fillText(label,x,y+14); }
 
@@ -1509,7 +1527,7 @@ function play(code,num,color,myId,hair,grp){
   let G={state:'lobby'}, others={}, allSt={}, GRP={};
   // 내 기록: ord 장소 순서, qi 문제 번호, hi 힌트 번호, op 보기 순서, step 찾은 장소 수, z 0 큰 지도/1 보물섬, tr 틀린 횟수
   let R=null, FRC={};
-  let lockUntil=0, stunUntil=0, round=null, modal=null, ended=false, inside=null, nearBoss=false, help=0, bossOrd=[], bossPtr=0, hitAt=0, wasDone=false, wasWin=false, myLastStep=0;
+  let lockUntil=0, digUntil=0, round=null, modal=null, ended=false, inside=null, insideMark=null, help=0, wasDone=false, wasWin=false, onPodium=false, cardAsked=false;
   function fresh(g,n){
     const rnd=mulberry(((g.seed||1)^Math.imul(n,2654435761))>>>0);
     const ord=shuffle([...Array(NSTEP).keys()],rnd);
@@ -1531,20 +1549,39 @@ function play(code,num,color,myId,hair,grp){
   const won = () => !!myG().win;
   const grpRank = g => { const w=GRP[g]&&GRP[g].win; if(!w) return 0; return Object.keys(GRP).filter(k=>GRP[k]&&GRP[k].win && (GRP[k].win<w || (GRP[k].win===w&&Number(k)<g))).length+1; };
   const playing = () => G.state==='play';
+  const isle = () => ensureMaze(G.seed,G.m&&G.m.maze,G.m&&G.m.map,G.groups);
+  const myCardIdx = n => { const hm=myG().hm||{}; return hm[n]!=null?hm[n]:-1; };
+  const cardText = n => { const i=myCardIdx(n), hs=myG().hints; return (hs&&i>=0)?hs[i%hs.length]:''; };
+  const item = () => (G.m&&G.m.item)||'👑 보물';
+  const itemEmoji = () => { const m=/^\p{Extended_Pictographic}\uFE0F?/u.exec(item()); return m?m[0]:'🎁'; };
+  // 10곳을 다 풀면 모둠 힌트 카드 한 장 받기 (힌트는 모둠에서 처음 끝난 사람이 모둠원 수에 맞춰 만들어요)
+  function claimCard(){
+    if(cardAsked || R.step<NSTEP || myCardIdx(num)>=0) return; cardAsked=true;
+    const I=isle(); if(!I) { cardAsked=false; return; }
+    const N=members().length;
+    ref.child('grp/'+grp).transaction(cur=>{ cur=cur||{}; if(!cur.hints) cur.hints=makeHints(I,grp,N,G.seed); cur.hm=cur.hm||{}; if(cur.hm[num]==null) cur.hm[num]=Object.keys(cur.hm).length; return cur; },()=>{});
+  }
 
-  function goMain(){ WZ=MAINW; me.x=MAINW.spawn.x+rint(-30,30); me.y=MAINW.spawn.y+rint(-6,16); snapCam(); }
+  function goMain(){ WZ=MAINW; me.x=MAINW.spawn.x+rint(-30,30); me.y=MAINW.spawn.y+rint(-6,16); snapCam(); onPodium=false; }
   function goIsland(silent){
-    const I=ensureMaze(G.seed,G.m&&G.m.maze,G.m&&G.m.map,G.groups); if(!I) return;
+    const I=isle(); if(!I) return;
     WZ=I; me.x=I.start.x+rint(-16,16); me.y=I.start.y+rint(-4,8); snapCam(); send(true);
     if(!silent){ toast('🏝️ 보물섬 도착!'); [440,554,659,880].forEach((f,i)=>setTimeout(()=>beep(f,.12),i*90)); setTimeout(()=>openNb(),900); }
+  }
+  function goPodium(){
+    const I=isle(); if(!I||WZ.main) return;
+    const rk=grpRank(grp), ms=members(), k=ms.indexOf(num), n=ms.length||1;
+    if(rk>=1&&rk<=3){ const s=I.podium.slots[rk-1]; me.x=s.x+(k-(n-1)/2)*Math.min(16,60/n); me.y=s.y; }
+    else { const r=I.podium.rest; me.x=r.x+((rk-4)*5+k-2)*22; me.y=r.y+((rk-4)%2)*16; }
+    onPodium=true; snapCam(); send(true);
   }
   function register(){ stRef.set({r:G.round||0, gr:grp, step:0, z:0, tr:0, c:color}); }
   function restore(v){
     if(!v) return;
     if(v.gr && Number(v.gr)!==grp){ grp=Number(v.gr); setNo(); try{ const r=JSON.parse(sessionStorage.getItem('pqMe')); r.gr=grp; sessionStorage.setItem('pqMe',JSON.stringify(r)); }catch(e){} }
-    R.step=Math.min(NSTEP,v.step||0); R.z=v.z||0; R.tr=v.tr||0; myLastStep=R.step;
-    if(R.z===1 && playing() && WZ.main) goIsland(true);
-    hud();
+    R.step=Math.min(NSTEP,v.step||0); R.z=v.z||0; R.tr=v.tr||0;
+    if(R.z===1 && playing() && WZ.main){ goIsland(true); if(won()) goPodium(); }
+    claimCard(); hud();
   }
   function setMainMap(id){
     if(MAINW.id===(MAPS[id]?id:'joseon')) return;
@@ -1556,7 +1593,7 @@ function play(code,num,color,myId,hair,grp){
     setMainMap(((g.state==='play'||g.state==='end')&&g.m&&g.m.map)||g.map||'joseon');
     if(g.round!==round){
       const first = round===null;
-      round=g.round; G=g; R=fresh(g,num); FRC={}; lockUntil=0; stunUntil=0; ended=false; inside=null; help=0; bossOrd=[]; bossPtr=0; wasDone=false; wasWin=false; myLastStep=0;
+      round=g.round; G=g; R=fresh(g,num); FRC={}; lockUntil=0; digUntil=0; ended=false; inside=null; insideMark=null; help=0; wasDone=false; wasWin=false; cardAsked=false;
       if(!WZ.main) goMain();
       $('endModal').classList.add('hide'); closeAll();
       if(g.seed&&g.m) ensureMaze(g.seed,g.m.maze,g.m.map,g.groups);
@@ -1571,19 +1608,21 @@ function play(code,num,color,myId,hair,grp){
   ref.child('st').on('value',s=>{
     allSt=s.val()||{};
     const mine=curSt(num);
-    if(mine && (mine.step||0)>R.step){ // 친구가 도와줬거나 선생님이 조각을 줌
+    if(mine && (mine.step||0)>R.step){ // 친구가 도와줬거나 선생님이 카드를 줌
       const from=mine.hb; R.step=Math.min(NSTEP,mine.step);
       if(modal&&modal.k==='q'&&modal.who===num) closeAll();
-      toast(from&&from!==num?`🤝 ${from}번 친구가 도와줬어요!`:'🧩 다음 장소로!'); beep(880,.12);
+      toast(from&&from!==num?`🤝 ${from}번 친구가 도와줬어요!`:R.step>=NSTEP?'🃏 힌트 카드를 받았어요!':'🧩 다음 장소로!'); beep(880,.12);
     }
+    claimCard();
     if(help && stepOf(help)>=NSTEP){ help=0; if(modal&&modal.k==='q'&&modal.who!==num) closeAll(); }
-    if(playing() && R.step>=NSTEP && groupDone() && !wasDone){ wasDone=true; toast('🗺️ 모둠 지도 완성!'); [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.14),i*100)); }
+    if(playing() && R.step>=NSTEP && groupDone() && !wasDone){ wasDone=true; toast('🃏 모둠 힌트 완성!'); [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.14),i*100)); }
     if(ended) showEnd(); else hud();
   });
   ref.child('grp').on('value',s=>{
-    const v=s.val()||{}, old=GRP[grp]&&GRP[grp].hp; GRP=v;
-    if(myG().hp!=null && old!=null && myG().hp<old) hitAt=performance.now();
-    if(won() && !wasWin){ wasWin=true; closeAll(); [523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>beep(f,.18),i*110)); toast('🏆 보물 획득!'); emote(1); setTimeout(()=>{ if(!modal) openNb(); },1200); }
+    const before=myCardIdx(num); GRP=s.val()||{};
+    if(before<0 && myCardIdx(num)>=0 && playing()){ setTimeout(()=>{ if(!modal) openNb(); },modal?1800:300); }
+    if(won() && !wasWin){ wasWin=true; closeAll(); [523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>beep(f,.18),i*110)); toast('🏆 보물 발견!'); emote(1);
+      setTimeout(()=>{ if(!WZ.main) goPodium(); hud(); if(!modal) openNb(); },1200); }
     if(ended) showEnd(); else hud();
   });
 
@@ -1611,26 +1650,25 @@ function play(code,num,color,myId,hair,grp){
   /* --- HUD --- */
   function hud(){
     const b=$('hClue'); b.classList.toggle('hide',G.state!=='play'&&G.state!=='end');
-    const ms=members(), pieces=ms.filter(n=>stepOf(n)>=NSTEP).length;
-    b.textContent = R.z ? '📜 보물 지도' : R.step>=NSTEP ? `🧩 ${pieces}/${ms.length}` : '📜 '+R.step+'/'+NSTEP;
+    const ms=members(), cards=ms.filter(n=>stepOf(n)>=NSTEP).length;
+    b.textContent = R.z ? '🃏 내 힌트' : R.step>=NSTEP ? `🃏 ${cards}/${ms.length}` : '📜 '+R.step+'/'+NSTEP;
     $('hTime').classList.toggle('hide',G.state!=='play');
     const bn=$('banner');
     if(G.state==='play'){
       bn.classList.remove('hide');
-      const d=myG();
-      if(won()) bn.innerHTML=`🏆 우리 모둠이 보물을 차지했어요! <b>${grpRank(grp)}등</b> · 끝날 때까지 춤추며 기다려요 (1~4)`;
-      else if(R.z) bn.innerHTML = performance.now()<stunUntilP() ? '💫 <b>기절!</b> 잠깐만 기다려요…' : `🗺️ 수첩(Tab)의 보물 지도에서 <b>✕</b>를 찾아가 도깨비를 물리치세요!` + (d.max?` <b>❤ ${d.hp}/${d.max}</b>`:'');
-      else if(R.step>=NSTEP && groupDone()) bn.innerHTML='🗺️ <b>모둠 지도 완성!</b> 출발한 곳 바로 아래 보라색 포털로 들어가세요';
+      const dl=digUntil-now();
+      if(won()) bn.innerHTML=`🏆 ${esc(item())}을(를) 찾았어요! <b>${grpRank(grp)}등</b> · 시상대에서 춤추며 기다려요 (1~4)`;
+      else if(R.z) bn.innerHTML = dl>0 ? `⏳ ${Math.ceil(dl/1000)}초 뒤에 다시 팔 수 있어요` : `🔎 모둠 친구들과 <b>힌트를 말로 나누고</b> 보물이 묻힌 곳을 추리해서 파 보세요! (Tab: 내 힌트)`;
+      else if(R.step>=NSTEP && groupDone()) bn.innerHTML='🃏 <b>모둠 힌트 완성!</b> 출발한 곳 바로 아래 보라색 포털로 들어가세요';
       else if(R.step>=NSTEP){
         if(help){ const FR=frOf(help), fs=stepOf(help); bn.innerHTML=`🤝 <b>${help}번 친구의 ${fs+1}번째 장소</b> ${esc(hintOf(FR.ord[fs],FR))}`; }
-        else bn.innerHTML=`🧩 <b>지도 조각 ${pieces}/${ms.length}</b> · 수첩(Tab)에서 도와줄 친구를 골라요`;
+        else bn.innerHTML=`🃏 <b>힌트 카드 ${cards}/${ms.length}</b> · 수첩(Tab)에서 도와줄 친구를 골라요`;
       }
       else bn.innerHTML=`📍 <b>${R.step+1}번째 장소</b> ${esc(hintOf(target()))}`;
     } else if(G.state==='end') bn.classList.add('hide');
     else { bn.textContent='선생님이 시작하기를 기다리는 중… 미리 돌아다녀 보세요! (숫자키 1~4: 감정 표현)'; bn.classList.remove('hide'); }
     $('mini').classList.toggle('hide', !WZ.main);
   }
-  let stunP=0; const stunUntilP=()=>stunP;
 
   /* --- 조작 --- */
   const keys={};
@@ -1670,7 +1708,6 @@ function play(code,num,color,myId,hair,grp){
     const m=modal; modal=null;
     ['qModal','nbModal'].forEach(id=>$(id).classList.add('hide'));
     if(m.k==='q'){ const s=MAINW.stations[m.idx]; if(s) stepAway(s.px,s.py,32); }
-    if(m.k==='b'&&!WZ.main){ const sp=WZ.spots[grp-1]; if(sp) stepAway(sp.x,sp.y,100); }
   }
   [['qClose'],['nbClose']].forEach(([id])=>$(id).onclick=()=>closeAll());
 
@@ -1712,48 +1749,28 @@ function play(code,num,color,myId,hair,grp){
     const s=MAINW.stations[idx];
     showQ(q, Rx.op[st], who===num ? `${s.i} ${s.l} · ${st+1}/${NSTEP}` : `🤝 ${who}번 친구 대신 · ${s.i} ${s.l}`, who===num ? '맞히면 다음 장소 힌트가 나와요' : `맞히면 ${who}번 친구가 다음 장소로 넘어가요`);
   }
-  function openBoss(){
-    const B=(G.bq&&G.bq.length)?G.bq:G.qs; if(!B||!B.length) return;
-    if(bossPtr>=bossOrd.length){ bossOrd=shuffle([...B.keys()],Math.random); bossPtr=0; }
-    const q=B[bossOrd[bossPtr++]];
-    modal={k:'b',q}; freeze();
-    showQ(q, shuffle([0,1,2,3],Math.random), '⚔️ 도깨비와 대결!', '맞히면 도깨비 체력 -1 · 틀리면 4초 기절');
-  }
   const isRight=(q,v)=> q.t==='mc' ? Number(v)===Number(q.a) : q.t==='ox' ? v===q.a : String(q.a).split(/[,，]/).map(norm).filter(Boolean).includes(norm(v));
   let answering=false;
   function answer(v){
-    if(answering||!modal||(modal.k!=='q'&&modal.k!=='b')) return;
+    if(answering||!modal||modal.k!=='q') return;
     const m=modal, q=m.q;
     if(q.t==='sa' && !String(v).trim()) return;
     const ok=isRight(q,v);
     answering=true;
     $('qArea').querySelectorAll('button,input').forEach(b=>b.disabled=true);
-    if(m.k==='b'){
-      if(ok){
-        beep(784,.08); setTimeout(()=>beep(1175,.14),90);
-        ref.child('grp/'+grp+'/hp').transaction(cur=>(typeof cur==='number'&&cur>0)?cur-1:undefined,(err,done,snap)=>{
-          if(!err&&done&&snap&&snap.val()===0) ref.child('grp/'+grp+'/win').transaction(w=>w||now()); });
-        $('qMsg').style.color='var(--ok)'; $('qMsg').textContent='⚔️ 명중! 도깨비 체력이 1 줄었어요!'; toast('⚔️ 명중!');
-        setTimeout(()=>{ if(modal===m) closeAll(); },1100);
-      } else {
-        R.tr++; saveSt(); beep(160,.35); stunP=performance.now()+4000;
-        $('qMsg').style.color='var(--red)'; $('qMsg').textContent='💥 도깨비의 반격! 4초 동안 기절해요.';
-        setTimeout(()=>{ if(modal===m) closeAll(); hud(); },1400);
-      }
-      return;
-    }
     if(ok){
       beep(784,.1); setTimeout(()=>beep(1047,.16),110);
       $('qMsg').style.color='var(--ok)';
       if(m.who===num){
-        R.step=m.st+1; myLastStep=R.step; stepUp(num,m.st);
+        R.step=m.st+1; stepUp(num,m.st);
         if(R.step<NSTEP){
           $('qMsg').innerHTML=`정답! 다음 장소 힌트예요.<div class="clue" style="margin-top:8px;color:var(--ink)"><b>📍 ${R.step+1}번째 장소</b>${esc(hintOf(target()))}</div>`;
           toast('📍 다음 장소!');
         } else {
-          const done=groupDone();
-          $('qMsg').innerHTML=`정답! 10곳을 모두 찾았어요!<div class="clue" style="margin-top:8px;color:var(--ink);background:#fff4d6"><b>🧩 내 보물 지도 조각</b>${done?'모둠 지도가 완성됐어요! 포털로 가세요.':'모둠 친구들이 모두 10곳을 풀면 지도가 완성돼요. 수첩(Tab)에서 늦는 친구를 골라 도와줄 수 있어요!'}</div>`;
-          toast('🧩 지도 조각!'); [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.14),i*100));
+          claimCard();
+          $('qMsg').innerHTML=`정답! 10곳을 모두 찾았어요!<div class="clue" style="margin-top:8px;color:var(--ink);background:#fff4d6"><b>🃏 보물 힌트 카드를 얻었어요</b>확인을 누르면 수첩에서 내 힌트를 볼 수 있어요. <b>내 힌트는 나만 볼 수 있어요</b> — 모둠 친구들에게 말로 알려 주세요!</div>`;
+          toast('🃏 힌트 카드!'); [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.14),i*100));
+          $('qClose').onclick=()=>{ $('qClose').onclick=()=>closeAll(); closeAll(); openNb(); };
         }
       } else {
         const who=m.who;
@@ -1770,30 +1787,64 @@ function play(code,num,color,myId,hair,grp){
     saveSt(); hud();
   }
 
+  /* --- 보물섬: 장소 파 보기 --- */
+  function openDig(mk){
+    const miss=myG().miss||{};
+    modal={k:'dig',mk}; freeze();
+    $('qNo').textContent='🔎 '+mk.n; $('qTry').textContent=grp+'모둠';
+    $('qMsg').innerHTML=''; $('qMsg').style.color='';
+    const dl=digUntil-now();
+    if(miss[mk.i]){ $('qText').textContent=`'${mk.n}'은(는) 우리 모둠이 이미 파 봤는데 아무것도 없었어요.`; $('qArea').innerHTML=''; }
+    else if(dl>0){ $('qText').textContent=`${Math.ceil(dl/1000)}초 뒤에 다시 팔 수 있어요. 그동안 힌트를 다시 생각해 봐요!`; $('qArea').innerHTML=''; }
+    else { $('qText').textContent=`'${mk.n}'에 보물이 묻혀 있을까요? 모둠 친구들과 힌트를 맞춰 보고 파 보세요.`;
+      $('qArea').innerHTML='<div class="row" style="justify-content:center"><button class="pri" id="digGo" style="font-size:24px;min-width:180px">⛏️ 파 보기</button></div>';
+      $('digGo').onclick=()=>dig(mk); }
+    $('qClose').textContent='닫기 (Esc)';
+    $('qModal').classList.remove('hide');
+  }
+  function dig(mk){
+    if(!modal||modal.k!=='dig'||won()) return;
+    $('digGo').disabled=true;
+    const I=isle(), right = I && treasureOf(I,grp,G.seed)===mk.i;
+    if(right){
+      $('qMsg').style.color='var(--ok)'; $('qMsg').innerHTML=`⛏️ 툭! <b>${esc(item())}</b>을(를) 찾았어요! 🎉`;
+      ref.child('grp/'+grp+'/win').transaction(w=>w||now());
+    } else {
+      digUntil=now()+DIG_LOCK; R.tr++; saveSt(); beep(170,.35);
+      ref.child('grp/'+grp+'/miss/'+mk.i).set(num);
+      $('qMsg').style.color='var(--red)'; $('qMsg').textContent='⛏️ 텅… 여기는 아니에요. 10초 뒤에 다시 팔 수 있어요.';
+      setTimeout(()=>{ if(modal&&modal.k==='dig') closeAll(); hud(); },1600);
+    }
+  }
+
   /* --- 탐험 수첩 --- */
   function openNb(){
     if(G.state!=='play'&&G.state!=='end') return;
     closeAll(); modal={k:'nb'}; freeze();
-    const m=G.m||{}, ms=members(), rev=ms.map(n=>stepOf(n)>=NSTEP), allRev=rev.every(Boolean);
+    const m=G.m||{}, ms=members(), gv=myG().gv||{};
     $('nbStory').textContent=m.story||'힌트를 따라 장소를 찾아가세요!';
     const done=R.ord.slice(0,R.step).map(i=>MAINW.stations[i]);
     let h='';
-    if(won()) h+=`<div class="clue" style="background:#dff3e6">🏆 우리 모둠이 보물을 차지했어요! <b style="color:var(--ok)">${grpRank(grp)}등</b></div>`;
+    if(won()) h+=`<div class="clue" style="background:#dff3e6">🏆 우리 모둠이 <b>${esc(item())}</b>을(를) 찾았어요! <b style="color:var(--ok)">${grpRank(grp)}등</b> · 시상대에 올라왔어요</div>`;
     else if(G.state==='end') h+=`<div class="clue">탐험이 끝났어요.</div>`;
-    else if(R.z) h+=`<div class="clue"><b>🗺️ 보물섬</b>지도의 빨간 ✕ 자리에 우리 모둠 보물과 도깨비가 있어요. 도깨비에게 다가가 어려운 문제를 맞혀 체력을 깎으세요!</div>`;
-    else if(R.step>=NSTEP && allRev) h+=`<div class="clue" style="background:#efe3ff"><b>🌀 포털이 열렸어요</b>출발한 곳 바로 아래 보라색 포털로 들어가면 보물섬이에요.</div>`;
+    else if(R.z) h+=`<div class="clue"><b>🏝️ 보물섬</b>후보 장소 8곳 중 한 곳에 <b>${esc(item())}</b>이(가) 묻혀 있어요. 모둠 친구들의 힌트를 모두 들어 보고 추리해서 그 장소에 가서 파 보세요!</div>`;
+    else if(R.step>=NSTEP && groupDone()) h+=`<div class="clue" style="background:#efe3ff"><b>🌀 포털이 열렸어요</b>출발한 곳 바로 아래 보라색 포털로 들어가면 보물섬이에요.</div>`;
     else if(R.step<NSTEP) h+=`<div class="clue"><b>📍 ${R.step+1}번째 장소</b>${esc(hintOf(target()))}</div>`;
-    h+=`<div><b>🧩 ${grp}모둠 보물 지도 ${rev.filter(Boolean).length}/${ms.length}조각</b>${allRev?' — ✕가 보물 자리예요!':' — 모둠원 모두 10곳을 풀면 ✕가 나타나요'}<canvas id="nbMap" width="440" height="300"></canvas>`;
-    h+=`<div class="done-list">${ms.map((n,i)=>`<span style="${rev[i]?'':'background:#fff'}">${i+1}조각 · ${n}번${n===num?'(나)':''} ${rev[i]?'✅':'📍'+stepOf(n)+'/'+NSTEP}</span>`).join('')}</div></div>`;
-    if(playing() && !R.z && R.step>=NSTEP && !allRev){
+    // 내 힌트 카드
+    const mine=cardText(num);
+    if(R.step>=NSTEP) h+= mine ? `<div class="clue" style="background:#fff0b8;margin-top:8px;font-size:22px"><b>🃏 내 힌트 (나만 볼 수 있어요)</b>${esc(mine)}</div>` : `<div class="clue empty" style="margin-top:8px">🃏 힌트 카드를 받는 중…</div>`;
+    const shared=ms.filter(n=>n!==num && gv[n] && cardText(n));
+    if(shared.length) h+=shared.map(n=>`<div class="clue" style="margin-top:6px;background:#eef6ff"><b>🃏 ${n}번 친구 힌트 (선생님이 공개)</b>${esc(cardText(n))}</div>`).join('');
+    h+=`<div style="margin-top:8px"><b>🃏 ${grp}모둠 힌트 카드 ${ms.filter(n=>stepOf(n)>=NSTEP).length}/${ms.length}</b> — 모두 모이면 포털이 열려요<div class="done-list">${ms.map(n=>`<span style="${stepOf(n)>=NSTEP?'':'background:#fff'}">${n}번${n===num?'(나)':''} ${stepOf(n)>=NSTEP?'🃏':'📍'+stepOf(n)+'/'+NSTEP}</span>`).join('')}</div></div>`;
+    if(playing() && !R.z && R.step>=NSTEP && !groupDone()){
       const need=ms.filter(n=>n!==num && stepOf(n)<NSTEP);
       h+=`<div class="clue" style="margin-top:8px"><b>🤝 친구 돕기</b>고른 친구의 다음 장소 힌트가 나와요. 그 장소에 가서 문제를 맞히면 친구가 한 칸 앞으로 가요.<div class="helpers">${need.map(n=>`<button class="sm${help===n?' ok':''}" data-help="${n}">${n}번 돕기 (📍${stepOf(n)}/${NSTEP})</button>`).join('')||'<span class="mut">도와줄 친구가 없어요</span>'}</div>${help?`<div style="margin-top:6px">📍 <b>${help}번 친구의 ${stepOf(help)+1}번째 장소</b> ${esc(hintOf(frOf(help).ord[stepOf(help)],frOf(help)))}</div>`:''}</div>`;
     }
-    h+=`<div style="margin-top:8px"><b>내가 찾은 장소 ${R.step}/${NSTEP}</b><div class="done-list">${done.length?done.map(s=>`<span>${s.i} ${esc(s.l)}</span>`).join(''):'<span style="background:#fff">아직 없어요</span>'}</div></div>`;
+    if(R.z || (R.step>=NSTEP && groupDone())) h+=`<div style="margin-top:8px"><b>🗺️ 보물섬 지도</b> ${Object.keys(myG().miss||{}).length?'· ✖ = 우리 모둠이 이미 파 본 곳':''}<canvas id="nbMap" width="440" height="300"></canvas></div>`;
+    else h+=`<div style="margin-top:8px"><b>내가 찾은 장소 ${R.step}/${NSTEP}</b><div class="done-list">${done.length?done.map(s=>`<span>${s.i} ${esc(s.l)}</span>`).join(''):'<span style="background:#fff">아직 없어요</span>'}</div></div>`;
     h+='<p class="mut" style="margin:6px 0 0;font-size:15px">숫자키 1 춤 · 2 점프 · 3 하트 · 4 손 흔들기</p>';
     $('nbList').innerHTML=h;
-    const I=ensureMaze(G.seed,m.maze,m.map,G.groups);
-    if(I) drawTMap($('nbMap'),I,grp-1,rev,allRev||R.z||won(),GCOL[grp-1]);
+    const I=isle(); if(I&&$('nbMap')) drawIsleMap($('nbMap'),I,Object.keys(myG().miss||{}).map(Number),GCOL[grp-1]);
     $('nbList').querySelectorAll('button[data-help]').forEach(b=>b.onclick=()=>{ help=Number(b.dataset.help); hud(); openNb(); });
     $('nbModal').classList.remove('hide');
   }
@@ -1801,11 +1852,13 @@ function play(code,num,color,myId,hair,grp){
   /* --- 끝 --- */
   function showEnd(){
     ended=true; closeAll();
-    const rk=grpRank(grp);
+    const rk=grpRank(grp), I=isle();
     $('eRank').textContent = rk ? rk+'등' : R.z ? '보물섬' : stepOf(num)+'/'+NSTEP;
-    $('eInfo').textContent = rk ? `🏆 ${grp}모둠이 보물을 차지했어요!` : R.z ? '보물섬까지 왔어요! 아쉽지만 보물은 다음 기회에' : '장소 '+R.step+'곳을 찾았어요';
+    $('eInfo').textContent = rk ? `🏆 ${grp}모둠이 ${item()}을(를) 찾았어요!` : R.z ? '보물섬까지 왔어요! 아쉽지만 보물은 다음 기회에' : '장소 '+R.step+'곳을 찾았어요';
     const wins=Object.keys(GRP).filter(k=>GRP[k]&&GRP[k].win).sort((a,b)=>GRP[a].win-GRP[b].win);
-    $('eSub').innerHTML = wins.length ? '보물 차지 순서: '+wins.map((g,i)=>`<b style="color:${GCOL[g-1]}">${i+1}등 ${g}모둠</b>`).join(' · ') : '';
+    let sub = wins.length ? '보물 찾은 순서: '+wins.map((g,i)=>`<b style="color:${GCOL[g-1]}">${i+1}등 ${g}모둠</b>`).join(' · ') : '';
+    if(I && !rk && G.seed) sub += `<br>우리 모둠 보물은 <b style="color:var(--red)">${esc(I.marks[treasureOf(I,grp,G.seed)].n)}</b>에 묻혀 있었어요.`;
+    $('eSub').innerHTML = sub;
     $('endModal').classList.remove('hide');
   }
 
@@ -1815,13 +1868,13 @@ function play(code,num,color,myId,hair,grp){
   /* --- 그리기 --- */
   const MS = mini.width/(MW*T);
   const miniBase=document.createElement('canvas'); miniBase.width=mini.width; miniBase.height=mini.height; miniBase.getContext('2d').drawImage(MAINW.base,0,0,mini.width,mini.height);
-  let last=performance.now(), cx=me.x, cy=me.y-20;
+  let last=performance.now(), cx=me.x, cy=me.y-20, lastDl=0;
   function snapCam(){ cx=me.x; cy=me.y-20; }
+  const MEDAL=['🥇','🥈','🥉'];
   function frame(tm){
     const dt=Math.min(.05,(tm-last)/1000); last=tm; const t=tm/1000;
-    const stunned = performance.now()<stunP;
     let vx=0, vy=0;
-    if(!modal && !ended && !stunned){
+    if(!modal && !ended){
       if(keys.l) vx-=1; if(keys.r) vx+=1; if(keys.u) vy-=1; if(keys.d) vy+=1;
       if(!vx&&!vy&&tap){ const wx=(tap.x-W/2)/ZOOM+cx, wy=(tap.y-H/2)/ZOOM+cy; const dx=wx-me.x, dy=wy-(me.y-20); if(Math.hypot(dx,dy)>14){ vx=dx; vy=dy; } }
     }
@@ -1834,20 +1887,15 @@ function play(code,num,color,myId,hair,grp){
         for(let i=0;i<MAINW.stations.length;i++){ const s=MAINW.stations[i]; const d=Math.hypot(me.x-s.px,me.y-s.py); if(d<22){ near=i; break; } }
         if(near!==null && inside!==near){ inside=near; touchStation(near); }
         else if(near===null){ const s=inside!==null?MAINW.stations[inside]:null; if(!s||Math.hypot(me.x-s.px,me.y-s.py)>30) inside=null; }
-        if(R.step>=NSTEP && groupDone() && !R.z && Math.hypot(me.x-MAINW.portal.x,me.y-MAINW.portal.y)<24){
-          R.z=1; saveSt();
-          const max=Math.max(1,members().length*(G.hpPer||2));
-          ref.child('grp/'+grp).transaction(cur=>cur||{hp:max,max});
-          goIsland(false); hud();
-        }
-      } else if(!won() && !stunned){
-        const sp=WZ.spots[grp-1];
-        if(sp){ const d=Math.hypot(me.x-sp.x,me.y-sp.y);
-          if(d<72 && !nearBoss){ nearBoss=true; if(myG().hp>0) openBoss(); }
-          else if(d>90) nearBoss=false; }
+        if(R.step>=NSTEP && groupDone() && !R.z && Math.hypot(me.x-MAINW.portal.x,me.y-MAINW.portal.y)<24){ R.z=1; saveSt(); goIsland(false); hud(); }
+      } else if(!won() && WZ.marks){
+        let near=null;
+        for(const mk of WZ.marks){ if(Math.hypot(me.x-mk.x,me.y-(mk.y+16))<26){ near=mk; break; } }
+        if(near && insideMark!==near.i){ insideMark=near.i; openDig(near); }
+        else if(!near && insideMark!==null){ const mk=WZ.marks[insideMark]; if(!mk||Math.hypot(me.x-mk.x,me.y-(mk.y+16))>40) insideMark=null; }
       }
     }
-    if(stunned!==(hud._st||false)){ hud._st=stunned; hud(); }
+    const dl=Math.ceil((digUntil-now())/1000); if(dl!==lastDl){ lastDl=dl; hud(); }
     if(G.state==='play'){ const left=G.endAt-now(); $('hTime').textContent=fmt(left); $('hTime').classList.toggle('low',left<60000); if(left<=0 && !ended) showEnd(); }
 
     const WW=WZ.w*T, WH=WZ.h*T;
@@ -1863,15 +1911,24 @@ function play(code,num,color,myId,hair,grp){
     let helpIdx=-1; if(help && R.step>=NSTEP){ const fs=stepOf(help); if(fs<NSTEP) helpIdx=frOf(help).ord[fs]; }
     const tg=target(), lk=lockUntil-now();
     if(WZ.main) MAINW.stations.forEach((s,i)=>drawStation(ctx,s,t,R.ord.slice(0,R.step).includes(i)&&i!==helpIdx?1:((i===tg||i===helpIdx)&&lk>0?2:0),lk));
-    if(!WZ.main){ const sp=WZ.spots[grp-1], d=myG();
-      if(sp){ if(won()) drawChest(ctx,sp.x,sp.y,1,t); else { drawChest(ctx,sp.x+36,sp.y+2,0,t); drawEnemy(ctx,sp.x,sp.y,t,d.hp!=null?d.hp:'?',d.max||0,(performance.now()-hitAt)/1000,grp+'모둠의 보물',GCOL[grp-1]); } } }
+    if(!WZ.main && WZ.marks){
+      const miss=myG().miss||{};
+      WZ.marks.forEach(mk=>{ const x=mk.x, y=mk.y+16;
+        if(miss[mk.i]){ ctx.font='bold 20px sans-serif'; ctx.textAlign='center'; ctx.fillStyle='#6b5d50'; ctx.fillText('✖',x,y+4); }
+        else if(!won()){ ctx.strokeStyle='rgba(255,215,90,'+(.45+.3*Math.sin(t*3+mk.i))+')'; ctx.lineWidth=3; ctx.beginPath(); ctx.ellipse(x,y,20,8,0,0,7); ctx.stroke(); } });
+      if(won()){ const mk=WZ.marks[treasureOf(WZ,grp,G.seed)]; if(mk) drawChest(ctx,mk.x,mk.y+18,1,t); }
+    }
     const list=[];
     for(const k in others){ const p=others[k]; if((p.z||0)!==zNow) continue; const f=1-Math.exp(-dt*12); p.rx+=(p.x-p.rx)*f; p.ry+=(p.y-p.ry)*f;
       const ea=(now()-(p.et||0))/1000; list.push({x:p.rx,y:p.ry,c:p.c||'#999',h:p.h,d:p.d||0,m:Math.abs(p.x-p.rx)+Math.abs(p.y-p.ry)>1.2,no:k,mine:false,e:p.e&&ea>=0&&ea<EMOTE_MS/1000?p.e:0,ea,g:Number(p.gr)||0}); }
     const mea=(now()-me.et)/1000;
     list.push({x:me.x,y:me.y,c:color,h:hair,d:me.d,m:me.m,no:num,mine:true,e:me.e&&mea<EMOTE_MS/1000?me.e:0,ea:mea,g:grp});
-    list.sort((a,b)=>a.y-b.y).forEach(p=>{ if(p.g) groupRing(ctx,p.x,p.y,p.g); drawPerson(ctx,p.x,p.y,p.c,p.d,p.m,t,p.no,p.mine,p.e,p.ea,p.h); });
-    if(stunned){ ctx.font='22px sans-serif'; ctx.textAlign='center'; ctx.fillText('💫',me.x+Math.sin(t*8)*6,me.y-70); }
+    list.sort((a,b)=>a.y-b.y).forEach(p=>{ if(p.g) groupRing(ctx,p.x,p.y,p.g); drawPerson(ctx,p.x,p.y,p.c,p.d,p.m,t,p.no,p.mine,p.e,p.ea,p.h);
+      if(zNow===1 && p.g && GRP[p.g] && GRP[p.g].win){ const rk=grpRank(p.g); ctx.font='20px sans-serif'; ctx.textAlign='center'; ctx.fillText(itemEmoji(),p.x-9,p.y-84+Math.sin(t*3+p.x)*2); if(rk<=3) ctx.fillText(MEDAL[rk-1],p.x+11,p.y-84+Math.sin(t*3+p.x)*2); } });
+    if(!WZ.main && WZ.podium){ // 시상대 폭죽
+      Object.keys(GRP).forEach(g=>{ const w=GRP[g]&&GRP[g].win; if(!w) return; const age=(now()-w)/1000; if(age<0||age>6) return; const rk=grpRank(Number(g)); const s=rk<=3?WZ.podium.slots[rk-1]:WZ.podium.rest;
+        for(let i=0;i<14;i++){ const a=i/14*6.283, r=20+age*40; ctx.globalAlpha=Math.max(0,1-age/6); ctx.fillStyle=['#ff6fa8','#ffd34d','#6fd3ff','#7fe07f'][i%4]; ctx.beginPath(); ctx.arc(s.x+Math.cos(a)*r,s.y-60+Math.sin(a)*r*.7+age*10,3,0,7); ctx.fill(); }
+        ctx.globalAlpha=1; }); }
     if(WZ.main) ctx.drawImage(WZ.roof,0,0);
     // 작은 지도 (큰 지도에서만)
     if(WZ.main){
