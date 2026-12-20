@@ -119,6 +119,21 @@ textarea{width:100%;min-height:140px;border:3px solid var(--line);border-radius:
 .done-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .done-list span{background:#dff3e6;border:2px solid var(--line);border-radius:999px;padding:0 10px;font-size:15px}
 .win{font-family:"Black Han Sans";color:var(--ok)}
+.groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.groups button{min-height:52px;padding:2px;border-radius:12px;font-family:"Black Han Sans";font-size:18px;line-height:1.1;color:#fff;-webkit-text-stroke:.5px rgba(0,0,0,.25)}
+.groups button small{display:block;font-family:"Gowun Dodum";font-size:12px;-webkit-text-stroke:0;opacity:.95}
+.groups button.on{outline:4px solid var(--ink);outline-offset:2px}
+.gcard{border:3px solid var(--line);border-radius:14px;padding:8px 10px;margin-bottom:8px;background:#fff}
+.gcard .gh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.gcard .gn{font-family:"Black Han Sans";font-size:21px;color:#fff;border-radius:10px;padding:0 10px;-webkit-text-stroke:.5px rgba(0,0,0,.3)}
+.gcard .mem{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.gcard .mem span{border:2px solid var(--line);border-radius:999px;padding:0 8px;font-size:14px;background:#fffaf0}
+.gcard .mem span.ok{background:#dff3e6}
+.gcard .mem button{min-height:0;padding:0 6px;font-size:12px;border-width:2px;box-shadow:none;border-radius:8px;margin-left:3px}
+.hpbar{height:12px;border:2px solid var(--line);border-radius:999px;background:#3a2a20;overflow:hidden;width:120px}
+.hpbar i{display:block;height:100%;background:linear-gradient(90deg,#e8463c,#f08a3c)}
+#nbMap{width:100%;max-width:440px;height:auto;display:block;margin:6px auto;border:3px solid var(--line);border-radius:12px}
+.helpers{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .hints{display:grid;grid-template-columns:130px minmax(0,1fr);gap:6px 10px;align-items:center;margin-top:8px}
 .hints .nm{font-weight:700;text-align:right}
 .hints input,.hints textarea{min-height:40px;padding:4px 10px;font-size:15px;font-family:inherit;line-height:1.45}
@@ -134,11 +149,13 @@ textarea{width:100%;min-height:140px;border:3px solid var(--line);border-radius:
 <section id="join" class="hide">
   <div class="card">
     <h1>미로찾기</h1>
-    <p class="mut" style="margin:6px 0 0">힌트를 따라 장소 <b>10곳</b>을 찾아가고<br>포털 너머 <b>미로</b>에서 진짜 보물을 찾아보세요!</p>
+    <p class="mut" style="margin:6px 0 0">장소 <b>10곳</b>을 찾아 <b>보물 지도 조각</b>을 얻고<br>모둠 지도를 완성해 보물섬의 적을 물리치세요!</p>
     <label for="jCode">방 번호</label>
     <input id="jCode" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off">
     <label for="jNum">내 번호</label>
     <input id="jNum" inputmode="numeric" maxlength="2" placeholder="번호" autocomplete="off">
+    <label>우리 모둠</label>
+    <div class="groups" id="jGroups"></div>
     <label>내 모습</label>
     <div class="look"><canvas id="jPrev" width="192" height="224"></canvas>
       <div style="flex:1">
@@ -231,12 +248,12 @@ textarea{width:100%;min-height:140px;border:3px solid var(--line);border-radius:
       <div class="card" style="padding:12px">
         <canvas id="tMap"></canvas>
         <div class="row" style="justify-content:space-between;margin-top:8px">
-          <span class="mut"><b id="tMapName"></b> · 파란 표시 = 장소 10곳 · 보라 소용돌이 = 포털</span>
+          <span class="mut"><b id="tMapName"></b> · 파란 표시 = 장소 10곳 · 보라 소용돌이 = 포털 · 발밑 동그라미 색 = 모둠</span>
           <span class="mut">접속 <b id="tOnline">0</b>명</span>
         </div>
       </div>
       <div class="card hide" style="padding:12px" id="tMazeCard">
-        <div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="font-size:22px">🌀 미로</h3><span class="mut" style="font-size:14px">⭐ 진짜 보물 · 학생 화면은 어두워서 주변만 보여요</span></div>
+        <div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="font-size:22px">🏝️ 보물섬</h3><span class="mut" style="font-size:14px">모둠마다 보물 자리와 지키는 적이 달라요</span></div>
         <canvas id="tMaze"></canvas>
       </div>
     </div>
@@ -249,6 +266,10 @@ textarea{width:100%;min-height:140px;border:3px solid var(--line);border-radius:
             <select id="tDur"><option value="600">10분</option><option value="900" selected>15분</option><option value="1200">20분</option><option value="1500">25분</option><option value="1800">30분</option></select>
           </div>
         </div>
+        <div class="row" style="margin-top:10px">
+          <label class="lbl" for="tGroups">모둠 수</label><select id="tGroups"><option>2</option><option>3</option><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option></select>
+          <label class="lbl" for="tHp" style="margin-left:6px">적 체력</label><select id="tHp"><option value="1">모둠원 1명당 1</option><option value="2" selected>모둠원 1명당 2</option><option value="3">모둠원 1명당 3</option><option value="4">모둠원 1명당 4</option></select>
+        </div>
         <div class="row" style="margin-top:12px">
           <button id="tStart" class="pri" style="flex:1;font-size:21px">탐험 시작</button>
           <button id="tEnd" disabled>끝내기</button>
@@ -256,7 +277,7 @@ textarea{width:100%;min-height:140px;border:3px solid var(--line);border-radius:
         <div class="mut" id="tLog" style="margin-top:8px;min-height:24px"></div>
       </div>
       <div class="card">
-        <div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="font-size:24px">탐험 현황</h3><span class="mut" style="font-size:14px">보물 찾은 순서 · 찾은 장소</span></div>
+        <div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="font-size:24px">모둠 현황</h3><span class="mut" style="font-size:14px">🧩 지도 조각 · ⚔️ 적 체력</span></div>
         <ul class="rank" id="tRank"></ul>
       </div>
     </div>
@@ -268,9 +289,9 @@ textarea{width:100%;min-height:140px;border:3px solid var(--line);border-radius:
       <h3 style="font-size:24px">⓪ 맵 고르기</h3>
       <div class="row" style="margin-top:8px">
         <label class="lbl" for="mMap">문제 푸는 맵</label><select id="mMap"></select>
-        <label class="lbl" for="mMaze" style="margin-left:10px">미로</label><select id="mMaze"></select>
+        <label class="lbl" for="mMaze" style="margin-left:10px">보물섬</label><select id="mMaze"></select>
       </div>
-      <p class="mut" style="margin:8px 0 0;font-size:15px">맵을 바꾸면 그 맵의 기본 이야기·힌트·문제로 바꿀지 물어봐요. 고친 내용은 이 기기에 자동으로 남아요. 대기 중에 바꾸면 학생 화면의 맵도 바로 바뀌어요. 미로는 시작할 때마다 길이 새로 만들어져요.</p>
+      <p class="mut" style="margin:8px 0 0;font-size:15px">맵을 바꾸면 그 맵의 기본 이야기·힌트·문제로 바꿀지 물어봐요. 고친 내용은 이 기기에 자동으로 남아요. 대기 중에 바꾸면 학생 화면의 맵도 바로 바뀌어요. 보물섬은 시작할 때마다 모양과 보물 자리가 새로 정해져요.</p>
     </div>
 
     <div class="card" style="margin-bottom:14px">
@@ -287,11 +308,11 @@ textarea{width:100%;min-height:140px;border:3px solid var(--line);border-radius:
     </div>
 
     <div class="card" style="margin-bottom:14px">
-      <h3 style="font-size:24px">③ 미로 속 최종 보물</h3>
-      <p class="mut" style="margin:4px 0 8px;font-size:15px">10곳을 모두 풀면 포털이 열리고 아래 보물 힌트가 나와요. 미로에는 <b id="mRoomInfo"></b>의 방 4곳에 상자가 있고, 가짜 상자를 열면 미로 처음 자리로 돌아가요. 진짜 보물을 먼저 연 순서대로 등수가 매겨져요.</p>
-      <div class="row"><label class="lbl" for="mRoomMode">진짜 보물이 있는 방</label><select id="mRoomMode"><option value="random">판마다 랜덤</option><option value="fixed">항상 같은 방</option></select><select id="mRoom" class="hide"></select></div>
-      <p class="mut" style="margin:6px 0 4px;font-size:15px">방마다 보물 힌트를 써 두면, 그 판의 진짜 방 힌트가 학생에게 나가요. 이번 판의 진짜 방은 시작할 때 아래 미로 그림에 ⭐로 보여요.</p>
-      <div class="hints" id="mFinals"></div>
+      <h3 style="font-size:24px">③ 보물섬의 적 — 어려운 문제</h3>
+      <p class="mut" style="margin:4px 0 8px;font-size:15px">모둠원 모두가 10곳을 풀면 지도 조각이 모여 보물 자리(✕)가 보이고 포털이 열려요. 보물섬에서 적에게 다가가면 아래 <b>어려운 문제</b>가 나오고, 맞히면 적 체력이 1씩 줄어요. 틀리면 4초 동안 기절해요. 적을 먼저 물리친 모둠부터 등수가 매겨져요.<br>
+      한 줄에 한 문제씩 — 객관식: 문제 / 보기1 / 보기2 / 보기3 / 보기4 / 정답번호 · O/X: 문제 / O · 단답형: 문제 / 정답</p>
+      <textarea id="mBoss" style="min-height:170px"></textarea>
+      <div class="row" style="margin-top:8px"><span id="mBossMsg" class="mut"></span><button id="mBossReset" class="sm" style="margin-left:auto">이 맵의 기본 어려운 문제로 되돌리기</button></div>
     </div>
 
     <h3 style="font-size:24px;margin:4px 0 10px">④ 문제 <span class="mut" style="font-size:16px;font-family:inherit">— 학생마다 이 중에서 10문제를 섞어 장소마다 하나씩 내요 (최대 40개). 틀리면 3초 뒤 다시 도전</span></h3>
@@ -604,43 +625,39 @@ function drawPortal(ctx,x,y,t,label){
 const ROOMS = [{k:'n',d:'북쪽'},{k:'e',d:'동쪽'},{k:'s',d:'남쪽'},{k:'w',d:'서쪽'}];
 const roomName = (mapId,k) => ((MAPS[mapId]||MAPS.joseon).rooms[k]||'');
 const MAZES = {
-  hedge:{name:'🌳 수풀 미로', bg:'#14301a'},
-  cave: {name:'🪨 동굴 미로', bg:'#120d0a'},
-  space:{name:'🚀 우주 정거장 미로', bg:'#05061a'},
-  palace:{name:'🏯 궁궐 담장 미로', bg:'#1a1614'},
-  ice:  {name:'❄️ 얼음 미로', bg:'#0b1a2a', fog:'4,12,28'},
-  ocean:{name:'🌊 바닷속 미로', bg:'#03213a', fog:'2,18,40'},
-  candy:{name:'🍭 과자 나라 미로', bg:'#2a1020', fog:'30,8,22'},
-  flower:{name:'🌸 꽃 정원 미로', bg:'#1b2a14'}
+  hedge:{name:'🌳 수풀 섬', bg:'#9bd17a'},
+  cave: {name:'💎 보석 광산 섬', bg:'#c9b08a'},
+  space:{name:'🌙 달 기지', bg:'#aeb9c6'},
+  palace:{name:'🏯 궁궐 정원 섬', bg:'#cfc5b0'},
+  ice:  {name:'❄️ 얼음 섬', bg:'#cfe8f6'},
+  ocean:{name:'🏖️ 바닷가 섬', bg:'#6fc0e8'},
+  candy:{name:'🍭 과자 섬', bg:'#ffd6e7'},
+  flower:{name:'🌸 꽃 정원 섬', bg:'#a9d98a'}
 };
-function buildMaze(seed){
-  const CW=12, CH=8, w=CW*3+1, h=CH*3+1;
-  const blocks={c:[5,6,3,4], n:[5,6,0,0], s:[5,6,7,7], w:[0,0,3,4], e:[11,11,3,4]};
-  const ctr=b=>{ const [i0,i1,j0,j1]=blocks[b]; return {x:((3*i0+1)+(3*i1+3))/2*T, y:((3*j0+1)+(3*j1+3))/2*T}; };
-  let g=null;
-  for(let tries=0;tries<40;tries++){
-    const rnd=mulberry((seed|0)+tries*7777);
-    g=[]; for(let y=0;y<h;y++) g.push(new Array(w).fill(TR));
-    for(let j=0;j<CH;j++) for(let i=0;i<CW;i++) fillG(g,3*i+1,3*j+1,3*i+2,3*j+2,PA);
-    const openE=(i,j)=>fillG(g,3*i+3,3*j+1,3*i+3,3*j+2,PA);
-    const openS=(i,j)=>fillG(g,3*i+1,3*j+3,3*i+2,3*j+3,PA);
-    const seen=new Set(['5,3']), st=[[5,3]];
-    while(st.length){
-      const [i,j]=st[st.length-1];
-      const nb=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>[i+a,j+b,a,b]).filter(([x,y])=>x>=0&&y>=0&&x<CW&&y<CH&&!seen.has(x+','+y));
-      if(!nb.length){ st.pop(); continue; }
-      const [x,y,a,b]=nb[Math.floor(rnd()*nb.length)];
-      if(a===1) openE(i,j); else if(a===-1) openE(x,y); else if(b===1) openS(i,j); else openS(x,y);
-      seen.add(x+','+y); st.push([x,y]);
-    }
-    for(let k=0;k<5;k++){ const i=Math.floor(rnd()*(CW-1)), j=Math.floor(rnd()*(CH-1)); rnd()<.5?openE(i,j):openS(i,j); }
-    Object.values(blocks).forEach(([i0,i1,j0,j1])=>fillG(g,3*i0+1,3*j0+1,3*i1+2,3*j1+2,PA));
-    const c=ctr('c'), dist=new Map(), q=[[Math.floor(c.x/T),Math.floor(c.y/T)]]; dist.set(q[0].join(','),0);
+/* ======================= 보물섬 ======================= */
+const GCOL = ['#e8463c','#3f8be0','#e8a91e','#3fa046','#9466d6','#f0843a','#22a596','#e8638f'];
+function buildIsland(seed,GN){
+  const w=44, h=30, sx=22, sy=15; let g=null, spots=[];
+  for(let tries=0;tries<60;tries++){
+    const rnd=mulberry(((seed|0)+tries*991)>>>0);
+    g=[]; for(let y=0;y<h;y++) g.push(new Array(w).fill(PA));
+    for(let x=0;x<w;x++){ g[0][x]=TR; g[h-1][x]=TR; if(rnd()<.5) g[1][x]=TR; if(rnd()<.5) g[h-2][x]=TR; }
+    for(let y=0;y<h;y++){ g[y][0]=TR; g[y][w-1]=TR; if(rnd()<.5) g[y][1]=TR; if(rnd()<.5) g[y][w-2]=TR; }
+    for(let k=0;k<2;k++){ const pw=3+Math.floor(rnd()*2), ph=2+Math.floor(rnd()*2); let x=3+Math.floor(rnd()*(w-6-pw)), y=3+Math.floor(rnd()*(h-6-ph)); if(Math.abs(x-sx)<7&&Math.abs(y-sy)<5) x=(x+15)%(w-6-pw)+3; fillG(g,x,y,x+pw-1,y+ph-1,WA); }
+    for(let k=0;k<55;k++){ const cw=1+Math.floor(rnd()*3), ch=1+Math.floor(rnd()*2), x=2+Math.floor(rnd()*(w-4-cw)), y=2+Math.floor(rnd()*(h-4-ch)); if(Math.abs(x-sx)<5&&Math.abs(y-sy)<4) continue; fillG(g,x,y,x+cw-1,y+ch-1,TR); }
+    const dist=new Map(), q=[[sx,sy]]; dist.set(sx+','+sy,0);
     while(q.length){ const [x,y]=q.shift(), d=dist.get(x+','+y); [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{ const nx=x+dx, ny=y+dy, k=nx+','+ny; if(!dist.has(k)&&g[ny]&&g[ny][nx]===PA){ dist.set(k,d+1); q.push([nx,ny]); } }); }
-    if(ROOMS.every(r=>{ const p=ctr(r.k); return (dist.get(Math.floor(p.x/T)+','+Math.floor(p.y/T))||0)>=28; })) break;
+    for(let y=0;y<h;y++) for(let x=0;x<w;x++) if(g[y][x]===PA && !dist.has(x+','+y)) g[y][x]=TR;
+    const cand=[];
+    dist.forEach((d,k)=>{ if(d<13) return; const [x,y]=k.split(',').map(Number); for(let dy=-2;dy<=2;dy++) for(let dx=-2;dx<=2;dx++) if(!g[y+dy]||g[y+dy][x+dx]!==PA) return; cand.push([x,y]); });
+    shuffle(cand,rnd);
+    for(const md of [13,11,9,7,5]){ spots=[]; for(const c of cand){ if(spots.every(s=>Math.abs(s[0]-c[0])+Math.abs(s[1]-c[1])>=md)) spots.push(c); if(spots.length>=GN) break; } if(spots.length>=GN) break; }
+    if(spots.length>=GN) break;
   }
-  const c=ctr('c');
-  return {main:false, seed, g, w, h, start:{x:c.x, y:c.y+10}, blocks, rooms:ROOMS.map(r=>Object.assign({},r,ctr(r.k)))};
+  if(!spots.length) spots=[[sx+8,sy]];
+  while(spots.length<GN) spots.push(spots[spots.length%Math.max(1,spots.length)]);
+  return {main:false, island:true, seed, g, w, h, start:{x:sx*T+16, y:sy*T+22}, blocks:{}, rooms:[],
+    spots:spots.slice(0,GN).map(([x,y])=>({tx:x,ty:y,x:x*T+16,y:y*T+22}))};
 }
 function renderMaze(M,style,mapId){
   const c=document.createElement('canvas'); c.width=M.w*T; c.height=M.h*T; const ctx=c.getContext('2d');
@@ -648,6 +665,7 @@ function renderMaze(M,style,mapId){
   const inBlock=(x,y)=>Object.values(M.blocks).some(([i0,i1,j0,j1])=>x>=3*i0+1&&x<=3*i1+2&&y>=3*j0+1&&y<=3*j1+2);
   for(let y=0;y<M.h;y++) for(let x=0;x<M.w;x++){
     const px=x*T, py=y*T, floor=M.g[y][x]===PA, room=floor&&inBlock(x,y);
+    if(M.island && M.g[y][x]===WA){ ctx.fillStyle='#4fa3d8'; ctx.fillRect(px,py,T,T); ctx.strokeStyle='rgba(255,255,255,.45)'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(px+5,py+12+(x+y)%3*5); ctx.quadraticCurveTo(px+12,py+7+(x+y)%3*5,px+19,py+12+(x+y)%3*5); ctx.stroke(); if(rnd()<.18){ ctx.fillStyle='#5d9b4a'; ctx.beginPath(); ctx.arc(px+20,py+21,6,.3,6); ctx.fill(); ctx.fillStyle='#f4a7c0'; ctx.beginPath(); ctx.arc(px+19,py+19,2.5,0,7); ctx.fill(); } continue; }
     if(style==='palace'){
       if(floor){ ctx.fillStyle=room?'#b4ad9c':'#a19a89'; ctx.fillRect(px,py,T,T); ctx.strokeStyle='rgba(60,55,45,.3)'; ctx.lineWidth=1; ctx.strokeRect(px+.5,py+.5,16,16); ctx.strokeRect(px+16.5,py+.5,15,16); ctx.strokeRect(px+.5,py+16.5,20,15); ctx.strokeRect(px+20.5,py+16.5,11,15); }
       else { ctx.fillStyle='#c9b48d'; ctx.fillRect(px,py+8,T,T-8); ctx.fillStyle='#a5443a'; ctx.fillRect(px,py+18,T,6); ctx.fillStyle='#454c57'; ctx.fillRect(px-1,py+2,T+2,9); ctx.fillStyle='#30353d'; ctx.fillRect(px-1,py,T+2,4);
@@ -692,14 +710,106 @@ function renderMaze(M,style,mapId){
   return c;
 }
 let MAZE=null;
-function ensureMaze(seed,style,mapId){
-  if(!seed) return null; style=MAZES[style]?style:'hedge'; mapId=MAPS[mapId]?mapId:'joseon';
-  const key=seed+'|'+style+'|'+mapId;
-  if(!MAZE||MAZE.key!==key){ MAZE=buildMaze(seed); MAZE.key=key; MAZE.style=style; MAZE.mapId=mapId; MAZE.bg=MAZES[style].bg; MAZE.fog=MAZES[style].fog||'8,5,2'; MAZE.base=renderMaze(MAZE,style,mapId); }
+function ensureMaze(seed,style,mapId,GN){
+  if(!seed) return null; style=MAZES[style]?style:'hedge'; mapId=MAPS[mapId]?mapId:'joseon'; GN=Math.max(1,Math.min(8,GN|0||6));
+  const key=seed+'|'+style+'|'+mapId+'|'+GN;
+  if(!MAZE||MAZE.key!==key){ MAZE=buildIsland(seed,GN); MAZE.key=key; MAZE.style=style; MAZE.mapId=mapId; MAZE.bg=MAZES[style].bg; MAZE.base=renderMaze(MAZE,style,mapId); }
   return MAZE;
 }
-
-/* ---- 지도 그리기 (맵마다 한 번만) ---- */
+/* 보물을 지키는 적 (도깨비) */
+function drawEnemy(ctx,x,y,t,hp,max,hitAge,label,col,stunTxt){
+  const b=Math.sin(t*2.4)*3, sh=hitAge<.45?Math.sin(hitAge*70)*6:0, X=x+sh, Y=y-34+b, white=hitAge<.18;
+  ctx.fillStyle='rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(x,y+4,36,11,0,0,7); ctx.fill();
+  // 방망이
+  ctx.save(); ctx.translate(X+30,Y+4); ctx.rotate(-.5+Math.sin(t*3)*.15);
+  ctx.fillStyle='#8a5a33'; ctx.beginPath(); ctx.roundRect(-5,-34,12,40,5); ctx.fill(); ctx.fillStyle='#a5713f'; ctx.beginPath(); ctx.roundRect(-8,-44,18,22,8); ctx.fill();
+  ctx.fillStyle='#f2efe6'; [[-6,-38],[8,-36],[1,-28],[-5,-26],[7,-26]].forEach(([a,c])=>{ ctx.beginPath(); ctx.arc(a,c,2.2,0,7); ctx.fill(); }); ctx.restore();
+  // 몸
+  ctx.fillStyle=white?'#fff':'#5a8fd6'; ctx.beginPath(); ctx.ellipse(X,Y,30,34,0,0,7); ctx.fill();
+  ctx.fillStyle=white?'#fff':'#89b4ea'; ctx.beginPath(); ctx.ellipse(X,Y+10,18,18,0,0,7); ctx.fill();
+  ctx.fillStyle='#f2c437'; ctx.fillRect(X-28,Y+14,56,9); ctx.fillStyle='#2a1d12'; for(let i=-24;i<24;i+=10) ctx.fillRect(X+i,Y+14,4,9);
+  // 뿔
+  ctx.fillStyle='#f6e7b0'; ctx.beginPath(); ctx.moveTo(X-18,Y-26); ctx.lineTo(X-12,Y-48); ctx.lineTo(X-6,Y-30); ctx.fill(); ctx.beginPath(); ctx.moveTo(X+6,Y-30); ctx.lineTo(X+12,Y-48); ctx.lineTo(X+18,Y-26); ctx.fill();
+  // 얼굴
+  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(X-11,Y-12,7,0,7); ctx.arc(X+11,Y-12,7,0,7); ctx.fill();
+  ctx.fillStyle='#2a1d12'; ctx.beginPath(); ctx.arc(X-10,Y-11,3.2,0,7); ctx.arc(X+10,Y-11,3.2,0,7); ctx.fill();
+  ctx.strokeStyle='#2a1d12'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(X-19,Y-24); ctx.lineTo(X-5,Y-19); ctx.moveTo(X+19,Y-24); ctx.lineTo(X+5,Y-19); ctx.stroke();
+  ctx.fillStyle='#7a1f1f'; ctx.beginPath(); ctx.ellipse(X,Y+2,10,6,0,0,Math.PI); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.moveTo(X-8,Y+2); ctx.lineTo(X-5,Y+8); ctx.lineTo(X-2,Y+2); ctx.moveTo(X+2,Y+2); ctx.lineTo(X+5,Y+8); ctx.lineTo(X+8,Y+2); ctx.fill();
+  // 체력
+  const bw=76, by=Y-64; ctx.fillStyle='#2a1d12'; ctx.beginPath(); ctx.roundRect(X-bw/2-2,by-2,bw+4,14,7); ctx.fill();
+  ctx.fillStyle='#4a3a30'; ctx.beginPath(); ctx.roundRect(X-bw/2,by,bw,10,5); ctx.fill();
+  if(max>0&&hp>0){ ctx.fillStyle='#e8463c'; ctx.beginPath(); ctx.roundRect(X-bw/2,by,bw*Math.max(0,hp)/max,10,5); ctx.fill(); }
+  ctx.font='bold 13px "Black Han Sans",sans-serif'; ctx.textAlign='center'; ctx.fillStyle='#fff'; ctx.strokeStyle='#2a1d12'; ctx.lineWidth=3; ctx.strokeText('❤ '+hp+'/'+max,X,by-5); ctx.fillText('❤ '+hp+'/'+max,X,by-5);
+  if(label){ ctx.font='bold 13px "Black Han Sans",sans-serif'; const w=ctx.measureText(label).width+14; ctx.fillStyle=col||'#2a1d12'; ctx.beginPath(); ctx.roundRect(X-w/2,y+10,w,19,8); ctx.fill(); ctx.fillStyle='#fff'; ctx.fillText(label,X,y+24); }
+}
+/* 수첩 속 보물 지도 (모둠원 수만큼 조각) */
+function drawTMap(cv,I,spotIdx,revealed,showX,col){
+  const c=cv.getContext('2d'), W=cv.width, H=cv.height, N=Math.max(1,revealed.length), sw=W/N;
+  c.clearRect(0,0,W,H); c.drawImage(I.base,0,0,W,H);
+  const k=W/(I.w*T);
+  c.fillStyle='#7b3fd0'; c.beginPath(); c.arc(I.start.x*k,I.start.y*k,6,0,7); c.fill(); c.font='bold 12px "Gowun Dodum"'; c.textAlign='center'; c.fillStyle='#fff'; c.strokeStyle='#3a1a6a'; c.lineWidth=3; c.strokeText('출발',I.start.x*k,I.start.y*k+18); c.fillText('출발',I.start.x*k,I.start.y*k+18);
+  if(showX){ const s=I.spots[spotIdx]; if(s){ const x=s.x*k, y=s.y*k; c.strokeStyle='#fff'; c.lineWidth=9; c.lineCap='round'; c.beginPath(); c.moveTo(x-10,y-10); c.lineTo(x+10,y+10); c.moveTo(x+10,y-10); c.lineTo(x-10,y+10); c.stroke(); c.strokeStyle='#d62828'; c.lineWidth=5; c.stroke(); } }
+  for(let i=0;i<N;i++){ if(revealed[i]) continue; const x0=Math.floor(i*sw);
+    c.fillStyle='#e6d2a2'; c.fillRect(x0,0,Math.ceil(sw),H); c.fillStyle='rgba(140,100,50,.18)'; for(let y=6;y<H;y+=12) c.fillRect(x0+4,y,Math.ceil(sw)-8,2);
+    c.font='bold 22px "Black Han Sans",sans-serif'; c.fillStyle='#8a6a3a'; c.textAlign='center'; c.fillText('?',x0+sw/2,H/2+8); }
+  c.strokeStyle='rgba(60,40,20,.55)'; c.lineWidth=2; c.setLineDash([6,5]); for(let i=1;i<N;i++){ c.beginPath(); c.moveTo(Math.round(i*sw),0); c.lineTo(Math.round(i*sw),H); c.stroke(); } c.setLineDash([]);
+  if(col){ c.strokeStyle=col; c.lineWidth=6; c.strokeRect(3,3,W-6,H-6); }
+}
+/* 기본 어려운 문제 (맵별) */
+const BOSS_TXT = {
+history:`장수왕이 아버지 광개토 대왕의 업적을 기리려고 세운 비석은? / 광개토 대왕릉비 / 진흥왕 순수비 / 단양 적성비 / 척화비 / 1
+고조선의 8조법으로 알 수 있는 사실이 아닌 것은? / 사람의 생명을 중요하게 여겼다 / 개인의 재산을 인정했다 / 신분의 차이가 있었다 / 모든 사람이 평등했다 / 4
+백제의 뛰어난 금속 공예 기술을 보여 주는 문화유산은? / 백제 금동 대향로 / 첨성대 / 석굴암 / 팔만대장경 / 1
+통일 신라 때 만들어진 불교 문화유산은? / 불국사와 석굴암 / 장군총 / 무령왕릉 / 팔만대장경 / 1
+몽골의 침입을 부처의 힘으로 물리치고자 고려가 만든 것은? / 팔만대장경 / 직지심체요절 / 고려청자 / 삼국사기 / 1
+현재 남아 있는 세계에서 가장 오래된 금속 활자본인 고려의 책은? / 직지심체요절 / 팔만대장경 / 삼국유사 / 훈민정음 / 1
+발해가 고구려를 이은 나라라는 것을 보여 주는 사실은? / 일본에 보낸 문서에 고려(고구려) 왕이라고 썼다 / 수도를 경주로 정했다 / 불교를 받아들이지 않았다 / 당의 왕을 섬겼다 / 1`,
+joseon:`세종 때 만든, 물의 흐름을 이용해 스스로 시각을 알려 주는 시계는? / 자격루 / 앙부일구 / 측우기 / 혼천의 / 1
+우리 땅에 맞는 농사법을 정리하여 세종 때 펴낸 책은? / 농사직설 / 삼강행실도 / 동의보감 / 경국대전 / 1
+유교의 가르침을 백성에게 알리려고 그림과 함께 펴낸 책은? / 삼강행실도 / 농사직설 / 칠정산 / 동의보감 / 1
+세종 때 김종서와 최윤덕이 북쪽 국경을 넓혀 개척한 곳은? / 4군 6진 / 쓰시마섬 / 강화도 / 제주도 / 1
+임진왜란 때 권율이 이끈 군사와 백성이 일본군을 크게 물리친 전투는? / 행주 대첩 / 한산도 대첩 / 살수 대첩 / 귀주 대첩 / 1
+병자호란 뒤 인조가 청에 항복한 곳은? / 삼전도 / 한산도 / 명량 / 강화도 / 1`,
+late:`정약용이 수원 화성을 쌓을 때 만든 기구는? / 거중기 / 측우기 / 자격루 / 혼천의 / 1
+조선 후기 한글 소설이 아닌 것은? / 홍길동전 / 춘향전 / 흥부전 / 삼국사기 / 4
+흥선 대원군이 서양과 교류하지 않겠다는 뜻으로 전국에 세운 비석은? / 척화비 / 순수비 / 광개토 대왕릉비 / 독립문 / 1
+강화도 조약에 대한 설명으로 알맞은 것은? / 조선에 불리한 불평등 조약이었다 / 조선과 청이 맺은 조약이다 / 일본의 외교권을 빼앗았다 / 조선이 서양 나라와 맺은 첫 조약이다 / 1
+동학 농민 운동 때 농민군의 주장으로 알맞은 것은? / 탐관오리를 벌하고 외세를 몰아내자 / 신분 차별을 더 엄격하게 하자 / 일본과 손잡자 / 과거 시험을 더 늘리자 / 1
+서재필이 중심이 되어 펴낸 우리나라 최초의 민간 한글 신문은? / 독립신문 / 한성순보 / 대한매일신보 / 황성신문 / 1`,
+modern:`3·1 운동을 계기로 세워진 것은? / 대한민국 임시 정부 / 조선 총독부 / 독립 협회 / 대한 제국 / 1
+한인 애국단 단원으로 상하이 훙커우 공원에서 의거를 일으킨 사람은? / 윤봉길 / 안중근 / 김좌진 / 유관순 / 1
+홍범도가 이끈 독립군이 일본군을 크게 물리친 1920년의 전투는? / 봉오동 전투 / 행주 대첩 / 귀주 대첩 / 인천 상륙 작전 / 1
+대한민국 임시 정부가 1940년에 만든 군대는? / 한국광복군 / 별기군 / 의병 / 독립 협회 / 1
+1948년 8월 15일에 있었던 일은? / 대한민국 정부 수립 / 광복 / 6·25 전쟁 정전 / 3·1 운동 / 1
+6·25 전쟁 때 중국군이 들어오자 국군과 유엔군이 서울을 다시 내주고 물러난 일은? / 1·4 후퇴 / 인천 상륙 작전 / 낙동강 방어선 / 정전 협정 / 1`,
+math:`2.4 × 3.5 는? / 8.4 / 7.4 / 8.2 / 84 / 1
+가로 4.5 m, 세로 3 m인 직사각형의 넓이는? / 13.5 m² / 15 m² / 7.5 m² / 12.5 m² / 1
+3/4 × 2/5 는? / 3/10 / 5/9 / 6/9 / 3/20 / 1
+어떤 수를 4로 나누었더니 2.5가 되었어요. 어떤 수는? / 10 / 6.5 / 0.625 / 1.5 / 1
+점수가 80점, 90점, 70점, 100점일 때 평균은? / 85점 / 80점 / 90점 / 340점 / 1
+직육면체에서 서로 마주 보는 면은 모두 몇 쌍일까요? / 3쌍 / 2쌍 / 4쌍 / 6쌍 / 1
+정육면체의 모서리는 모두 몇 개일까요? / 12개 / 8개 / 6개 / 24개 / 1`,
+science:`생태계에서 햇빛을 받아 스스로 양분을 만드는 생물은? / 생산자 / 소비자 / 분해자 / 포식자 / 1
+이슬과 안개는 공기 중의 무엇이 응결하여 생길까요? / 수증기 / 산소 / 이산화 탄소 / 질소 / 1
+100 m를 20초 동안 달린 사람의 속력은? / 5 m/s / 20 m/s / 2 m/s / 80 m/s / 1
+페놀프탈레인 용액을 떨어뜨리면 붉은색으로 변하는 용액은? / 염기성 용액 / 산성 용액 / 모든 용액 / 증류수 / 1
+태양계 행성 가운데 크기가 가장 큰 행성은? / 목성 / 토성 / 지구 / 해왕성 / 1
+온도가 다른 두 물체가 맞닿아 있을 때 열은 어떻게 이동할까요? / 온도가 높은 물체에서 낮은 물체로 / 온도가 낮은 물체에서 높은 물체로 / 이동하지 않는다 / 번갈아 가며 이동한다 / 1`
+};
+function parseQLines(txt){
+  const out=[];
+  String(txt||'').split(/\r?\n/).forEach(line=>{
+    if(!line.trim()) return;
+    let c = line.includes('\t') ? line.split('\t') : line.split(/\s+\/\s+/);
+    c=c.map(s=>s.trim()); while(c.length&&!c[c.length-1]) c.pop();
+    if(c.length>=6 && /^[1-4]$/.test(c[5])) out.push({t:'mc',q:c[0],o:c.slice(1,5),a:Number(c[5])});
+    else if(c.length>=4 && /^[1-4]$/.test(c[c.length-1])){ const o=c.slice(1,-1); while(o.length<4) o.push(''); out.push({t:'mc',q:c[0],o:o.slice(0,4),a:Number(c[c.length-1])}); }
+    else if(c.length===2 && /^[OoXx○×]$/.test(c[1])) out.push({t:'ox',q:c[0],a:/^[Oo○]$/.test(c[1])?'O':'X'});
+    else if(c.length===2) out.push({t:'sa',q:c[0],a:c[1]});
+  });
+  return out;
+}
 function roofShape(ctx,x,y,w,h,col,ridge){
   const ov = Math.min(14, w*.12);
   ctx.fillStyle=col; ctx.beginPath();
@@ -1053,7 +1163,7 @@ const SAMPLES = {
     {t:'ox',q:'고려 시대에는 가족 제도에서 남성과 여성의 관계가 비교적 동등하였다.',a:'O'},
     {t:'ox',q:'팔만대장경은 삼국 시대 고구려에서 만들었다.',a:'X'}],
     m:{ map:'history', maze:'cave', room:'w',
-    story:'역사 마을의 보물 상자 열쇠가 사라졌어요! 힌트를 따라 구석기 시대부터 고려까지 10곳을 차례로 찾아가 문제를 풀면 비밀 포털이 열려요. 포털 너머 어두운 동굴 미로에서 보물을 가장 먼저 찾아보세요!',
+    story:'역사 마을의 보물 상자 열쇠가 사라졌어요! 힌트를 따라 구석기 시대부터 고려까지 10곳을 차례로 찾아가 문제를 풀어 보물 지도 조각을 얻으세요. 모둠 친구들의 지도 조각을 모두 모으면 비밀 포털이 열려요. 보물섬에서 보물을 지키는 도깨비를 물리치고 가장 먼저 보물을 차지하세요!',
     fhint:'보물은 금관가야를 비롯한 여러 나라가 연맹을 이룬 나라의 방에 있어요.' } },
   late:{ name:'조선 후기·개항 (사회 2단원)', qs:[
     {t:'mc',q:'조선 후기에 널리 퍼진, 모를 따로 길러 논에 옮겨 심는 농사 방법은?',o:['모내기법','돌려짓기','불 놓아 짓기','밭갈이법'],a:1},
@@ -1072,7 +1182,7 @@ const SAMPLES = {
     {t:'ox',q:'개항 이후 전신, 전화, 전차 같은 근대 문물이 들어왔다.',a:'O'},
     {t:'ox',q:'판소리와 탈놀이는 양반만 즐기던 문화였다.',a:'X'}],
     m:{ map:'late', maze:'hedge', room:'s',
-    story:'조선 후기 거리에서 귀한 보물이 사라졌어요! 힌트를 따라 장시와 놀이 마당, 개항의 현장까지 10곳을 차례로 찾아가 문제를 풀면 비밀 포털이 열려요. 포털 너머 미로에서 보물을 가장 먼저 찾아보세요!',
+    story:'조선 후기 거리에서 귀한 보물이 사라졌어요! 힌트를 따라 장시와 놀이 마당, 개항의 현장까지 10곳을 차례로 찾아가 문제를 풀어 보물 지도 조각을 얻으세요. 모둠 친구들의 지도 조각을 모두 모으면 비밀 포털이 열려요. 보물섬에서 보물을 지키는 도깨비를 물리치고 가장 먼저 보물을 차지하세요!',
     fhint:'보물은 김홍도와 신윤복이 백성의 생활 모습을 그린 그림의 방에 있어요.' } },
   modern:{ name:'독립운동·광복 (사회 3단원)', qs:[
     {t:'mc',q:'일제가 대한 제국의 외교권을 빼앗은 조약은?',o:['을사늑약','강화도 조약','정전 협정','모스크바 협정'],a:1},
@@ -1091,16 +1201,16 @@ const SAMPLES = {
     {t:'ox',q:'6·25 전쟁으로 이산가족과 전쟁고아가 생겨났다.',a:'O'},
     {t:'ox',q:'광복 뒤 미군과 소련군이 한반도를 남북으로 나누어 점령하였다.',a:'O'}],
     m:{ map:'modern', maze:'space', room:'e',
-    story:'독립운동가들이 남긴 비밀 편지가 사라졌어요! 힌트를 따라 의병 진지부터 6·25 전쟁 피란민 마을까지 10곳을 차례로 찾아가 문제를 풀면 비밀 포털이 열려요. 포털 너머 미로에서 비밀 편지를 가장 먼저 찾아보세요!',
+    story:'독립운동가들이 남긴 비밀 편지가 사라졌어요! 힌트를 따라 의병 진지부터 6·25 전쟁 피란민 마을까지 10곳을 차례로 찾아가 문제를 풀어 보물 지도 조각을 얻으세요. 모둠 친구들의 지도 조각을 모두 모으면 비밀 포털이 열려요. 보물섬에서 보물을 지키는 도깨비를 물리치고 가장 먼저 보물을 차지하세요!',
     fhint:'비밀 편지는 우리나라가 일제로부터 광복을 맞이한 해의 방에 있어요.' } },
   joseon:{ name:'사라진 옥새 (사회 2단원 조선 전기)', qs:SAMPLE_QS, m:{ map:'joseon', maze:'hedge', room:'e',
-    story:'큰일 났어요! 임금님의 옥새(나라의 도장)가 사라졌어요. 힌트를 따라 궁궐과 마을 10곳을 차례로 찾아가 문제를 풀면 비밀 포털이 열려요. 포털 너머 어두운 미로에서 진짜 옥새를 가장 먼저 찾아보세요!',
+    story:'큰일 났어요! 임금님의 옥새(나라의 도장)가 사라졌어요. 힌트를 따라 궁궐과 마을 10곳을 차례로 찾아가 문제를 풀어 보물 지도 조각을 얻으세요. 모둠 친구들의 지도 조각을 모두 모으면 비밀 포털이 열려요. 보물섬에서 보물을 지키는 도깨비를 물리치고 가장 먼저 보물을 차지하세요!',
     fhint:'진짜 옥새는 해가 떠오르는 쪽, 푸른 용이 지키는 방에 있어요.' } },
   math:{ name:'찢어진 보물 지도 (수학 마을)', qs:MATH_QS, m:{ map:'math', maze:'cave', room:'s',
-    story:'수학 마을의 보물 지도가 찢어졌어요! 힌트를 따라 마을 10곳을 차례로 찾아가 문제를 풀면 비밀 포털이 열려요. 포털 너머 어두운 동굴 미로에서 진짜 보물을 가장 먼저 찾아보세요!',
+    story:'수학 마을의 보물 지도가 찢어졌어요! 힌트를 따라 마을 10곳을 차례로 찾아가 문제를 풀어 보물 지도 조각을 얻으세요. 모둠 친구들의 지도 조각을 모두 모으면 비밀 포털이 열려요. 보물섬에서 보물을 지키는 도깨비를 물리치고 가장 먼저 보물을 차지하세요!',
     fhint:'보물은 변이 5개, 꼭짓점이 5개인 도형의 방에 있어요.' } },
   science:{ name:'사라진 연구 노트 (과학 섬)', qs:SCI_QS, m:{ map:'science', maze:'space', room:'w',
-    story:'과학 탐험 섬의 비밀 연구 노트가 사라졌어요! 힌트를 따라 섬 10곳을 차례로 찾아가 문제를 풀면 비밀 포털이 열려요. 포털 너머 우주 정거장 미로에서 연구 노트를 가장 먼저 찾아보세요!',
+    story:'과학 탐험 섬의 비밀 연구 노트가 사라졌어요! 힌트를 따라 섬 10곳을 차례로 찾아가 문제를 풀어 보물 지도 조각을 얻으세요. 모둠 친구들의 지도 조각을 모두 모으면 비밀 포털이 열려요. 보물섬에서 보물을 지키는 도깨비를 물리치고 가장 먼저 보물을 차지하세요!',
     fhint:'연구 노트는 스스로 빛을 내는 별, 우리 태양계의 중심이 있는 방에 있어요.' } }
 };
 const clone = o => JSON.parse(JSON.stringify(o));
@@ -1109,7 +1219,7 @@ const fixM = m => { m=m||{}; const id=MAPS[m.map]?m.map:'joseon'; const out=Obje
   if(!MAZES[out.maze]) out.maze=SAMPLES[id].m.maze; if(!ROOMS.some(r=>r.k===out.room)) out.room=SAMPLES[id].m.room;
   out.hints={}; Object.keys(DEF_HINTS).forEach(k=>{ const v=m.hints&&m.hints[k]; const a=(typeof v==='string')?(v.trim()===DEF_HINTS[k][0]||!v.trim()?DEF_HINTS[k]:hintArr(v)):(Array.isArray(v)&&v.length?v:DEF_HINTS[k]); out.hints[k]=a.slice(); });
   out.fhints=Object.assign({},MAPS[id].fh,m.fhints||{}); if(m.fhint&&!m.fhints) out.fhints[out.room]=m.fhint; delete out.fhint;
-  if(out.roomMode!=='fixed') out.roomMode='random'; return out; };
+  if(out.roomMode!=='fixed') out.roomMode='random'; if(typeof out.boss!=='string'||!out.boss.trim()) out.boss=BOSS_TXT[id]||''; return out; };
 
 /* ======================= 교사 ======================= */
 function teacher(){
@@ -1118,11 +1228,13 @@ function teacher(){
   $('tUrl').textContent = stuUrl;
   try{ new QRCode($('qr'),{text:stuUrl,width:96,height:96,correctLevel:QRCode.CorrectLevel.M}); }catch(e){ $('qr').classList.add('hide'); }
 
-  let code=null, ref=null, G={}, P={}, S={};
+  let code=null, ref=null, G={}, P={}, S={}, GR={};
   const draft = loadDraft();
   let qs = draft ? draft.qs : clone(SAMPLE_QS);
   let M  = fixM(draft ? draft.m : null);
   const ROOM_STALE = 12*60*60*1000;
+  try{ const v=localStorage.getItem('miroGroups'); if(v) $('tGroups').value=v; const h=localStorage.getItem('miroHp'); if(h) $('tHp').value=h; }catch(e){}
+  const GN = () => Number($('tGroups').value)||6;
 
   $('tabPlay').onclick=()=>{ $('tabPlay').classList.add('on'); $('tabQs').classList.remove('on'); $('pPlay').classList.remove('hide'); $('pQs').classList.add('hide'); };
   $('tabQs').onclick=()=>{ $('tabQs').classList.add('on'); $('tabPlay').classList.remove('on'); $('pQs').classList.remove('hide'); $('pPlay').classList.add('hide'); };
@@ -1144,23 +1256,29 @@ function teacher(){
     openRoom(true);
   }
   function openRoom(fresh){
-    if(ref){ ref.child('g').off(); ref.child('pos').off(); ref.child('st').off(); }
-    P={}; S={};
+    if(ref){ ['g','pos','st','grp'].forEach(k=>ref.child(k).off()); }
+    P={}; S={}; GR={};
     ref=db.ref(ROOT+'/'+code);
-    if(fresh) ref.set({created:firebase.database.ServerValue.TIMESTAMP, g:{state:'lobby',round:0,map:M.map}});
+    if(fresh) ref.set({created:firebase.database.ServerValue.TIMESTAMP, g:{state:'lobby',round:0,map:M.map,groups:GN()}});
     $('tCode').textContent=code;
-    ref.child('g').on('value',s=>{ G=s.val()||{state:'lobby',round:0}; if(G.seed&&G.m) ensureMaze(G.seed,G.m.maze,G.m.map); if(G.state!=='play'&&G.map!==M.map) ref.child('g/map').set(M.map); renderCtl(); });
+    ref.child('g').on('value',s=>{ G=s.val()||{state:'lobby',round:0};
+      if(G.seed&&G.m) ensureMaze(G.seed,G.m.maze,G.m.map,G.groups);
+      if(G.state!=='play'){ if(G.map!==M.map) ref.child('g/map').set(M.map); if(G.groups!==GN()) ref.child('g/groups').set(GN()); }
+      renderCtl(); });
     ref.child('pos').on('value',s=>{ const v=s.val()||{}; Object.keys(v).forEach(k=>{ const p=v[k]; const o=P[k]; P[k]=Object.assign(o&&o.z===p.z?o:{rx:p.x,ry:p.y},p); }); Object.keys(P).forEach(k=>{ if(!v[k]) delete P[k]; }); renderRank(); });
     ref.child('st').on('value',s=>{ S=s.val()||{}; renderRank(); });
+    ref.child('grp').on('value',s=>{ const v=s.val()||{}; Object.keys(v).forEach(k=>{ if(GR[k]&&v[k].hp<GR[k].hp) v[k].hit=performance.now(); else if(GR[k]) v[k].hit=GR[k].hit; }); GR=v; renderRank(); });
   }
   $('tNew').onclick=()=>{ if(G.state==='play' && !confirm('탐험 중이에요. 새 방을 만들까요?')) return; newRoom(); };
   let saved=null; try{ saved=sessionStorage.getItem('pqRoom'); }catch(e){}
   if(saved){ db.ref(ROOT+'/'+saved+'/created').once('value').then(s=>{ const v=s.val(); if(s.exists()&&typeof v==='number'&&now()-v<ROOM_STALE){ code=saved; openRoom(false); } else newRoom(); }).catch(()=>newRoom()); }
   else newRoom();
+  $('tGroups').onchange=()=>{ try{ localStorage.setItem('miroGroups',$('tGroups').value); }catch(e){} if(ref&&G.state!=='play') ref.child('g/groups').set(GN()); renderRank(); };
+  $('tHp').onchange=()=>{ try{ localStorage.setItem('miroHp',$('tHp').value); }catch(e){} };
 
   /* --- 진행 --- */
-  function cleanQs(){
-    return qs.map(q=>{
+  function cleanList(list){
+    return list.map(q=>{
       const qq={t:q.t,q:String(q.q||'').trim()};
       if(q.t==='mc'){ qq.o=(q.o||[]).map(x=>String(x||'').trim()); qq.a=Number(q.a)||1; }
       else if(q.t==='ox'){ qq.a=q.a==='X'?'X':'O'; }
@@ -1170,53 +1288,69 @@ function teacher(){
   }
   $('tStart').onclick=async()=>{
     if(!code) return;
-    const list=cleanQs().slice(0,MAX_Q);
+    const list=cleanList(qs).slice(0,MAX_Q), bq=cleanList(parseQLines(M.boss)).slice(0,MAX_Q);
     if(!list.length){ $('tLog').textContent='문제가 없어요. 문제·장소 만들기에서 문제를 넣어 주세요.'; return; }
-    if(G.state==='play' && !confirm('처음부터 다시 시작할까요? 학생들이 찾은 장소가 모두 지워져요.')) return;
+    if(G.state==='play' && !confirm('처음부터 다시 시작할까요? 학생들이 찾은 장소와 지도 조각이 모두 지워져요.')) return;
     const skipped = qs.length - list.length;
     const dur=Number($('tDur').value)*1000;
     const round=(G.round||0)+1;
     const hints={}; MAPS[M.map].stations.forEach(s=>{ const a=hintArr(M.hints[s.k]); hints[s.k]=a.length?a:DEF_HINTS[s.k]; });
-    const room = M.roomMode==='fixed' ? M.room : ROOMS[rint(0,ROOMS.length-1)].k;
-    const fhint = String((M.fhints||{})[room]||'').trim() || MAPS[M.map].fh[room] || ('진짜 보물은 '+roomName(M.map,room)+'의 방에 있어요.');
-    const m={map:M.map, maze:M.maze, story:String(M.story||'').trim(), hints, room, fhint};
+    const m={map:M.map, maze:M.maze, story:String(M.story||'').trim(), hints};
     const seed=rint(1,2000000000);
-    await ref.child('st').remove();
-    await ref.child('g').set({state:'play', round, map:M.map, qs:list, m, seed, startAt:now(), endAt:now()+dur});
-    $('tLog').textContent = `문제 ${list.length}개로 시작했어요. 이번 판 진짜 보물: ${roomName(M.map,room)}의 방.` + (list.length<NSTEP?` 문제가 ${NSTEP}개보다 적어서 몇 문제는 다시 나와요.`:'') + (skipped>0?` (덜 채운 문제 ${skipped}개는 뺐어요)`:'');
+    await ref.child('st').remove(); await ref.child('grp').remove();
+    await ref.child('g').set({state:'play', round, map:M.map, groups:GN(), hpPer:Number($('tHp').value)||2, qs:list, bq, m, seed, startAt:now(), endAt:now()+dur});
+    $('tLog').textContent = `문제 ${list.length}개, 어려운 문제 ${bq.length||list.length}개, ${GN()}모둠으로 시작했어요.` + (bq.length?'':' (어려운 문제가 없어서 보통 문제로 싸워요)') + (list.length<NSTEP?` 문제가 ${NSTEP}개보다 적어서 몇 문제는 다시 나와요.`:'') + (skipped>0?` (덜 채운 문제 ${skipped}개는 뺐어요)`:'');
   };
-  $('tEnd').onclick=()=>{ if(G.state==='play' && confirm('탐험을 지금 끝낼까요? 학생 화면에 진짜 보물 위치가 공개돼요.')) ref.child('g').update({state:'end', endAt:now()}); };
+  $('tEnd').onclick=()=>{ if(G.state==='play' && confirm('탐험을 지금 끝낼까요?')) ref.child('g').update({state:'end', endAt:now()}); };
   function renderCtl(){
     const st=G.state||'lobby';
-    $('tState').textContent = st==='play'?'탐험 중':st==='end'?'탐험 끝 — 학생 화면에 정답 공개':'대기 중 (학생들은 미리 돌아다닐 수 있어요)';
+    $('tState').textContent = st==='play'?'탐험 중':st==='end'?'탐험 끝':'대기 중 (학생들은 모둠을 골라 미리 돌아다닐 수 있어요)';
     $('tStart').textContent = st==='lobby'?'탐험 시작':'다시 시작';
     $('tEnd').disabled = st!=='play';
-    $('tDur').disabled = st==='play';
+    $('tDur').disabled = st==='play'; $('tGroups').disabled = st==='play'; $('tHp').disabled = st==='play';
     $('tMazeCard').classList.toggle('hide', !(MAZE && (st==='play'||st==='end')));
     renderRank();
   }
-  function renderRank(){
+  const stOf = k => (S[k]&&S[k].r===G.round)?S[k]:null;
+  function groupInfo(){
+    const n = (G.state==='play'||G.state==='end') ? (G.groups||GN()) : GN();
+    const out=[]; for(let g=1;g<=n;g++) out.push({g, mem:[], win:(GR[g]&&GR[g].win)||0, hp:GR[g]?GR[g].hp:null, max:GR[g]?GR[g].max:0});
     const ids=new Set([...Object.keys(S),...Object.keys(P)]);
-    const L=[...ids].map(k=>{ const s=(S[k]&&S[k].r===G.round)?S[k]:{}; return {no:Number(k), win:s.win||0, step:s.step||0, z:s.z||0, wr:s.wr||0, c:(P[k]&&P[k].c)||s.c||'#999', on:!!P[k]}; })
-      .sort((a,b)=>(a.win?0:1)-(b.win?0:1) || (a.win&&b.win?a.win-b.win:0) || b.z-a.z || b.step-a.step || a.no-b.no);
-    $('tOnline').textContent=Object.keys(P).length;
-    let w=0;
-    $('tRank').innerHTML = L.length ? L.map(p=>{
-      const place = p.win ? `<span class="n win">${++w}등</span>` : '<span class="n"></span>';
-      const info = p.win ? `<span class="win">보물 찾음 ${fmt(p.win-(G.startAt||p.win))}</span>` : p.z ? '<span class="s" style="color:#5b2aa8">🌀 미로 속</span>' : `<span class="s">📍 ${p.step}/${NSTEP}</span>`;
-      return `<li style="${p.on?'':'opacity:.5'}">${place}<span><span class="dot" style="background:${p.c}"></span><span class="no">${p.no}번</span>${p.win?' 👑':''}</span>${info}<span class="mut" style="font-size:14px">${p.wr?'가짜 상자 '+p.wr:''}</span></li>`; }).join('')
-      : '<li class="mut" style="display:block">아직 들어온 학생이 없어요.</li>';
+    ids.forEach(k=>{ const s=stOf(k), p=P[k]; const g=Number((s&&s.gr)||(p&&p.gr))||0; if(!g||g>n) return;
+      out[g-1].mem.push({no:Number(k), step:(s&&s.step)||0, z:(s&&s.z)||0, on:!!p, c:(p&&p.c)||(s&&s.c)||'#999'}); });
+    out.forEach(o=>o.mem.sort((a,b)=>a.no-b.no));
+    return out;
   }
+  function renderRank(){
+    $('tOnline').textContent=Object.keys(P).length;
+    const L=groupInfo(), playing=G.state==='play'||G.state==='end';
+    const wins=L.filter(o=>o.win).sort((a,b)=>a.win-b.win).map(o=>o.g);
+    const order=L.slice().sort((a,b)=>(a.win?0:1)-(b.win?0:1) || (a.win&&b.win?a.win-b.win:0) || (b.mem.filter(m=>m.step>=NSTEP).length/(b.mem.length||1))-(a.mem.filter(m=>m.step>=NSTEP).length/(a.mem.length||1)) || a.g-b.g);
+    $('tRank').innerHTML = (playing?order:L).map(o=>{
+      const pieces=o.mem.filter(m=>m.step>=NSTEP).length, N=o.mem.length;
+      let st='';
+      if(!playing) st=`<span class="mut">${N}명</span>`;
+      else if(o.win) st=`<span class="win">🏆 ${wins.indexOf(o.g)+1}등 · ${fmt(o.win-(G.startAt||o.win))}</span>`;
+      else if(o.hp!=null) st=`<span>⚔️ 적 체력 ${o.hp}/${o.max}</span><span class="hpbar"><i style="width:${o.max?100*o.hp/o.max:0}%"></i></span>`;
+      else st=`<span>🧩 지도 조각 <b>${pieces}/${N}</b></span>`;
+      const mem = N ? o.mem.map(m=>`<span class="${m.step>=NSTEP?'ok':''}" style="${m.on?'':'opacity:.5'}"><span class="dot" style="background:${m.c}"></span>${m.no}번 ${!playing?'':m.z?'🏝️':m.step>=NSTEP?'🧩':'📍'+m.step+'/'+NSTEP}${playing&&G.state==='play'&&m.step<NSTEP?`<button data-give="${m.no}" title="이 학생 대신 지도 조각 주기">조각 주기</button>`:''}</span>`).join('') : '<span class="mut" style="border:0;background:none">아직 없어요</span>';
+      return `<li style="display:block;border:0;padding:0"><div class="gcard"><div class="gh"><span class="gn" style="background:${GCOL[o.g-1]}">${o.g}모둠</span>${st}</div><div class="mem">${mem}</div></div></li>`;
+    }).join('');
+  }
+  $('tRank').onclick=e=>{ const n=e.target.dataset.give; if(!n) return;
+    if(confirm(n+'번 학생이 10곳을 모두 푼 것으로 하고 지도 조각을 줄까요?\n(결석했거나 오래 멈춘 학생이 있을 때 쓰세요)')) ref.child('st/'+n+'/step').set(NSTEP); };
 
   /* --- 실시간 지도 --- */
   const tc=$('tMap'), tx=tc.getContext('2d'), mc=$('tMaze'), mx=mc.getContext('2d');
   const SC=.5; tc.width=MW*T*SC; tc.height=MH*T*SC;
   let last=performance.now();
   const curMap=()=>(G.state==='play'&&G.m&&G.m.map)||M.map;
+  const grOf=k=>{ const s=stOf(k), p=P[k]; return Number((s&&s.gr)||(p&&p.gr))||0; };
   const drawPeople=(ctx,z,dt,t)=>Object.entries(P).filter(([k,p])=>(p.z||0)===z).sort((a,b)=>a[1].y-b[1].y).forEach(([k,p])=>{
     const f=1-Math.exp(-dt*10); p.rx+=(p.x-p.rx)*f; p.ry+=(p.y-p.ry)*f; const mv=Math.abs(p.x-p.rx)+Math.abs(p.y-p.ry)>1.5;
-    const ea=(now()-(p.et||0))/1000, emo=p.e&&ea>=0&&ea<EMOTE_MS/1000?p.e:0;
-    drawPerson(ctx,p.rx,p.ry,p.c||'#999',p.d||0,mv,t,k,!!(S[k]&&S[k].r===G.round&&S[k].win),emo,ea,p.h); });
+    const ea=(now()-(p.et||0))/1000, emo=p.e&&ea>=0&&ea<EMOTE_MS/1000?p.e:0, g=grOf(k);
+    if(g) groupRing(ctx,p.rx,p.ry,g);
+    drawPerson(ctx,p.rx,p.ry,p.c||'#999',p.d||0,mv,t,k,!!(g&&GR[g]&&GR[g].win),emo,ea,p.h); });
   function loop(tm){
     const dt=Math.min(.1,(tm-last)/1000); last=tm; const t=tm/1000;
     const playing = G.state==='play'||G.state==='end';
@@ -1231,7 +1365,9 @@ function teacher(){
     if(playing && MAZE){
       if(mc.width!==MAZE.w*T*SC){ mc.width=MAZE.w*T*SC; mc.height=MAZE.h*T*SC; }
       mx.setTransform(SC,0,0,SC,0,0); mx.fillStyle=MAZE.bg; mx.fillRect(0,0,MAZE.w*T,MAZE.h*T); mx.drawImage(MAZE.base,0,0);
-      MAZE.rooms.forEach(r=>{ drawChest(mx,r.x,r.y,0,t); if(G.m&&r.k===G.m.room){ mx.font='26px sans-serif'; mx.textAlign='center'; mx.fillText('⭐',r.x,r.y-28); } });
+      MAZE.spots.forEach((sp,i)=>{ const g=i+1, d=GR[g]||{};
+        if(d.win){ drawChest(mx,sp.x,sp.y,1,t); plateG(mx,sp.x,sp.y+14,g+'모둠 🏆',GCOL[i]); }
+        else { drawChest(mx,sp.x+34,sp.y+2,0,t); drawEnemy(mx,sp.x,sp.y,t,d.hp!=null?d.hp:'?',d.max||0,d.hit?(performance.now()-d.hit)/1000:9,g+'모둠',GCOL[i]); } });
       drawPeople(mx,1,dt,t);
     }
     if(G.state==='play'){ const left=G.endAt-now(); $('tTime').textContent=fmt(left); if(left<=0) ref.child('g').update({state:'end'}); }
@@ -1241,26 +1377,23 @@ function teacher(){
   }
   requestAnimationFrame(loop);
 
-  /* --- 이야기·힌트·보물 편집 --- */
+  /* --- 이야기·힌트·어려운 문제 편집 --- */
   $('mMap').innerHTML = MAP_IDS.map(id=>`<option value="${id}">${MAPS[id].name}</option>`).join('');
   $('mMaze').innerHTML = Object.keys(MAZES).map(id=>`<option value="${id}">${MAZES[id].name}</option>`).join('');
+  function bossMsg(){ const n=parseQLines(M.boss).length, lines=String(M.boss||'').split(/\r?\n/).filter(x=>x.trim()).length; $('mBossMsg').textContent = `어려운 문제 ${n}개를 읽었어요.` + (lines>n?` (형식이 안 맞는 줄 ${lines-n}개는 빠져요)`:'') + (n?'':' 비워 두면 보통 문제로 싸워요.'); $('mBossMsg').style.color=lines>n?'var(--red)':''; }
   function renderM(){
     $('mMap').value=M.map; $('mMaze').value=M.maze;
-    $('mRoom').innerHTML = ROOMS.map(r=>`<option value="${r.k}">${roomName(M.map,r.k)}의 방 (${r.d})</option>`).join('');
-    $('mRoomInfo').textContent = ROOMS.map(r=>roomName(M.map,r.k)+'('+r.d.slice(0,1)+')').join('·');
     $('mStory').value=M.story||'';
     $('mHints').innerHTML = MAPS[M.map].stations.map(s=>`<span class="nm">${s.i} ${s.l}</span><textarea data-k="${s.k}" rows="3" placeholder="${esc(DEF_HINTS[s.k].join('\n'))}">${esc(hintArr(M.hints[s.k]).join('\n'))}</textarea>`).join('');
-    $('mRoom').value=M.room; $('mRoomMode').value=M.roomMode; $('mRoom').classList.toggle('hide',M.roomMode!=='fixed');
-    $('mFinals').innerHTML = ROOMS.map(r=>`<span class="nm">${esc(roomName(M.map,r.k))}의 방</span><input data-r="${r.k}" value="${esc((M.fhints||{})[r.k]||'')}" placeholder="${esc(MAPS[M.map].fh[r.k])}">`).join('');
+    $('mBoss').value=M.boss||''; bossMsg();
   }
   $('mStory').oninput=()=>{ M.story=$('mStory').value; saveDraft(); };
   $('mHints').oninput=e=>{ const k=e.target.dataset.k; if(k){ M.hints[k]=e.target.value.split(/\r?\n/); saveDraft(); } };
-  $('mFinals').oninput=e=>{ const k=e.target.dataset.r; if(k){ M.fhints[k]=e.target.value; saveDraft(); } };
-  $('mRoomMode').onchange=()=>{ M.roomMode=$('mRoomMode').value; $('mRoom').classList.toggle('hide',M.roomMode!=='fixed'); saveDraft(); };
-  $('mHintReset').onclick=()=>{ if(confirm('장소 힌트와 보물 힌트를 모두 기본 힌트로 되돌릴까요?')){ M.hints=clone(DEF_HINTS); M.fhints=Object.assign({},MAPS[M.map].fh); saveDraft(); renderM(); } };
-  $('mRoom').onchange=()=>{ M.room=$('mRoom').value; saveDraft(); };
+  $('mBoss').oninput=()=>{ M.boss=$('mBoss').value; saveDraft(); bossMsg(); };
+  $('mBossReset').onclick=()=>{ if(confirm('어려운 문제를 이 맵의 기본 문제로 되돌릴까요?')){ M.boss=BOSS_TXT[M.map]||''; saveDraft(); renderM(); } };
+  $('mHintReset').onclick=()=>{ if(confirm('장소 힌트를 모두 기본 힌트로 되돌릴까요?')){ M.hints=clone(DEF_HINTS); saveDraft(); renderM(); } };
   $('mMap').onchange=()=>{ const id=$('mMap').value;
-    if(confirm(MAPS[id].name+' 맵의 기본 이야기·힌트·보물·문제로 바꿀까요?\n(취소를 누르면 맵만 바꾸고 지금 문제는 그대로 둬요)')){ qs=clone(SAMPLES[id].qs); M=fixM(clone(SAMPLES[id].m)); renderQs(); }
+    if(confirm(MAPS[id].name+' 맵의 기본 이야기·힌트·문제·어려운 문제로 바꿀까요?\n(취소를 누르면 맵만 바꾸고 지금 문제는 그대로 둬요)')){ qs=clone(SAMPLES[id].qs); M=fixM(clone(SAMPLES[id].m)); renderQs(); }
     else { M.map=id; M=fixM(M); }
     saveDraft(); renderM(); if(ref && G.state!=='play') ref.child('g/map').set(M.map); };
   $('mMaze').onchange=()=>{ M.maze=$('mMaze').value; saveDraft(); };
@@ -1291,21 +1424,8 @@ function teacher(){
   const add=t=>{ if(qs.length>=MAX_Q){ alert('문제는 최대 '+MAX_Q+'개까지예요.'); return; } qs.push(blank(t)); renderQs(); const ins=$('qList').querySelectorAll('input[data-f="q"]'); ins[ins.length-1]&&ins[ins.length-1].focus(); };
   $('qAddMc').onclick=()=>add('mc'); $('qAddOx').onclick=()=>add('ox'); $('qAddSa').onclick=()=>add('sa');
   $('qClear').onclick=()=>{ if(confirm('문제를 모두 지울까요?')){ qs=[]; renderQs(); } };
-  function parseBulk(txt){
-    const out=[];
-    txt.split(/\r?\n/).forEach(line=>{
-      if(!line.trim()) return;
-      let c = line.includes('\t') ? line.split('\t') : line.split(/\s+\/\s+/);
-      c=c.map(s=>s.trim()); while(c.length&&!c[c.length-1]) c.pop();
-      if(c.length>=6 && /^[1-4]$/.test(c[5])) out.push({t:'mc',q:c[0],o:c.slice(1,5),a:Number(c[5])});
-      else if(c.length>=4 && /^[1-4]$/.test(c[c.length-1])){ const o=c.slice(1,-1); while(o.length<4) o.push(''); out.push({t:'mc',q:c[0],o:o.slice(0,4),a:Number(c[c.length-1])}); }
-      else if(c.length===2 && /^[OoXx○×]$/.test(c[1])) out.push({t:'ox',q:c[0],a:/^[Oo○]$/.test(c[1])?'O':'X'});
-      else if(c.length===2) out.push({t:'sa',q:c[0],a:c[1]});
-    });
-    return out;
-  }
   function bulk(replace){
-    const list=parseBulk($('bulk').value);
+    const list=parseQLines($('bulk').value);
     if(!list.length){ $('bMsg').textContent='읽을 수 있는 문제가 없어요. 형식을 확인해 주세요.'; return; }
     qs = (replace?[]:qs).concat(list).slice(0,MAX_Q);
     renderQs(); $('bMsg').textContent=list.length+'문제를 넣었어요.'; $('bulk').value='';
@@ -1313,6 +1433,8 @@ function teacher(){
   $('bAdd').onclick=()=>bulk(false); $('bRep').onclick=()=>{ if(!qs.length||confirm('지금 문제를 모두 바꿀까요?')) bulk(true); };
   renderM(); renderQs();
 }
+function groupRing(ctx,x,y,g){ ctx.strokeStyle=GCOL[(g-1)%GCOL.length]; ctx.lineWidth=3.5; ctx.beginPath(); ctx.ellipse(x,y+2,15,6.5,0,0,7); ctx.stroke(); }
+function plateG(ctx,x,y,label,col){ ctx.font='bold 13px "Black Han Sans",sans-serif'; ctx.textAlign='center'; const w=ctx.measureText(label).width+14; ctx.fillStyle=col; ctx.beginPath(); ctx.roundRect(x-w/2,y,w,19,8); ctx.fill(); ctx.fillStyle='#fff'; ctx.fillText(label,x,y+14); }
 
 /* ======================= 학생 ======================= */
 function student(){
@@ -1321,6 +1443,7 @@ function student(){
   try{ const c=localStorage.getItem('pqColor'); if(COLORS.includes(c)) color=c; }catch(e){}
   let hair = rint(0,HAIRS.length-1);
   try{ const h=Number(localStorage.getItem('pqHair')); if(localStorage.getItem('pqHair')!==null && h>=0 && h<HAIRS.length) hair=h; }catch(e){}
+  let grp = 0, nGroups = 6, gCount = {};
   $('jColors').innerHTML = COLORS.map(c=>`<button style="background:${c}" data-c="${c}" aria-label="옷 색깔"></button>`).join('');
   $('jHairs').innerHTML = HAIRS.map((n,i)=>`<button data-h="${i}" aria-label="${n}"><canvas width="96" height="104"></canvas>${n}</button>`).join('');
   const drawLook=(cv,h,big)=>{ const c=cv.getContext('2d'); c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,cv.width,cv.height); const s=big?2.25:1.3; c.setTransform(s,0,0,s,cv.width/2,cv.height-(big?18:10)); drawPerson(c,0,0,color,0,false,0,big?'나':'',false,0,0,h); };
@@ -1329,11 +1452,26 @@ function student(){
     $('jHairs').querySelectorAll('button').forEach(b=>{ b.classList.toggle('on',Number(b.dataset.h)===hair); drawLook(b.querySelector('canvas'),Number(b.dataset.h),false); });
     drawLook($('jPrev'),hair,true);
   };
+  const renderGroups=()=>{ $('jGroups').innerHTML=[...Array(nGroups)].map((_,i)=>`<button data-g="${i+1}" class="${grp===i+1?'on':''}" style="background:${GCOL[i]}">${i+1}모둠<small>${gCount[i+1]?gCount[i+1]+'명':'　'}</small></button>`).join(''); };
+  $('jGroups').onclick=e=>{ const b=e.target.closest('button'); if(b&&b.dataset.g){ grp=Number(b.dataset.g); renderGroups(); } };
   $('jColors').onclick=e=>{ if(e.target.dataset.c){ color=e.target.dataset.c; markColor(); } };
   $('jHairs').onclick=e=>{ const b=e.target.closest('button'); if(b&&b.dataset.h!=null){ hair=Number(b.dataset.h); markColor(); } };
   markColor(); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(markColor);
-  try{ const r=JSON.parse(sessionStorage.getItem('pqMe')); if(r){ $('jCode').value=r.code; $('jNum').value=r.num; } }catch(e){}
-  ['jCode','jNum'].forEach(id=>$(id).addEventListener('input',e=>e.target.value=e.target.value.replace(/\D/g,'')));
+  try{ const r=JSON.parse(sessionStorage.getItem('pqMe')); if(r){ $('jCode').value=r.code; $('jNum').value=r.num; grp=Number(r.gr)||0; } }catch(e){}
+  renderGroups();
+  let lastCode='';
+  async function loadRoom(){
+    const code=$('jCode').value.trim(); if(!/^\d{4}$/.test(code)||code===lastCode) return; lastCode=code;
+    try{
+      const g=(await db.ref(ROOT+'/'+code+'/g').once('value')).val(); if(!g) return;
+      nGroups=Math.max(2,Math.min(8,Number(g.groups)||6)); if(grp>nGroups) grp=0;
+      const pos=(await db.ref(ROOT+'/'+code+'/pos').once('value')).val()||{}; gCount={};
+      Object.values(pos).forEach(p=>{ if(p&&p.gr) gCount[p.gr]=(gCount[p.gr]||0)+1; });
+      renderGroups();
+    }catch(e){}
+  }
+  ['jCode','jNum'].forEach(id=>$(id).addEventListener('input',e=>{ e.target.value=e.target.value.replace(/\D/g,''); if(id==='jCode') loadRoom(); }));
+  loadRoom();
   $('jNum').addEventListener('keydown',e=>{ if(e.key==='Enter') $('jGo').click(); });
   $('jCode').addEventListener('keydown',e=>{ if(e.key==='Enter') $('jNum').focus(); });
   let myId; try{ myId=sessionStorage.getItem('pqId'); if(!myId){ myId=Math.random().toString(36).slice(2); sessionStorage.setItem('pqId',myId); } }catch(e){ myId=Math.random().toString(36).slice(2); }
@@ -1342,6 +1480,7 @@ function student(){
     const code=$('jCode').value.trim(), num=Number($('jNum').value);
     if(!/^\d{4}$/.test(code)){ $('jMsg').textContent='방 번호 4자리를 넣어 주세요.'; return; }
     if(!(num>=1&&num<=99)){ $('jMsg').textContent='내 번호를 넣어 주세요.'; return; }
+    if(!grp){ $('jMsg').textContent='우리 모둠을 골라 주세요.'; return; }
     $('jGo').disabled=true; $('jMsg').textContent='들어가는 중…';
     try{
       const s=await db.ref(ROOT+'/'+code+'/created').once('value');
@@ -1349,50 +1488,62 @@ function student(){
       const p=(await db.ref(ROOT+'/'+code+'/pos/'+num).once('value')).val();
       if(p && p.id!==myId && now()-(p.t||0)<15000){ $('jMsg').textContent=num+'번은 이미 들어와 있어요. 번호를 확인해 주세요.'; $('jGo').disabled=false; return; }
     }catch(e){ $('jMsg').textContent='연결이 안 돼요. 다시 눌러 주세요.'; $('jGo').disabled=false; return; }
-    try{ localStorage.setItem('pqColor',color); localStorage.setItem('pqHair',hair); sessionStorage.setItem('pqMe',JSON.stringify({code,num})); }catch(e){}
-    play(code,num,color,myId,hair);
+    try{ localStorage.setItem('pqColor',color); localStorage.setItem('pqHair',hair); sessionStorage.setItem('pqMe',JSON.stringify({code,num,gr:grp})); }catch(e){}
+    play(code,num,color,myId,hair,grp);
   };
 }
 
-function play(code,num,color,myId,hair){
+function play(code,num,color,myId,hair,grp){
   let MAINW=getWorld('joseon'); WZ=MAINW;
   $('join').classList.add('hide'); $('game').classList.remove('hide');
-  $('hNo').textContent=num+'번';
   const ref=db.ref(ROOT+'/'+code);
   const posRef=ref.child('pos/'+num), stRef=ref.child('st/'+num);
   const cv=$('cv'), ctx=cv.getContext('2d'), mini=$('mini'), mctx=mini.getContext('2d');
   let W=0,H=0,DPR=1,ZOOM=1;
   function resize(){ DPR=Math.min(2,window.devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*DPR; cv.height=H*DPR; ZOOM=Math.max(.8,Math.min(1.35,Math.min(W/900,H/620))); }
   resize(); addEventListener('resize',resize);
+  const setNo=()=>{ $('hNo').textContent=num+'번 · '+grp+'모둠'; $('hNo').style.background=GCOL[grp-1]; $('hNo').style.color='#fff'; };
+  setNo();
 
   const me={x:MAINW.spawn.x+rint(-40,40), y:MAINW.spawn.y+rint(-10,20), d:0, m:false, e:0, et:0};
-  let G={state:'lobby'}, others={}, allSt={};
-  // 내 기록: ord 장소 순서, qi 문제 번호, step 찾은 장소 수, z 0 큰 지도/1 미로, win 보물 찾은 시각, wc 열어 본 가짜 상자, wr 가짜 상자 수
-  let R=null;
-  let lockUntil=0, round=null, modal=null, ended=false, inside=null, wasIn={};
-  function fresh(g){
-    const rnd=mulberry(((g.seed||1)^Math.imul(num,2654435761))>>>0);
+  let G={state:'lobby'}, others={}, allSt={}, GRP={};
+  // 내 기록: ord 장소 순서, qi 문제 번호, hi 힌트 번호, op 보기 순서, step 찾은 장소 수, z 0 큰 지도/1 보물섬, tr 틀린 횟수
+  let R=null, FRC={};
+  let lockUntil=0, stunUntil=0, round=null, modal=null, ended=false, inside=null, nearBoss=false, help=0, bossOrd=[], bossPtr=0, hitAt=0, wasDone=false, wasWin=false, myLastStep=0;
+  function fresh(g,n){
+    const rnd=mulberry(((g.seed||1)^Math.imul(n,2654435761))>>>0);
     const ord=shuffle([...Array(NSTEP).keys()],rnd);
     const nq=(g.qs||[]).length||1, pool=shuffle([...Array(nq).keys()],rnd), qi=[];
     for(let k=0;k<NSTEP;k++){ if(k>0 && k%nq===0) shuffle(pool,rnd); qi.push(pool[k%nq]); }
     const hi=[...Array(NSTEP)].map(()=>Math.floor(rnd()*1000));
     const op=[...Array(NSTEP)].map(()=>shuffle([0,1,2,3],rnd));
-    return {ord,qi,hi,op,step:0,z:0,win:0,wc:[],wr:0,tr:0};
+    return {ord,qi,hi,op,step:0,z:0,tr:0};
   }
-  R=fresh({});
-  const hintOf = idx => { const s=MAINW.stations[idx]; let a=hintArr(G.m&&G.m.hints&&G.m.hints[s.k]); if(!a.length) a=DEF_HINTS[s.k]||['']; return a[R.hi[idx]%a.length]; };
+  R=fresh({},num);
+  const frOf = n => FRC[n]||(FRC[n]=fresh(G,n));
+  const hintOf = (idx,Rx) => { const s=MAINW.stations[idx]; let a=hintArr(G.m&&G.m.hints&&G.m.hints[s.k]); if(!a.length) a=DEF_HINTS[s.k]||['']; return a[(Rx||R).hi[idx]%a.length]; };
   const target = () => R.step<NSTEP ? R.ord[R.step] : -1;
+  const curSt = n => (allSt[n]&&allSt[n].r===G.round)?allSt[n]:null;
+  const stepOf = n => n===num ? R.step : Math.min(NSTEP,((curSt(n)||{}).step)||0);
+  function members(){ const ms=Object.keys(allSt).map(Number).filter(n=>{ const s=curSt(n); return s && Number(s.gr)===grp; }); if(!ms.includes(num)) ms.push(num); return ms.sort((a,b)=>a-b); }
+  const groupDone = () => members().every(n=>stepOf(n)>=NSTEP);
+  const myG = () => GRP[grp]||{};
+  const won = () => !!myG().win;
+  const grpRank = g => { const w=GRP[g]&&GRP[g].win; if(!w) return 0; return Object.keys(GRP).filter(k=>GRP[k]&&GRP[k].win && (GRP[k].win<w || (GRP[k].win===w&&Number(k)<g))).length+1; };
+  const playing = () => G.state==='play';
 
   function goMain(){ WZ=MAINW; me.x=MAINW.spawn.x+rint(-30,30); me.y=MAINW.spawn.y+rint(-6,16); snapCam(); }
-  function goMaze(silent){
-    const Mz=ensureMaze(G.seed,G.m&&G.m.maze,G.m&&G.m.map); if(!Mz) return;
-    WZ=Mz; me.x=Mz.start.x+rint(-12,12); me.y=Mz.start.y; snapCam(); send(true);
-    if(!silent){ toast('🌀 미로 입장!'); [440,554,659,880].forEach((f,i)=>setTimeout(()=>beep(f,.12),i*90)); }
+  function goIsland(silent){
+    const I=ensureMaze(G.seed,G.m&&G.m.maze,G.m&&G.m.map,G.groups); if(!I) return;
+    WZ=I; me.x=I.start.x+rint(-16,16); me.y=I.start.y+rint(-4,8); snapCam(); send(true);
+    if(!silent){ toast('🏝️ 보물섬 도착!'); [440,554,659,880].forEach((f,i)=>setTimeout(()=>beep(f,.12),i*90)); setTimeout(()=>openNb(),900); }
   }
+  function register(){ stRef.set({r:G.round||0, gr:grp, step:0, z:0, tr:0, c:color}); }
   function restore(v){
     if(!v) return;
-    R.step=Math.min(NSTEP,v.step||0); R.z=v.z||0; R.win=v.win||0; R.wc=v.wc||[]; R.wr=v.wr||0; R.tr=v.tr||0;
-    if(R.z===1 && G.state==='play' && WZ.main) goMaze(true);
+    if(v.gr && Number(v.gr)!==grp){ grp=Number(v.gr); setNo(); try{ const r=JSON.parse(sessionStorage.getItem('pqMe')); r.gr=grp; sessionStorage.setItem('pqMe',JSON.stringify(r)); }catch(e){} }
+    R.step=Math.min(NSTEP,v.step||0); R.z=v.z||0; R.tr=v.tr||0; myLastStep=R.step;
+    if(R.z===1 && playing() && WZ.main) goIsland(true);
     hud();
   }
   function setMainMap(id){
@@ -1405,11 +1556,11 @@ function play(code,num,color,myId,hair){
     setMainMap(((g.state==='play'||g.state==='end')&&g.m&&g.m.map)||g.map||'joseon');
     if(g.round!==round){
       const first = round===null;
-      round=g.round; G=g; R=fresh(g); lockUntil=0; ended=false; inside=null;
+      round=g.round; G=g; R=fresh(g,num); FRC={}; lockUntil=0; stunUntil=0; ended=false; inside=null; help=0; bossOrd=[]; bossPtr=0; wasDone=false; wasWin=false; myLastStep=0;
       if(!WZ.main) goMain();
       $('endModal').classList.add('hide'); closeAll();
-      if(g.seed&&g.m) ensureMaze(g.seed,g.m.maze,g.m.map);
-      if(g.round) stRef.once('value').then(x=>{ const v=x.val(); if(v&&v.r===g.round) restore(v); });
+      if(g.seed&&g.m) ensureMaze(g.seed,g.m.maze,g.m.map,g.groups);
+      if(g.round) stRef.once('value').then(x=>{ const v=x.val(); if(v&&v.r===g.round) restore(v); else if(g.state==='play') register(); });
       if(g.state==='play' && !(first && g.round && now()-(g.startAt||0)>5000)){ toast('탐험 시작!'); beep(660,.12); setTimeout(()=>beep(880,.15),130); setTimeout(()=>openNb(),700); }
     }
     G=g; hud();
@@ -1417,7 +1568,24 @@ function play(code,num,color,myId,hair){
     if(G.state==='end') showEnd();
   });
   ref.child('pos').on('value',s=>{ const v=s.val()||{}; Object.keys(v).forEach(k=>{ if(Number(k)===num) return; const p=v[k]; const o=others[k]; others[k]=Object.assign(o&&o.z===p.z?o:{rx:p.x,ry:p.y},p); }); Object.keys(others).forEach(k=>{ if(!v[k]) delete others[k]; }); });
-  ref.child('st').on('value',s=>{ allSt=s.val()||{}; if(ended) showEnd(); else hud(); });
+  ref.child('st').on('value',s=>{
+    allSt=s.val()||{};
+    const mine=curSt(num);
+    if(mine && (mine.step||0)>R.step){ // 친구가 도와줬거나 선생님이 조각을 줌
+      const from=mine.hb; R.step=Math.min(NSTEP,mine.step);
+      if(modal&&modal.k==='q'&&modal.who===num) closeAll();
+      toast(from&&from!==num?`🤝 ${from}번 친구가 도와줬어요!`:'🧩 다음 장소로!'); beep(880,.12);
+    }
+    if(help && stepOf(help)>=NSTEP){ help=0; if(modal&&modal.k==='q'&&modal.who!==num) closeAll(); }
+    if(playing() && R.step>=NSTEP && groupDone() && !wasDone){ wasDone=true; toast('🗺️ 모둠 지도 완성!'); [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.14),i*100)); }
+    if(ended) showEnd(); else hud();
+  });
+  ref.child('grp').on('value',s=>{
+    const v=s.val()||{}, old=GRP[grp]&&GRP[grp].hp; GRP=v;
+    if(myG().hp!=null && old!=null && myG().hp<old) hitAt=performance.now();
+    if(won() && !wasWin){ wasWin=true; closeAll(); [523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>beep(f,.18),i*110)); toast('🏆 보물 획득!'); emote(1); setTimeout(()=>{ if(!modal) openNb(); },1200); }
+    if(ended) showEnd(); else hud();
+  });
 
   posRef.onDisconnect().remove();
   let lastSent=0, lastX=-1, lastY=-1, lastBeat=0;
@@ -1426,13 +1594,15 @@ function play(code,num,color,myId,hair){
     if(!force && t-lastSent<200) return;
     if(!force && Math.round(me.x)===lastX && Math.round(me.y)===lastY && t-lastBeat<4000) return;
     lastSent=t; lastBeat=t; lastX=Math.round(me.x); lastY=Math.round(me.y);
-    const p={x:lastX,y:lastY,c:color,h:hair,d:me.d,id:myId,z:WZ.main?0:1,t:firebase.database.ServerValue.TIMESTAMP};
+    const p={x:lastX,y:lastY,c:color,h:hair,d:me.d,id:myId,gr:grp,z:WZ.main?0:1,t:firebase.database.ServerValue.TIMESTAMP};
     if(me.e && now()-me.et<EMOTE_MS){ p.e=me.e; p.et=me.et; }
     posRef.set(p);
   }
   send(true);
-  function saveSt(){ stRef.set({r:G.round||0, step:R.step, z:R.z, win:R.win||null, wc:R.wc, wr:R.wr, tr:R.tr, c:color}); }
-  const myRank=()=>{ if(!R.win) return 0; return Object.entries(allSt).filter(([k,v])=>v.r===G.round && v.win && (v.win<R.win || (v.win===R.win && Number(k)<num))).length+1; };
+  function saveSt(){ stRef.update({r:G.round||0, gr:grp, z:R.z, tr:R.tr, c:color}); }
+  function stepUp(n,exp,cb){ // 다른 기기에서 같은 장소를 동시에 풀어도 한 번만 올라가요
+    ref.child('st/'+n+'/step').transaction(cur=>((cur||0)===exp?exp+1:undefined),(err,ok)=>{ cb&&cb(!err&&ok); });
+  }
 
   /* --- 감정 표현 (숫자키 1~4) --- */
   function emote(k){ if(ended) return; me.e=k; me.et=now(); send(true); audioOn(); beep([0,660,880,1047,740][k]||660,.08); }
@@ -1441,19 +1611,26 @@ function play(code,num,color,myId,hair){
   /* --- HUD --- */
   function hud(){
     const b=$('hClue'); b.classList.toggle('hide',G.state!=='play'&&G.state!=='end');
-    b.textContent = R.z ? '📜 미로' : '📜 '+R.step+'/'+NSTEP;
+    const ms=members(), pieces=ms.filter(n=>stepOf(n)>=NSTEP).length;
+    b.textContent = R.z ? '📜 보물 지도' : R.step>=NSTEP ? `🧩 ${pieces}/${ms.length}` : '📜 '+R.step+'/'+NSTEP;
     $('hTime').classList.toggle('hide',G.state!=='play');
     const bn=$('banner');
     if(G.state==='play'){
       bn.classList.remove('hide');
-      if(R.win) bn.innerHTML=`👑 보물을 찾았어요! <b>${myRank()}등</b> · 끝날 때까지 춤추며 기다려요 (1~4)`;
-      else if(R.z) bn.innerHTML=`🗝️ <b>보물 힌트</b> ${esc(G.m.fhint)}`;
-      else if(R.step>=NSTEP) bn.innerHTML='🌀 <b>포털이 열렸어요!</b> 출발한 곳 바로 아래 보라색 포털로 들어가세요';
+      const d=myG();
+      if(won()) bn.innerHTML=`🏆 우리 모둠이 보물을 차지했어요! <b>${grpRank(grp)}등</b> · 끝날 때까지 춤추며 기다려요 (1~4)`;
+      else if(R.z) bn.innerHTML = performance.now()<stunUntilP() ? '💫 <b>기절!</b> 잠깐만 기다려요…' : `🗺️ 수첩(Tab)의 보물 지도에서 <b>✕</b>를 찾아가 도깨비를 물리치세요!` + (d.max?` <b>❤ ${d.hp}/${d.max}</b>`:'');
+      else if(R.step>=NSTEP && groupDone()) bn.innerHTML='🗺️ <b>모둠 지도 완성!</b> 출발한 곳 바로 아래 보라색 포털로 들어가세요';
+      else if(R.step>=NSTEP){
+        if(help){ const FR=frOf(help), fs=stepOf(help); bn.innerHTML=`🤝 <b>${help}번 친구의 ${fs+1}번째 장소</b> ${esc(hintOf(FR.ord[fs],FR))}`; }
+        else bn.innerHTML=`🧩 <b>지도 조각 ${pieces}/${ms.length}</b> · 수첩(Tab)에서 도와줄 친구를 골라요`;
+      }
       else bn.innerHTML=`📍 <b>${R.step+1}번째 장소</b> ${esc(hintOf(target()))}`;
     } else if(G.state==='end') bn.classList.add('hide');
     else { bn.textContent='선생님이 시작하기를 기다리는 중… 미리 돌아다녀 보세요! (숫자키 1~4: 감정 표현)'; bn.classList.remove('hide'); }
     $('mini').classList.toggle('hide', !WZ.main);
   }
+  let stunP=0; const stunUntilP=()=>stunP;
 
   /* --- 조작 --- */
   const keys={};
@@ -1484,8 +1661,8 @@ function play(code,num,color,myId,hair){
   }
   function stepAway(px,py,dist){
     const dx=me.x-px, dy=me.y-py, d=Math.hypot(dx,dy)||1;
-    for(let s=0;s<16;s++) tryMove(dx/d*2.5, dy/d*2.5);
-    if(Math.hypot(me.x-px,me.y-py)<dist){ for(const [ax,ay] of [[0,1],[0,-1],[1,0],[-1,0]]){ for(let s=0;s<16;s++) tryMove(ax*2.5,ay*2.5); if(Math.hypot(me.x-px,me.y-py)>=dist) break; } }
+    for(let s=0;s<24;s++) tryMove(dx/d*2.5, dy/d*2.5);
+    if(Math.hypot(me.x-px,me.y-py)<dist){ for(const [ax,ay] of [[0,1],[0,-1],[1,0],[-1,0]]){ for(let s=0;s<24;s++) tryMove(ax*2.5,ay*2.5); if(Math.hypot(me.x-px,me.y-py)>=dist) break; } }
   }
   function freeze(){ for(const k in keys) keys[k]=false; tap=null; }
   function closeAll(){
@@ -1493,27 +1670,33 @@ function play(code,num,color,myId,hair){
     const m=modal; modal=null;
     ['qModal','nbModal'].forEach(id=>$(id).classList.add('hide'));
     if(m.k==='q'){ const s=MAINW.stations[m.idx]; if(s) stepAway(s.px,s.py,32); }
+    if(m.k==='b'&&!WZ.main){ const sp=WZ.spots[grp-1]; if(sp) stepAway(sp.x,sp.y,100); }
   }
   [['qClose'],['nbClose']].forEach(([id])=>$(id).onclick=()=>closeAll());
 
   /* --- 장소에 닿았을 때 --- */
   function touchStation(idx){
-    const s=MAINW.stations[idx], done=R.ord.slice(0,R.step).includes(idx);
-    if(done){ toast('✅ 이미 푼 곳'); return; }
-    if(R.step>=NSTEP){ toast('🌀 포털로 가세요!'); return; }
+    if(R.step>=NSTEP){
+      if(groupDone()){ toast('🌀 포털로 가세요!'); return; }
+      if(!help){ toast('🤝 수첩(Tab)에서 도와줄 친구를 골라요'); return; }
+      const fs=stepOf(help), FR=frOf(help);
+      if(fs>=NSTEP){ help=0; hud(); return; }
+      if(idx!==FR.ord[fs]){ toast(help+'번 친구가 찾는 곳이 아니에요!'); beep(240,.15); return; }
+      const left=lockUntil-now(); if(left>0){ toast(Math.ceil(left/1000)+'초 뒤에 다시!'); return; }
+      openQ(idx,help); return;
+    }
+    if(R.ord.slice(0,R.step).includes(idx)){ toast('✅ 이미 푼 곳'); return; }
     if(idx!==target()){ toast('여기가 아니에요!'); beep(240,.15); return; }
     const left=lockUntil-now();
     if(left>0){ toast(Math.ceil(left/1000)+'초 뒤에 다시!'); return; }
-    openQ(idx);
+    openQ(idx,num);
   }
-  function openQ(idx){
-    const q=G.qs[R.qi[R.step]]; if(!q) return;
-    modal={k:'q',idx}; freeze(); answering=false;
-    $('qNo').textContent=`${MAINW.stations[idx].i} ${MAINW.stations[idx].l} · ${R.step+1}/${NSTEP}`;
-    $('qTry').textContent='맞히면 다음 장소 힌트가 나와요';
+  function showQ(q,op,title,sub){
+    answering=false;
+    $('qNo').textContent=title; $('qTry').textContent=sub;
     $('qText').textContent=q.q; $('qMsg').innerHTML=''; $('qMsg').style.color='';
     const A=$('qArea');
-    if(q.t==='mc'){ let n=0; A.innerHTML='<div class="opts">'+R.op[R.step].map(j=>q.o[j]?`<button data-v="${j+1}"><b>${++n}</b><span>${esc(q.o[j])}</span></button>`:'').join('')+'</div>'; }
+    if(q.t==='mc'){ let n=0; A.innerHTML='<div class="opts">'+op.map(j=>q.o[j]?`<button data-v="${j+1}"><b>${++n}</b><span>${esc(q.o[j])}</span></button>`:'').join('')+'</div>'; }
     else if(q.t==='ox') A.innerHTML='<div class="opts ox"><button data-v="O">O</button><button data-v="X">X</button></div>';
     else { A.innerHTML='<div class="sa"><input id="qIn" autocomplete="off" placeholder="정답을 쓰세요"><button class="pri" id="qOk">확인</button></div>';
       setTimeout(()=>$('qIn')&&$('qIn').focus(),50);
@@ -1523,80 +1706,106 @@ function play(code,num,color,myId,hair){
     $('qClose').textContent='닫기 (Esc)';
     $('qModal').classList.remove('hide');
   }
+  function openQ(idx,who){
+    const Rx = who===num ? R : frOf(who), st = stepOf(who), q=G.qs[Rx.qi[st]]; if(!q) return;
+    modal={k:'q',idx,who,st,q}; freeze();
+    const s=MAINW.stations[idx];
+    showQ(q, Rx.op[st], who===num ? `${s.i} ${s.l} · ${st+1}/${NSTEP}` : `🤝 ${who}번 친구 대신 · ${s.i} ${s.l}`, who===num ? '맞히면 다음 장소 힌트가 나와요' : `맞히면 ${who}번 친구가 다음 장소로 넘어가요`);
+  }
+  function openBoss(){
+    const B=(G.bq&&G.bq.length)?G.bq:G.qs; if(!B||!B.length) return;
+    if(bossPtr>=bossOrd.length){ bossOrd=shuffle([...B.keys()],Math.random); bossPtr=0; }
+    const q=B[bossOrd[bossPtr++]];
+    modal={k:'b',q}; freeze();
+    showQ(q, shuffle([0,1,2,3],Math.random), '⚔️ 도깨비와 대결!', '맞히면 도깨비 체력 -1 · 틀리면 4초 기절');
+  }
+  const isRight=(q,v)=> q.t==='mc' ? Number(v)===Number(q.a) : q.t==='ox' ? v===q.a : String(q.a).split(/[,，]/).map(norm).filter(Boolean).includes(norm(v));
   let answering=false;
   function answer(v){
-    if(answering||!modal||modal.k!=='q') return;
-    const q=G.qs[R.qi[R.step]];
+    if(answering||!modal||(modal.k!=='q'&&modal.k!=='b')) return;
+    const m=modal, q=m.q;
     if(q.t==='sa' && !String(v).trim()) return;
-    let ok;
-    if(q.t==='mc') ok=Number(v)===Number(q.a);
-    else if(q.t==='ox') ok=v===q.a;
-    else ok=String(q.a).split(/[,，]/).map(norm).filter(Boolean).includes(norm(v));
+    const ok=isRight(q,v);
     answering=true;
     $('qArea').querySelectorAll('button,input').forEach(b=>b.disabled=true);
+    if(m.k==='b'){
+      if(ok){
+        beep(784,.08); setTimeout(()=>beep(1175,.14),90);
+        ref.child('grp/'+grp+'/hp').transaction(cur=>(typeof cur==='number'&&cur>0)?cur-1:undefined,(err,done,snap)=>{
+          if(!err&&done&&snap&&snap.val()===0) ref.child('grp/'+grp+'/win').transaction(w=>w||now()); });
+        $('qMsg').style.color='var(--ok)'; $('qMsg').textContent='⚔️ 명중! 도깨비 체력이 1 줄었어요!'; toast('⚔️ 명중!');
+        setTimeout(()=>{ if(modal===m) closeAll(); },1100);
+      } else {
+        R.tr++; saveSt(); beep(160,.35); stunP=performance.now()+4000;
+        $('qMsg').style.color='var(--red)'; $('qMsg').textContent='💥 도깨비의 반격! 4초 동안 기절해요.';
+        setTimeout(()=>{ if(modal===m) closeAll(); hud(); },1400);
+      }
+      return;
+    }
     if(ok){
-      R.step++;
       beep(784,.1); setTimeout(()=>beep(1047,.16),110);
       $('qMsg').style.color='var(--ok)';
-      if(R.step<NSTEP){
-        $('qMsg').innerHTML=`정답! 다음 장소 힌트예요.<div class="clue" style="margin-top:8px;color:var(--ink)"><b>📍 ${R.step+1}번째 장소</b>${esc(hintOf(target()))}</div>`;
-        toast('📍 다음 장소!');
+      if(m.who===num){
+        R.step=m.st+1; myLastStep=R.step; stepUp(num,m.st);
+        if(R.step<NSTEP){
+          $('qMsg').innerHTML=`정답! 다음 장소 힌트예요.<div class="clue" style="margin-top:8px;color:var(--ink)"><b>📍 ${R.step+1}번째 장소</b>${esc(hintOf(target()))}</div>`;
+          toast('📍 다음 장소!');
+        } else {
+          const done=groupDone();
+          $('qMsg').innerHTML=`정답! 10곳을 모두 찾았어요!<div class="clue" style="margin-top:8px;color:var(--ink);background:#fff4d6"><b>🧩 내 보물 지도 조각</b>${done?'모둠 지도가 완성됐어요! 포털로 가세요.':'모둠 친구들이 모두 10곳을 풀면 지도가 완성돼요. 수첩(Tab)에서 늦는 친구를 골라 도와줄 수 있어요!'}</div>`;
+          toast('🧩 지도 조각!'); [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.14),i*100));
+        }
       } else {
-        R.wasPortal=true;
-        $('qMsg').innerHTML=`정답! 10곳을 모두 찾았어요!<div class="clue" style="margin-top:8px;color:var(--ink);background:#efe3ff"><b>🌀 포털이 열렸어요</b>출발한 곳 바로 아래 보라색 포털로 들어가면 미로가 나와요.</div><div class="clue" style="margin-top:8px;color:var(--ink)"><b>🗝️ 보물 힌트</b>${esc(G.m.fhint)}</div>`;
-        toast('🌀 포털 열림!'); [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.14),i*100));
+        const who=m.who;
+        stepUp(who,m.st,okk=>{ if(okk) ref.child('st/'+who+'/hb').set(num); });
+        $('qMsg').innerHTML=`정답! <b>${who}번 친구</b>가 다음 장소로 넘어갔어요. 🤝`;
+        toast('🤝 도와줬어요!');
       }
       $('qClose').textContent='확인';
     } else {
       R.tr++; lockUntil=now()+LOCK_MS; beep(220,.25); $('qMsg').style.color='var(--red)';
       $('qMsg').textContent='틀렸어요! '+(LOCK_MS/1000)+'초 뒤에 이 장소에서 다시 도전할 수 있어요.';
-      setTimeout(()=>{ if(modal&&modal.k==='q') closeAll(); },1600);
+      setTimeout(()=>{ if(modal===m) closeAll(); },1600);
     }
     saveSt(); hud();
-  }
-
-  /* --- 미로 상자 --- */
-  function touchChest(r){
-    if(R.win||R.wc.includes(r.k)) return;
-    if(r.k===G.m.room){
-      R.win=now(); saveSt();
-      [523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>beep(f,.18),i*110));
-      toast('👑 진짜 보물!'); emote(1); hud();
-      setTimeout(()=>openNb(),1000);
-    } else {
-      R.wc.push(r.k); R.wr++; saveSt(); beep(180,.35);
-      toast('💨 가짜 상자!');
-      setTimeout(()=>{ if(!R.win && !WZ.main){ me.x=WZ.start.x+rint(-12,12); me.y=WZ.start.y; snapCam(); send(true); toast('처음 자리로…'); } },700);
-    }
-    hud();
   }
 
   /* --- 탐험 수첩 --- */
   function openNb(){
     if(G.state!=='play'&&G.state!=='end') return;
     closeAll(); modal={k:'nb'}; freeze();
-    const m=G.m||{};
+    const m=G.m||{}, ms=members(), rev=ms.map(n=>stepOf(n)>=NSTEP), allRev=rev.every(Boolean);
     $('nbStory').textContent=m.story||'힌트를 따라 장소를 찾아가세요!';
     const done=R.ord.slice(0,R.step).map(i=>MAINW.stations[i]);
     let h='';
-    if(R.win) h+=`<div class="clue" style="background:#dff3e6">👑 진짜 보물을 찾았어요! <b style="color:var(--ok)">${myRank()}등</b></div>`;
-    else if(G.state==='end') h+=`<div class="clue">진짜 보물은 <b>${esc(roomName(m.map,m.room))}의 방</b>에 있었어요.</div>`;
-    else if(R.z) h+=`<div class="clue"><b>🗝️ 보물 힌트</b>${esc(m.fhint)}</div><div class="clue empty" style="opacity:.8">미로 곳곳의 방에 상자가 있어요. 가짜 상자를 열면 처음 자리로 돌아가요.</div>`;
-    else if(R.step>=NSTEP) h+=`<div class="clue" style="background:#efe3ff"><b>🌀 포털</b>출발한 곳 바로 아래 보라색 포털로 들어가세요.</div><div class="clue"><b>🗝️ 보물 힌트</b>${esc(m.fhint)}</div>`;
-    else h+=`<div class="clue"><b>📍 ${R.step+1}번째 장소</b>${esc(hintOf(target()))}</div><div class="clue empty" style="opacity:.8">힌트에 맞는 장소의 파란 표시를 밟으면 문제가 열려요. 다른 장소에서는 열리지 않아요.</div>`;
-    h+=`<div><b>찾은 장소 ${R.step}/${NSTEP}</b><div class="done-list">${done.length?done.map(s=>`<span>${s.i} ${esc(s.l)}</span>`).join(''):'<span style="background:#fff">아직 없어요</span>'}</div></div>`;
+    if(won()) h+=`<div class="clue" style="background:#dff3e6">🏆 우리 모둠이 보물을 차지했어요! <b style="color:var(--ok)">${grpRank(grp)}등</b></div>`;
+    else if(G.state==='end') h+=`<div class="clue">탐험이 끝났어요.</div>`;
+    else if(R.z) h+=`<div class="clue"><b>🗺️ 보물섬</b>지도의 빨간 ✕ 자리에 우리 모둠 보물과 도깨비가 있어요. 도깨비에게 다가가 어려운 문제를 맞혀 체력을 깎으세요!</div>`;
+    else if(R.step>=NSTEP && allRev) h+=`<div class="clue" style="background:#efe3ff"><b>🌀 포털이 열렸어요</b>출발한 곳 바로 아래 보라색 포털로 들어가면 보물섬이에요.</div>`;
+    else if(R.step<NSTEP) h+=`<div class="clue"><b>📍 ${R.step+1}번째 장소</b>${esc(hintOf(target()))}</div>`;
+    h+=`<div><b>🧩 ${grp}모둠 보물 지도 ${rev.filter(Boolean).length}/${ms.length}조각</b>${allRev?' — ✕가 보물 자리예요!':' — 모둠원 모두 10곳을 풀면 ✕가 나타나요'}<canvas id="nbMap" width="440" height="300"></canvas>`;
+    h+=`<div class="done-list">${ms.map((n,i)=>`<span style="${rev[i]?'':'background:#fff'}">${i+1}조각 · ${n}번${n===num?'(나)':''} ${rev[i]?'✅':'📍'+stepOf(n)+'/'+NSTEP}</span>`).join('')}</div></div>`;
+    if(playing() && !R.z && R.step>=NSTEP && !allRev){
+      const need=ms.filter(n=>n!==num && stepOf(n)<NSTEP);
+      h+=`<div class="clue" style="margin-top:8px"><b>🤝 친구 돕기</b>고른 친구의 다음 장소 힌트가 나와요. 그 장소에 가서 문제를 맞히면 친구가 한 칸 앞으로 가요.<div class="helpers">${need.map(n=>`<button class="sm${help===n?' ok':''}" data-help="${n}">${n}번 돕기 (📍${stepOf(n)}/${NSTEP})</button>`).join('')||'<span class="mut">도와줄 친구가 없어요</span>'}</div>${help?`<div style="margin-top:6px">📍 <b>${help}번 친구의 ${stepOf(help)+1}번째 장소</b> ${esc(hintOf(frOf(help).ord[stepOf(help)],frOf(help)))}</div>`:''}</div>`;
+    }
+    h+=`<div style="margin-top:8px"><b>내가 찾은 장소 ${R.step}/${NSTEP}</b><div class="done-list">${done.length?done.map(s=>`<span>${s.i} ${esc(s.l)}</span>`).join(''):'<span style="background:#fff">아직 없어요</span>'}</div></div>`;
     h+='<p class="mut" style="margin:6px 0 0;font-size:15px">숫자키 1 춤 · 2 점프 · 3 하트 · 4 손 흔들기</p>';
     $('nbList').innerHTML=h;
+    const I=ensureMaze(G.seed,m.maze,m.map,G.groups);
+    if(I) drawTMap($('nbMap'),I,grp-1,rev,allRev||R.z||won(),GCOL[grp-1]);
+    $('nbList').querySelectorAll('button[data-help]').forEach(b=>b.onclick=()=>{ help=Number(b.dataset.help); hud(); openNb(); });
     $('nbModal').classList.remove('hide');
   }
 
   /* --- 끝 --- */
   function showEnd(){
     ended=true; closeAll();
-    const m=G.m||{};
-    $('eRank').textContent = R.win ? myRank()+'등' : R.z ? '미로 속' : R.step+'/'+NSTEP;
-    $('eInfo').textContent = R.win ? '👑 진짜 보물을 찾았어요!' : R.z ? '포털까지 왔어요! 아쉽지만 보물은 다음 기회에' : '장소 '+R.step+'곳을 찾았어요';
-    $('eSub').innerHTML = m.room ? `진짜 보물은 <b style="color:var(--red)">${esc(roomName(m.map,m.room))}의 방</b>에 있었어요.` : '';
+    const rk=grpRank(grp);
+    $('eRank').textContent = rk ? rk+'등' : R.z ? '보물섬' : stepOf(num)+'/'+NSTEP;
+    $('eInfo').textContent = rk ? `🏆 ${grp}모둠이 보물을 차지했어요!` : R.z ? '보물섬까지 왔어요! 아쉽지만 보물은 다음 기회에' : '장소 '+R.step+'곳을 찾았어요';
+    const wins=Object.keys(GRP).filter(k=>GRP[k]&&GRP[k].win).sort((a,b)=>GRP[a].win-GRP[b].win);
+    $('eSub').innerHTML = wins.length ? '보물 차지 순서: '+wins.map((g,i)=>`<b style="color:${GCOL[g-1]}">${i+1}등 ${g}모둠</b>`).join(' · ') : '';
     $('endModal').classList.remove('hide');
   }
 
@@ -1610,25 +1819,35 @@ function play(code,num,color,myId,hair){
   function snapCam(){ cx=me.x; cy=me.y-20; }
   function frame(tm){
     const dt=Math.min(.05,(tm-last)/1000); last=tm; const t=tm/1000;
+    const stunned = performance.now()<stunP;
     let vx=0, vy=0;
-    if(!modal && !ended){
+    if(!modal && !ended && !stunned){
       if(keys.l) vx-=1; if(keys.r) vx+=1; if(keys.u) vy-=1; if(keys.d) vy+=1;
       if(!vx&&!vy&&tap){ const wx=(tap.x-W/2)/ZOOM+cx, wy=(tap.y-H/2)/ZOOM+cy; const dx=wx-me.x, dy=wy-(me.y-20); if(Math.hypot(dx,dy)>14){ vx=dx; vy=dy; } }
     }
     const len=Math.hypot(vx,vy); me.m=len>0;
     if(len){ vx/=len; vy/=len; const sp=150*dt; tryMove(vx*sp,vy*sp); me.d=Math.abs(vx)>Math.abs(vy)?(vx<0?1:2):(vy<0?3:0); if(me.e&&now()-me.et<EMOTE_MS&&me.e!==1&&me.e!==3){ me.e=0; } }
     send(false);
-    if(G.state==='play' && !modal && !ended){
+    if(playing() && !modal && !ended){
       if(WZ.main){
         let near=null;
         for(let i=0;i<MAINW.stations.length;i++){ const s=MAINW.stations[i]; const d=Math.hypot(me.x-s.px,me.y-s.py); if(d<22){ near=i; break; } }
         if(near!==null && inside!==near){ inside=near; touchStation(near); }
         else if(near===null){ const s=inside!==null?MAINW.stations[inside]:null; if(!s||Math.hypot(me.x-s.px,me.y-s.py)>30) inside=null; }
-        if(R.step>=NSTEP && !R.z && Math.hypot(me.x-MAINW.portal.x,me.y-MAINW.portal.y)<24){ R.z=1; saveSt(); goMaze(false); hud(); }
-      } else if(!R.win){
-        for(const r of WZ.rooms){ if(!R.wc.includes(r.k) && Math.hypot(me.x-r.x,me.y-(r.y+8))<26){ touchChest(r); break; } }
+        if(R.step>=NSTEP && groupDone() && !R.z && Math.hypot(me.x-MAINW.portal.x,me.y-MAINW.portal.y)<24){
+          R.z=1; saveSt();
+          const max=Math.max(1,members().length*(G.hpPer||2));
+          ref.child('grp/'+grp).transaction(cur=>cur||{hp:max,max});
+          goIsland(false); hud();
+        }
+      } else if(!won() && !stunned){
+        const sp=WZ.spots[grp-1];
+        if(sp){ const d=Math.hypot(me.x-sp.x,me.y-sp.y);
+          if(d<72 && !nearBoss){ nearBoss=true; if(myG().hp>0) openBoss(); }
+          else if(d>90) nearBoss=false; }
       }
     }
+    if(stunned!==(hud._st||false)){ hud._st=stunned; hud(); }
     if(G.state==='play'){ const left=G.endAt-now(); $('hTime').textContent=fmt(left); $('hTime').classList.toggle('low',left<60000); if(left<=0 && !ended) showEnd(); }
 
     const WW=WZ.w*T, WH=WZ.h*T;
@@ -1639,32 +1858,26 @@ function play(code,num,color,myId,hair){
     ctx.setTransform(DPR*ZOOM,0,0,DPR*ZOOM,DPR*(W/2-camX*ZOOM),DPR*(H/2-camY*ZOOM));
     ctx.fillStyle=WZ.main?(MAINW.id==='science'?'#3f8fc4':'#2e5a2c'):WZ.bg; ctx.fillRect(-2000,-2000,WW+4000,WH+4000);
     ctx.drawImage(WZ.base,0,0);
-    const zNow=WZ.main?0:1, playing=G.state==='play'||G.state==='end';
-    if(WZ.main && playing && R.step>=NSTEP && !R.z) drawPortal(ctx,MAINW.portal.x,MAINW.portal.y,t,'미로로!');
-    if(!WZ.main) WZ.rooms.forEach(r=>drawChest(ctx,r.x,r.y+8,R.wc.includes(r.k)?2:(R.win&&r.k===G.m.room)||(G.state==='end'&&r.k===G.m.room)?1:0,t));
+    const zNow=WZ.main?0:1, pl=G.state==='play'||G.state==='end';
+    if(WZ.main && pl && R.step>=NSTEP && groupDone() && !R.z) drawPortal(ctx,MAINW.portal.x,MAINW.portal.y,t,'보물섬으로!');
+    let helpIdx=-1; if(help && R.step>=NSTEP){ const fs=stepOf(help); if(fs<NSTEP) helpIdx=frOf(help).ord[fs]; }
     const tg=target(), lk=lockUntil-now();
-    if(WZ.main) MAINW.stations.forEach((s,i)=>drawStation(ctx,s,t,R.ord.slice(0,R.step).includes(i)?1:(i===tg&&lk>0?2:0),lk));
+    if(WZ.main) MAINW.stations.forEach((s,i)=>drawStation(ctx,s,t,R.ord.slice(0,R.step).includes(i)&&i!==helpIdx?1:((i===tg||i===helpIdx)&&lk>0?2:0),lk));
+    if(!WZ.main){ const sp=WZ.spots[grp-1], d=myG();
+      if(sp){ if(won()) drawChest(ctx,sp.x,sp.y,1,t); else { drawChest(ctx,sp.x+36,sp.y+2,0,t); drawEnemy(ctx,sp.x,sp.y,t,d.hp!=null?d.hp:'?',d.max||0,(performance.now()-hitAt)/1000,grp+'모둠의 보물',GCOL[grp-1]); } } }
     const list=[];
     for(const k in others){ const p=others[k]; if((p.z||0)!==zNow) continue; const f=1-Math.exp(-dt*12); p.rx+=(p.x-p.rx)*f; p.ry+=(p.y-p.ry)*f;
-      const ea=(now()-(p.et||0))/1000; list.push({x:p.rx,y:p.ry,c:p.c||'#999',h:p.h,d:p.d||0,m:Math.abs(p.x-p.rx)+Math.abs(p.y-p.ry)>1.2,no:k,mine:false,e:p.e&&ea>=0&&ea<EMOTE_MS/1000?p.e:0,ea}); }
+      const ea=(now()-(p.et||0))/1000; list.push({x:p.rx,y:p.ry,c:p.c||'#999',h:p.h,d:p.d||0,m:Math.abs(p.x-p.rx)+Math.abs(p.y-p.ry)>1.2,no:k,mine:false,e:p.e&&ea>=0&&ea<EMOTE_MS/1000?p.e:0,ea,g:Number(p.gr)||0}); }
     const mea=(now()-me.et)/1000;
-    list.push({x:me.x,y:me.y,c:color,h:hair,d:me.d,m:me.m,no:num,mine:true,e:me.e&&mea<EMOTE_MS/1000?me.e:0,ea:mea});
-    list.sort((a,b)=>a.y-b.y).forEach(p=>drawPerson(ctx,p.x,p.y,p.c,p.d,p.m,t,p.no,p.mine,p.e,p.ea,p.h));
-    if(WZ.main){
-      ctx.drawImage(WZ.roof,0,0);
-    } else if(!R.win && G.state==='play'){
-      // 어두운 미로: 내 주변만 보여요
-      ctx.setTransform(DPR,0,0,DPR,0,0);
-      const sx=W/2+(me.x-camX)*ZOOM, sy=H/2+(me.y-20-camY)*ZOOM, rr=150*ZOOM;
-      const gr=ctx.createRadialGradient(sx,sy,rr*.45,sx,sy,rr);
-      const fc=WZ.fog||'8,5,2'; gr.addColorStop(0,'rgba('+fc+',0)'); gr.addColorStop(1,'rgba('+fc+',.96)');
-      ctx.fillStyle=gr; ctx.fillRect(0,0,W,H);
-    }
+    list.push({x:me.x,y:me.y,c:color,h:hair,d:me.d,m:me.m,no:num,mine:true,e:me.e&&mea<EMOTE_MS/1000?me.e:0,ea:mea,g:grp});
+    list.sort((a,b)=>a.y-b.y).forEach(p=>{ if(p.g) groupRing(ctx,p.x,p.y,p.g); drawPerson(ctx,p.x,p.y,p.c,p.d,p.m,t,p.no,p.mine,p.e,p.ea,p.h); });
+    if(stunned){ ctx.font='22px sans-serif'; ctx.textAlign='center'; ctx.fillText('💫',me.x+Math.sin(t*8)*6,me.y-70); }
+    if(WZ.main) ctx.drawImage(WZ.roof,0,0);
     // 작은 지도 (큰 지도에서만)
     if(WZ.main){
       mctx.drawImage(miniBase,0,0);
-      if(playing){ MAINW.stations.forEach((s,i)=>{ mctx.fillStyle=R.ord.slice(0,R.step).includes(i)?'#3aa765':'#5aa0d8'; mctx.beginPath(); mctx.arc(s.px*MS,s.py*MS,3,0,7); mctx.fill(); });
-        if(R.step>=NSTEP){ mctx.fillStyle='#a46cff'; mctx.beginPath(); mctx.arc(MAINW.portal.x*MS,MAINW.portal.y*MS,4+Math.sin(t*6),0,7); mctx.fill(); } }
+      if(pl){ MAINW.stations.forEach((s,i)=>{ mctx.fillStyle=i===helpIdx?'#f0a020':R.ord.slice(0,R.step).includes(i)?'#3aa765':'#5aa0d8'; mctx.beginPath(); mctx.arc(s.px*MS,s.py*MS,3,0,7); mctx.fill(); });
+        if(R.step>=NSTEP && groupDone()){ mctx.fillStyle='#a46cff'; mctx.beginPath(); mctx.arc(MAINW.portal.x*MS,MAINW.portal.y*MS,4+Math.sin(t*6),0,7); mctx.fill(); } }
       mctx.strokeStyle='rgba(255,255,255,.8)'; mctx.lineWidth=1; mctx.strokeRect((camX-vw/2)*MS,(camY-vh/2)*MS,vw*MS,vh*MS);
       mctx.fillStyle='#e63946'; mctx.beginPath(); mctx.arc(me.x*MS,me.y*MS,3.5+Math.sin(t*6)*.8,0,7); mctx.fill(); mctx.strokeStyle='#fff'; mctx.stroke();
     }
